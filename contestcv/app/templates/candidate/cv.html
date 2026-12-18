@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>CV của tôi</h1>
+    <p class="muted">Số liệu (điểm, thứ hạng, Top %, mức kỹ năng) được tính trực tiếp bằng SQL từ các mục bạn đã ghim.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/me/vault" class="btn btn-outline btn-sm">Chỉnh mục ghim &amp; Bio</a>
+    <form method="post" action="/me/cv/generate" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ "Tạo lại CV phiên bản mới" if cvs else "Tạo CV từ mục đã ghim" }}
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- SQL-computed summary KPIs -->
+<section class="grid-3" style="margin-bottom: 20px;">
+  <div class="card">
+    <div class="kpi-value">{{ totals.contests }}</div>
+    <div class="kpi-label">Cuộc thi đã ghim</div>
+  </div>
+  <div class="card">
+    <div class="kpi-value">{{ totals.awards }}</div>
+    <div class="kpi-label">Giải thưởng đã ghim</div>
+  </div>
+  <div class="card">
+    <div class="kpi-value">{{ totals.verified_entries }}</div>
+    <div class="kpi-label">Bài thi đã xác thực bởi BTC</div>
+  </div>
+</section>
+
+<div class="layout-sidebar">
+  <!-- Left: SQL Skill Stats & Version History -->
+  <aside class="stack">
+    <div class="card">
+      <h3>Thống kê kỹ năng (SQL)</h3>
+      {% if skill_stats %}
+        <div class="stack" style="margin-top: 10px; gap: 8px;">
+          {% for s in skill_stats %}
+            <div style="display: flex; justify-content: space-between; font-size: 14px;">
+              <span><strong>{{ s.name }}</strong> <span class="muted small">({{ s.evidence_count }} minh chứng)</span></span>
+              <span class="badge badge-info">{{ s.level }}/100</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa có kỹ năng từ bài thi đã ghim.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Lịch sử phiên bản ({{ cvs | length }})</h3>
+      {% if cvs %}
+        <div class="stack" style="margin-top: 10px; gap: 8px;">
+          {% for c in cvs %}
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
+              <div>
+                <a href="/me/cv?version={{ c.version }}"><strong>Phiên bản v{{ c.version }}</strong></a>
+                <div class="muted small">{{ c.provider }} · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+              </div>
+              {% if c.is_stale %}
+                <span class="badge badge-warn">Cũ</span>
+              {% else %}
+                <span class="badge badge-success">Mới nhất</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa có phiên bản CV nào.</p>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- Right: Rendered CV Document -->
+  <section class="card">
+    {% if selected_cv %}
+      <div class="section-header" style="margin-bottom: 12px;">
+        <div>
+          <h2>CV Phiên bản v{{ selected_cv.version }}</h2>
+          <p class="muted small">Tạo lúc {{ selected_cv.created_at.strftime('%Y-%m-%d %H:%M') }} · Provider: <strong>{{ selected_cv.provider }}</strong></p>
+        </div>
+        {% if selected_cv.is_stale %}
+          <span class="badge badge-warn">Hồ sơ đã thay đổi sau lần tạo CV này</span>
+        {% else %}
+          <span class="badge badge-success">Đồng bộ với mục ghim</span>
+        {% endif %}
+      </div>
+
+      {% if selected_cv.is_stale %}
+        <div class="alert alert-warning" style="margin-bottom: 14px;">
+          <span>Bạn đã thay đổi bio hoặc các mục ghim kể từ khi tạo phiên bản CV này. Hãy bấm <strong>Tạo lại CV phiên bản mới</strong> để cập nhật.</span>
+        </div>
+      {% endif %}
+
+      <div class="cv-markdown">
+        {{ selected_cv.content_md | safe_md }}
+      </div>
+    {% else %}
+      <h2>Chưa có CV nào</h2>
+      <p class="muted">Hãy ghim các kết quả cuộc thi và sản phẩm tiêu biểu trong <a href="/me/vault">Kho thành tích</a>, sau đó nhấn nút <strong>Tạo CV từ mục đã ghim</strong>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

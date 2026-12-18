@@ -12,6 +12,7 @@ from app.models import (
     Contest,
     ContestEntry,
     EntrySkill,
+    GeneratedCV,
     PinnedItem,
     Profile,
     Submission,
@@ -21,6 +22,12 @@ from app.models import (
 )
 from app.security import flash, render_template, require_roles, verify_csrf
 from app.services.access import mark_candidate_cvs_stale
+from app.services.cv_generator import generate_and_save_cv
+from app.services.skill_stats import (
+    get_pinned_entry_stats,
+    get_pinned_skill_stats,
+    get_pinned_totals,
+)
 
 router = APIRouter(prefix="/me")
 
@@ -315,14 +322,75 @@ def move_pin(
     ).all()
 
     idx = next((i for i, p in enumerate(pins) if p.id == pin.id), None)
+    moved = False
     if idx is not None:
         if direction == "up" and idx > 0:
             pins[idx], pins[idx - 1] = pins[idx - 1], pins[idx]
+            moved = True
         elif direction == "down" and idx < len(pins) - 1:
             pins[idx], pins[idx + 1] = pins[idx + 1], pins[idx]
-        for new_pos, item in enumerate(pins, start=1):
-            item.position = new_pos
-        mark_candidate_cvs_stale(db, current_user.id)
-        db.commit()
+            moved = True
+        if moved:
+            for new_pos, item in enumerate(pins, start=1):
+                item.position = new_pos
+            mark_candidate_cvs_stale(db, current_user.id)
+            db.commit()
 
     return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.get("/cv", response_class=HTMLResponse)
+def my_cv_page(
+    request: Request,
+    version: int | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+):
+    cvs = db.scalars(
+        select(GeneratedCV)
+        .where(GeneratedCV.candidate_id == current_user.id)
+        .order_by(GeneratedCV.version.desc())
+    ).all()
+
+    selected_cv = None
+    if cvs:
+        if version is not None:
+            selected_cv = next((c for c in cvs if c.version == version), cvs[0])
+        else:
+            selected_cv = cvs[0]
+
+    skill_stats = get_pinned_skill_stats(db, current_user.id)
+    entry_stats = get_pinned_entry_stats(db, current_user.id)
+    totals = get_pinned_totals(db, current_user.id)
+
+    return render_template(
+        request,
+        "candidate/cv.html",
+        {
+            "page_title": "CV của tôi — ContestCV",
+            "active_nav": "cv",
+            "cvs": cvs,
+            "selected_cv": selected_cv,
+            "skill_stats": skill_stats,
+            "entry_stats": entry_stats,
+            "totals": totals,
+        },
+        current_user=current_user,
+    )
+
+
+@router.post("/cv/generate")
+def generate_cv_action(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    cv = generate_and_save_cv(db, current_user.id)
+    flash(
+        request,
+        f"Đã tạo thành công CV phiên bản v{cv.version} (provider: {cv.provider}).",
+        "success",
+    )
+    return RedirectResponse(f"/me/cv?version={cv.version}", status_code=303)

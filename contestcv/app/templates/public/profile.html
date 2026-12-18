@@ -45,7 +45,14 @@
 
 {% if show_contact %}
 <section class="card" style="margin-bottom: 20px;">
-  <h2>Thông tin liên hệ &amp; Học vấn (Đã mở khóa)</h2>
+  <h2>
+    Thông tin liên hệ &amp; Học vấn
+    {% if current_user and current_user.id == candidate.id %}
+      (Chỉ hiển thị với bạn và tổ chức đã mở khóa)
+    {% else %}
+      (Đã mở khóa)
+    {% endif %}
+  </h2>
   <div class="grid-3" style="margin-top: 10px;">
     <div>
       <div class="muted small">Trường học</div>
@@ -74,7 +81,7 @@
       <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
     </div>
   {% endif %}
-  <pre style="white-space: pre-wrap; font-family: inherit;">{{ latest_cv.content_md }}</pre>
+  <div class="cv-markdown">{{ latest_cv.content_md | safe_md }}</div>
 </section>
 {% endif %}
 

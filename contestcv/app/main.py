@@ -17,6 +17,7 @@ from app.config import settings
 from app.db import init_db
 from app.routers import auth, candidate, organizer, public
 from app.security import AuthRequiredError, flash
+from app.services.cv_generator import render_safe_markdown
 
 APP_DIR = Path(__file__).resolve().parent
 
@@ -59,6 +60,7 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
     templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
     templates.env.autoescape = True
     templates.env.filters["vnd"] = format_vnd
+    templates.env.filters["safe_md"] = render_safe_markdown
     application.state.templates = templates
 
     application.include_router(public.router)

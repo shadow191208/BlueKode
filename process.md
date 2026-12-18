@@ -212,3 +212,43 @@
   - [x] `pytest -v`: `15 passed`, kiểm chứng edge cases `ALL_M3_QA_EDGE_CHECKS_PASSED`
 - **Ghi chú:** Ghi nhận 2 góp ý nhỏ của QA (`move_pin` chỉ đánh dấu stale khi vị trí đổi và tiêu đề khối liên hệ cho chính chủ trên `profile.html`) để cập nhật ở Bước 6.
 - **Hành động tiếp theo:** Commit & Push Bước 5 (M3) lên GitHub, chuyển sang Bước 6 (M4).
+
+- **Cập nhật GitHub (Bước 5):**
+  - Branch: `main`
+  - Commit: `3ec4024` — `feat(step-5): M3 access control, candidate vault, pinning, stale CVs and public profile`
+  - Trạng thái push: `Thành công` (`cc65faa..3ec4024 main -> main`).
+
+---
+
+## [2026-12-18 22:12] Bước 6: M4 — `skill_stats`, `cv_payload`, `cv_generator` (template + llm + kiểm tra) & Trang CV (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Áp dụng 2 góp ý nhỏ từ QA M3 (`move_pin` chỉ đánh dấu stale khi vị trí thực sự đổi; tiêu đề khối liên hệ thân thiện với chính chủ trên `public/profile.html`).
+  - Xây dựng `app/services/skill_stats.py`: các hàm riêng biệt trả dict thuần (`get_pinned_entry_stats`, `get_pinned_skill_stats`, `get_pinned_totals`) chỉ tính trên các mục đã ghim từ cuộc thi cho phép ghim công khai, tính chính xác `top_percent = ceil(rank / total * 100)`, `level = MAX`, `evidence_count`.
+  - Xây dựng `app/services/cv_payload.py`: `build(db, user_id)` dựng gói JSON đúng lược đồ mục 6.3 chỉ từ bio và mục đã ghim.
+  - Xây dựng `app/services/cv_generator.py`:
+    - Provider `template` (mặc định, offline, Markdown tiếng Việt đầy đủ 5 phần, giữ nguyên bio sinh viên).
+    - Provider `llm` tùy chọn (`CV_PROVIDER=llm`, `ANTHROPIC_API_KEY`, `CV_MODEL`, import lazy `anthropic`, có timeout và fallback về `template` khi lỗi).
+    - `validate_cv_numbers`: trích và đối chiếu mọi số trong văn bản CV với payload nguồn, tự động hủy và fallback sang `template` nếu provider `llm` bịa số. Không log nội dung CV đầy đủ.
+    - `render_safe_markdown`: escape HTML trước khi render tiêu đề, danh sách, đoạn văn, chữ đậm, link `http(s)://` an toàn (đăng ký filter `safe_md` trong `app/main.py`).
+  - Bổ sung routes `/me/cv` và `/me/cv/generate` trong `app/routers/candidate.py`, tạo template `app/templates/candidate/cv.html`, cập nhật `public/profile.html` dùng `safe_md`.
+  - Bổ sung bộ test `tests/test_cv_and_stats.py`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/services/skill_stats.py`, `cv_payload.py`, `cv_generator.py` (tạo mới)
+  - `contestcv/app/main.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/public/profile.html` (chỉnh sửa)
+  - `contestcv/app/templates/candidate/cv.html` (tạo mới)
+  - `contestcv/tests/test_cv_and_stats.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `19 passed in 29.02s`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 6 (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] `skill_stats` tính đúng bằng SQL/Python chỉ trên mục đã ghim và `allow_public_pin=True`
+  - [x] `cv_payload.build` khớp đúng schema mục 6.3, tuyệt đối không chứa mục chưa ghim hay contact
+  - [x] `cv_generator`: template offline pass validator, LLM import lazy + timeout + fallback khi lỗi hoặc bịa số, không log nội dung CV
+  - [x] `render_safe_markdown` chống XSS qua 9 payload kiểm thử
+  - [x] `pytest -v`: `19 passed`, kiểm chứng edge cases `ALL_M4_QA_EDGE_CHECKS_PASSED`
+- **Ghi chú:** Ghi nhận 2 góp ý nhỏ của QA (`cv.html` nhãn "Mới nhất"/"Đồng bộ" và tránh `_BOLD_RE` biến đổi URL trong `render_safe_markdown`) để hoàn thiện ở Bước 7.
+- **Hành động tiếp theo:** Commit & Push Bước 6 (M4) lên GitHub, chuyển sang Bước 7 (M5).

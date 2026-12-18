@@ -53,18 +53,18 @@
   - [x] Toàn bộ test M0–M3 pass.
 
 ### Bước 6: M4 — `skill_stats`, `cv_payload`, `cv_generator` (template + llm + kiểm tra) & Trang CV
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Triển khai thống kê kỹ năng bằng SQL/Python chỉ trên mục đã ghim, dựng JSON payload CV, bộ sinh CV `template` (offline mặc định) + `llm` (tùy chọn `CV_PROVIDER=llm` + `ANTHROPIC_API_KEY` + fallback), trình kiểm tra số liệu đầu ra ngăn LLM bịa số, bộ render Markdown an toàn (chống XSS), và giao diện `/me/cv` kèm lịch sử phiên bản.
 - **Phạm vi file:** `contestcv/app/services/skill_stats.py`, `contestcv/app/services/cv_payload.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/candidate/cv.html`, `contestcv/tests/test_cv_and_stats.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] `skill_stats` tính đúng `top_percent = ceil(rank/total*100)`, `level = MAX`, `evidence_count` chỉ trên mục đã ghim.
-  - [ ] `cv_payload` chỉ chứa mục đã ghim; mục chưa ghim tuyệt đối không xuất hiện.
-  - [ ] `cv_generator`: provider `template` tạo Markdown tiếng Việt đầy đủ; validator phát hiện số lạ từ provider giả lập và fallback về `template`; version tăng dần, lưu `source_snapshot`, đặt `is_stale=False`.
-  - [ ] Render Markdown an toàn (escape HTML); không log nội dung CV đầy đủ.
-  - [ ] Toàn bộ test M0–M4 pass.
+  - [x] `skill_stats` tính đúng `top_percent = ceil(rank/total*100)`, `level = MAX`, `evidence_count` chỉ trên mục đã ghim.
+  - [x] `cv_payload` chỉ chứa mục đã ghim; mục chưa ghim tuyệt đối không xuất hiện.
+  - [x] `cv_generator`: provider `template` tạo Markdown tiếng Việt đầy đủ; validator phát hiện số lạ từ provider giả lập và fallback về `template`; version tăng dần, lưu `source_snapshot`, đặt `is_stale=False`.
+  - [x] Render Markdown an toàn (escape HTML); không log nội dung CV đầy đủ.
+  - [x] Toàn bộ test M0–M4 pass.
 
 ### Bước 7: M5 — Gói theo tháng, Thanh toán giả, Paywall, Tìm/Lọc hồ sơ, Mở khóa & "Ai đã mở khóa tôi"
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Triển khai `PaymentProvider`/`FakeProvider` (`FAKE_PAYMENT_FAIL=1`), dịch vụ `billing.py` (đăng ký, gia hạn, lazy expiry, hủy cuối kỳ, đổi gói, idempotent `provider_ref`, mở khóa trong 1 transaction), trang gói & thanh toán, paywall server-side (`access.can_search_candidates`), tìm/lọc/sắp xếp/phân trang hồ sơ `open_to_work`, xem hồ sơ đã mở khóa (kể cả sau khi hết hạn gói), và trang sinh viên `/me/unlocks`.
 - **Phạm vi file:** `contestcv/app/services/payments.py`, `contestcv/app/services/billing.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/billing/*`, `contestcv/app/templates/buyer/*`, `contestcv/app/templates/candidate/unlocks.html`, `contestcv/tests/test_billing_and_unlocks.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
