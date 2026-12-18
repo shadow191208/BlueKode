@@ -387,3 +387,8 @@
   - [x] Kiểm thử live server `http://127.0.0.1:8000` cả 4 vai trò + paywall `org2` + chống rò rỉ dữ liệu riêng tư: `LIVE_SERVER_4_ROLES_AND_PRIVACY_ALL_PASSED`
   - [x] Offline 100% (0 CDN), 100% POST routes/forms có CSRF, không log mật khẩu/CV, `run.sh` chuẩn LF, `.gitignore` sạch
 - **Hành động tiếp theo:** Commit & Push bản cuối Bước 9 lên `https://github.com/shadow191208/BlueKode.git` và bàn giao.
+
+- **Cập nhật GitHub (Bước 9 — Bản hoàn chỉnh):**
+  - Branch: `main`
+  - Commit: `01d8eb7` — `feat(step-9): M7 admin dashboard, monthly revenue, contestcv README & DECISIONS, E2E tests and final QA PASS`
+  - Trạng thái push: `Thành công` (`36deec2..01d8eb7 main -> main`).
