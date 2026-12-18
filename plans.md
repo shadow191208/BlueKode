@@ -154,19 +154,19 @@
   - [x] `seed.py` chạy lặp lại sạch (2 admin Hustlyspace, 3 doanh nghiệp thử đủ Pro / Basic sắp hết hạn / Paywall, 8 sinh viên) và toàn bộ `pytest` pass 100%.
 
 ### Bước 2: Làm rõ ràng & đồng nhất toàn bộ giao diện web (Sáng & Tối) theo 3 ảnh mẫu
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Nâng cấp hệ thống giao diện `style.css`, `app.js`, `base.html` và tất cả templates để đạt độ rõ ràng, tương phản cao và đồng nhất trực tiếp với 3 ảnh mẫu:
   - **Ảnh 1 (Dark Home / Cuộc thi):** Navbar `hustlyspace` gọn gàng (active underline ở Dark, active blue pill ở Light), thanh tìm kiếm toàn chiều ngang ngay đầu trang, bố cục 3 cột (Bộ lọc trái có checkbox + count pill; giữa là thẻ cuộc thi thumbnail gọn + tiêu đề đậm + badge `Đang mở` góc phải trên + pill đếm ngược + hàng tag sạch; phải là `Đang thịnh hành`, `Hạn nộp sắp tới`, và thẻ hoàn thiện hồ sơ / vai trò).
   - **Ảnh 2 (Profile `/u/{id}`):** Cover banner rộng + avatar tròn chồng mép có viền xanh lá, tên đậm + badge + nút hành động pill phải, bio ngắn, hàng 4 thẻ chỉ số ngang, và bố cục 2 cột (trái Dự án/Cuộc thi đã ghim + CV nếu mở khóa; phải thẻ `GIỚI THIỆU`).
   - **Ảnh 3 (Light Talent B2B `/buyer/search`):** Hero pastel tím-xanh kèm badge gói vàng góc phải, thanh tìm kiếm/lọc nhanh + gợi ý kỹ năng, thanh tab gạch chân (`Ứng viên Open to Work` · `Hồ sơ đã mở khóa` · `Tin tuyển dụng`), bộ lọc trái có `TIÊU CHÍ XÁC THỰC`, thẻ ứng viên avatar tròn pastel + badge vàng/xanh + hashtag kỹ năng tím + 2 nút gọn `Xem Portfolio` & `Mở khóa hồ sơ`.
 - **Phạm vi file:** `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/app/templates/**/*.html`, `contestcv/app/routers/public.py`, `contestcv/app/routers/buyer.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Ảnh chụp thực tế (Playwright) ở cả Sáng & Tối cho `/`, `/contests`, `/u/<id>`, `/buyer/search`, `/login`, `/register`, `/admin/login`, `/admin`, `/admin/contests` khớp bố cục, hệ màu, độ rõ ràng và tính đồng nhất với 3 ảnh mẫu.
-  - [ ] Không lỗi console/network, 100% offline không gọi CDN, không overlap navbar, `overflow: 0` ở 1366px, 1280px và 390px.
-  - [ ] Toàn bộ `pytest` pass 100%.
+  - [x] Ảnh chụp thực tế (Playwright/Chrome CDP) ở cả Sáng & Tối cho `/`, `/contests`, `/u/<id>`, `/buyer/search`, `/login`, `/register`, `/admin/login`, `/admin`, `/admin/contests` khớp bố cục, hệ màu, độ rõ ràng và tính đồng nhất với 3 ảnh mẫu.
+  - [x] Không lỗi console/network, 100% offline không gọi CDN, không overlap navbar, `overflow: 0` ở 1366px, 1280px và 390px.
+  - [x] Toàn bộ `pytest` pass 100%.
 
 ### Bước 3: QA tổng thể (đối chiếu trực quan 3 ảnh mẫu), cập nhật tài liệu & đồng bộ GitHub
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Chạy kiểm định QA độc lập (subagent `QA Reviewer`) rà soát toàn bộ logic 3 vai trò, cổng `/admin/login`, kiểm thử trực quan đối chiếu 3 ảnh mẫu, cập nhật `contestcv/README.md`, `contestcv/DECISIONS.md` và `README.md`, ghi nhật ký đầy đủ và push bản cuối lên GitHub.
 - **Phạm vi file:** `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `plans.md`, `process.md`
 - **Tiêu chí hoàn thành (QA Criteria):**

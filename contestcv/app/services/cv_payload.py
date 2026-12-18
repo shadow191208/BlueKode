@@ -62,6 +62,7 @@ def build(db: Session, user_id: int) -> dict:
                 Submission.id.in_(sub_ids),
                 SubmissionMember.user_id == user_id,
                 Contest.allow_public_pin == True,  # noqa: E712
+                Contest.status != "draft",
             )
             .options(selectinload(Submission.members))
         ).all()

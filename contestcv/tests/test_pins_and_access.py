@@ -162,3 +162,72 @@ def test_bio_html_is_escaped_not_rendered(client, db_engine, db_session):
     assert resp.status_code == 200
     assert "<script>alert('xss')</script>" not in resp.text
     assert "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;" in resp.text
+
+
+def test_draft_contest_and_private_fields_never_leak_in_profile_or_search_q(
+    client, db_engine, db_session
+):
+    from app.models import EntrySkill, Skill
+
+    seed_database(db_engine, verbose=False)
+    admin = db_session.scalar(select(User).where(User.email == "admin@hustlyspace.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
+    assert admin and sv1
+
+    draft_skill = Skill(name="SecretDraftSkill")
+    draft_contest = Contest(
+        organizer_id=admin.id,
+        title="SecretDraftContest2099",
+        field="TopSecretField",
+        description="Draft only",
+        status="draft",
+        allow_public_pin=True,
+    )
+    db_session.add_all([draft_skill, draft_contest])
+    db_session.flush()
+
+    draft_entry = ContestEntry(
+        contest_id=draft_contest.id,
+        candidate_id=sv1.id,
+        score=99.0,
+        rank=1,
+        award="SecretDraftAward",
+        verified=True,
+    )
+    db_session.add(draft_entry)
+    db_session.flush()
+    db_session.add(EntrySkill(entry_id=draft_entry.id, skill_id=draft_skill.id, level=99))
+    db_session.add(PinnedItem(user_id=sv1.id, item_type="entry", item_id=draft_entry.id, position=99))
+    db_session.commit()
+
+    # 1. Public profile /u/{id} MUST NOT leak draft contest or draft skill
+    pub = client.get(f"/u/{sv1.id}")
+    assert pub.status_code == 200
+    assert "SecretDraftSkill" not in pub.text
+    assert "SecretDraftContest2099" not in pub.text
+    assert "SecretDraftAward" not in pub.text
+
+    # 2. Enterprise /buyer/search?q=... MUST NOT match/leak draft contest, draft skill, school, email, phone, or non-open_to_work
+    _login(client, "recruiter@hustlyspace.local")
+    for forbidden_q in (
+        "SecretDraftContest2099",
+        "SecretDraftSkill",
+        "ĐH Bách khoa Hà Nội",
+        "sv1@hustlyspace.local",
+        "0901000101",
+        "Vũ Khánh Linh",  # sv6 open_to_work=False
+    ):
+        res = client.get("/buyer/search", params={"q": forbidden_q})
+        assert res.status_code == 200
+        assert "Không có ứng viên nào khớp bộ lọc hiện tại." in res.text
+        assert "talent-card" not in res.text
+        assert "TopSecretField" not in res.text
+        assert "#SecretDraftSkill" not in res.text
+
+    # Unfiltered /buyer/search also MUST NOT show draft skill/field on sv1's card
+    unfiltered = client.get("/buyer/search")
+    assert unfiltered.status_code == 200
+    assert "Nguyễn Minh Nhật" in unfiltered.text
+    assert "#SecretDraftSkill" not in unfiltered.text
+    assert "TopSecretField" not in unfiltered.text
+

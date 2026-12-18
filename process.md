@@ -564,3 +564,59 @@
   - [x] Cổng `/admin/login` tách biệt, URL-encode `/hustly/login?next=...`, `_safe_next_url` chặn ký tự điều khiển & scheme/netloc, giữ `current_user` trên lỗi 400/403, xoay vòng CSRF token
   - [x] `pytest -v`: **`29 passed, 1 warning in 36.04s`**, `data/app.db` không đổi (`UNCHANGED=True`), 34/34 form POST có CSRF
 - **Hành động tiếp theo:** Commit & push Bước 1 lên GitHub, sau đó chuyển sang Bước 2 (đồng nhất và làm rõ ràng giao diện theo 3 ảnh mẫu).
+- **Cập nhật GitHub (Bước 1 — PASS):**
+  - Branch: `main`
+  - Commit: `c2ab685` — `feat(step-1): 3-role model (student, enterprise, Hustlyspace admin) and dedicated /admin/login portal`
+  - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`)
+
+
+---
+
+## [2026-12-18 23:58] Bước 2: Làm rõ ràng & đồng nhất toàn bộ giao diện web (Sáng & Tối) theo 3 ảnh mẫu (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất nâng cấp UI & chụp ảnh kiểm chứng — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - **Đồng nhất hệ màu & tương phản (`style.css`, `base.html`):** Chuẩn hóa token Sáng (theo Ảnh 3: nền `#F8FAFC`/`#FFFFFF`, viền `#E2E8F0`, CTA xanh `#2563EB`, chip kỹ năng tím `#F5F3FF`/`#6D28D9`, badge giải thưởng vàng, badge `Open to Work` xanh lá) và token Tối (theo Ảnh 1 & 2: nền obsidian `#0A0C10`/`#0D1017`, card `#13161E`, viền mảnh `#242936`, CTA trắng tương phản cao `.btn-contrast` và xanh `#3B82F6` chữ trắng). Gỡ bỏ tag dư trên navbar, đồng bộ thương hiệu `hustlyspace`, active nav kiểu gạch chân trắng (Dark) & pill xanh nhạt (Light), nút chuyển theme dạng tròn.
+  - **Trang chủ & Danh sách cuộc thi (`home.html`, `contests/list.html` — đối chiếu Ảnh 1):** Đưa thanh tìm kiếm toàn chiều ngang lên đầu trang; bố cục 3 cột gồm Bộ lọc trái (ô checkbox + count pill + lối tắt 3 vai trò), giữa là thanh CTA gọn + thẻ cuộc thi với thumbnail vuông `118px`, tiêu đề đậm bên trái, badge `Đang mở` xanh lá góc phải trên, pill đếm ngược có chấm màu và tag `• hustly verified`, bên phải là `Đang thịnh hành`, `Hạn nộp sắp tới` kèm thumbnail nhỏ + badge hạn nộp màu đỏ/vàng/xanh và thẻ lối tắt theo vai trò.
+  - **Trang hồ sơ công khai (`public/profile.html`, `routers/public.py` — đối chiếu Ảnh 2):** Cover banner bo góc rộng + avatar tròn chồng mép có viền xanh lá khi `Open to Work` + tên đậm & badge `# Open to Work` + nút pill gọn bên phải + dòng bio nghiêng + **hàng 4 thẻ chỉ số ngang** (`Trạng thái`, `Xác thực Hustlyspace`, `Dự án`, `Cuộc thi`) + hàng pill kỹ năng nổi bật + **bố cục 2 cột** (trái: thẻ `Dự án`, `Cuộc thi & Thành tích`, CV nếu được phép; phải: thẻ `GIỚI THIỆU` kèm bảo vệ quyền riêng tư opt-in).
+  - **Hustly Talent B2B (`buyer/search.html`, `buyer/unlocked_list.html`, `buyer/jobs.html`, `billing/index.html`, `routers/buyer.py` — đối chiếu Ảnh 3):** Hero pastel tím-xanh kèm pill vàng góc phải (`Gói Pro · còn 99/100 lượt`), thẻ tìm kiếm nhanh theo từ khóa `q` kèm chip gợi ý kỹ năng click 1 chạm, thanh tab gạch chân đồng nhất 4 trang B2B (`Ứng viên Open to Work` · `Hồ sơ đã mở khóa` · `Tin tuyển dụng` · `Gói dịch vụ`), bộ lọc `TIÊU CHÍ XÁC THỰC` không bị double-scrollbar, và thẻ ứng viên rộng rãi với 2 nút hành động gọn (`Xem Portfolio`, `Mở khóa hồ sơ` / `Xem CV & Liên hệ`).
+- **File đã chỉnh sửa:**
+  - `contestcv/app/static/style.css`, `contestcv/app/static/app.js`
+  - `contestcv/app/routers/public.py`, `contestcv/app/routers/buyer.py`
+  - `contestcv/app/templates/base.html`, `contestcv/app/templates/home.html`, `contestcv/app/templates/contests/list.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/templates/buyer/search.html`, `contestcv/app/templates/buyer/unlocked_list.html`, `contestcv/app/templates/buyer/jobs.html`, `contestcv/app/templates/billing/index.html`
+- **Kiểm chứng kỹ thuật:**
+  - Chrome CDP (`capture_ui.mjs`) 12 tổ hợp trang/chế độ/viewport (`1366px`, `1280px`, `390px`): `overflow: 0`, `overlaps: []`, `CONSOLE_ERRORS: []`.
+  - Đối chiếu trực tiếp 9 ảnh chụp (`01_home_dark.png`, `01b_home_light.png`, `02_profile_dark.png`, `03_talent_light.png`, `03b_talent_dark.png`, `04_login_dark.png`, `05_admin_login_dark.png`, `06_admin_dark.png`, `07_admin_contests_dark.png`) với 3 ảnh mẫu của người dùng.
+  - `pytest -v`: **`29 passed, 1 warning in 15.49s`**.
+
+### Kết Quả QA — Bước 2 (Lần 1)
+- **Trạng thái QA:** `FAIL` (Subagent `QA Reviewer Step 2` `a09a7b83`)
+- **Chi tiết kiểm tra:**
+  - [x] `pytest -v`: 29 passed, `data/app.db` không đổi; `node --check app.js` pass; 0 URL ngoài/CDN; 74 lượt kiểm tra Chrome CDP có 0 overflow, 0 overlap navbar, 0 lỗi console
+  - [ ] Trực quan header trang `/u/{id}` chế độ Sáng (chồng chữ lên cover)
+  - [ ] Rò rỉ dữ liệu cuộc thi bản nháp (`draft`) trong `skill_stats.py`
+- **Lỗi cần sửa (QA báo):**
+  1. `[contestcv/app/static/style.css:1818-1850, 2075]` `.profile-header-row` đặt `margin-top: -42px` kéo cả tên hiển thị & badge `# Open to Work` chồng lên mép dưới `.profile-cover` (lộ rõ ở chế độ Sáng). Cần đặt `margin-top: 0; align-items: flex-start;` trên `.profile-header-row` và chỉ kéo `.profile-avatar-ring` lên bằng `margin-top: -58px;` (mobile `-46px`).
+  2. `[contestcv/app/services/skill_stats.py:24-31, 97-100, 135-138, 157]` và `[cv_payload.py:64]` thiếu điều kiện `Contest.status != "draft"`, dẫn đến kỹ năng/thống kê của cuộc thi bản nháp xuất hiện ở `top_skills` trên `/u/{id}` và khớp tìm kiếm `/buyer/search?q=...`.
+  3. (Tinh chỉnh bổ sung): mở rộng chụp ảnh Light mode cho `/u/<id>` & các trang chính, đồng bộ title `— hustlyspace` trong `buyer.py`, rút gọn nhánh `elif` thừa ở `home.html:131`.
+- **Hành động tiếp theo:** Khắc phục triệt để cả 2 lỗi blocking + 3 tinh chỉnh, thêm test hồi quy, chụp lại ảnh Light/Dark `/u/<id>` kiểm chứng và nộp lại QA.
+
+## [2026-12-19 00:07] Bước 2: Làm rõ ràng & đồng nhất giao diện theo 3 ảnh mẫu (Lần 2 — Sửa lỗi QA)
+- **Trạng thái thực hiện:** Đã sửa đủ 2 lỗi blocking + 3 tinh chỉnh — Nộp lại QA kiểm tra
+- **Những gì đã làm:**
+  - `contestcv/app/static/style.css`: đặt `.profile-header-row { margin-top: 0; padding: 14px 20px 0; align-items: flex-start; }` và chỉ kéo `.profile-avatar-ring { margin-top: -58px; }` (mobile `-46px`), đảm bảo tên hiển thị, `# Open to Work`, tiêu đề và nút hành động nằm hoàn toàn phía dưới `.profile-cover` ở cả Sáng và Tối (`PROFILE_GEOMETRY: coverBottom=265, nameTop=281, clean=true`).
+  - `contestcv/app/services/skill_stats.py`, `contestcv/app/services/cv_payload.py`, `contestcv/app/routers/buyer.py`: bổ sung điều kiện `Contest.status != "draft"` trong toàn bộ truy vấn thống kê/kỹ năng đã ghim, payload CV và danh sách lọc `all_fields`; đồng bộ tiêu đề trang `— hustlyspace` trong `buyer.py`.
+  - `contestcv/app/templates/home.html`: rút gọn nhánh `elif` thừa ở `deadline-pill`.
+  - `contestcv/tests/test_pins_and_access.py`: bổ sung kiểm thử hồi quy `test_draft_contest_and_private_fields_never_leak_in_profile_or_search_q`.
+  - Mở rộng `capture_ui.mjs` chụp thêm ảnh Light mode cho `/u/<id>`, `/login`, `/register`, `/admin/login` (16 kiểm tra viewport/theme: `overflow: 0`, `overlaps: []`, `CONSOLE_ERRORS: []`).
+- **Kiểm chứng kỹ thuật:**
+  - `pytest -v tests/test_pins_and_access.py` → `4 passed in 2.48s`.
+  - Chrome CDP `capture_ui.mjs` → `PROFILE_GEOMETRY: clean=true`, 16/16 trang `overflow: 0`, `overlaps: []`, `CONSOLE_ERRORS: []`.
+
+### Kết Quả QA — Bước 2 (Lần 2)
+- **Trạng thái QA:** `PASS` (Subagent `QA Reviewer Step 2` `a09a7b83`)
+- **Chi tiết kiểm tra:**
+  - [x] Trực quan & hình học `/u/{id}` ở 1366px, 1280px, 390px (cả Sáng & Tối): `avatarOverlapsCover=true`, `nameCleanBelowCover=true`, `overflow=0`, `errors=[]`, `external_requests=[]`
+  - [x] Đối chiếu trực quan ảnh chụp thực tế với 3 ảnh mẫu của người dùng: đạt đồng nhất cao (Home Dark vs Ảnh 1, Profile Dark/Light vs Ảnh 2, Talent B2B Light/Dark vs Ảnh 3)
+  - [x] Chống rò rỉ dữ liệu bản nháp (`draft`) & quyền riêng tư trên `/u/{id}`, `/buyer/search?q=...`, `skill_stats.py`, `cv_payload.py`
+  - [x] `pytest -v`: **`30 passed, 1 warning in 15.09s`**, `data/app.db` không đổi; `node --check app.js` pass; 100% offline
+- **Hành động tiếp theo:** Commit & push Bước 2 lên GitHub, sau đó thực hiện Bước 3 (cập nhật tài liệu & QA tổng thể lần cuối).

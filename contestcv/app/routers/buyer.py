@@ -38,6 +38,7 @@ def search_candidates(
     request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("recruiter")),
+    q: str = "",
     skill_mode: str = "and",
     field: str = "",
     min_contests: str = "",
@@ -55,7 +56,7 @@ def search_candidates(
             request,
             "buyer/upgrade_required.html",
             {
-                "page_title": "Nâng cấp để tìm hồ sơ — ContestCV",
+                "page_title": "Nâng cấp để tìm hồ sơ — hustlyspace",
                 "active_nav": "buyer_search",
                 "plans": plans,
             },
@@ -81,6 +82,8 @@ def search_candidates(
         skill_min_levels[sid] = min_lvl
 
     mode = "or" if skill_mode.strip().lower() == "or" else "and"
+    q_clean = q.strip()
+    q_lower = q_clean.lower()
     field_clean = field.strip()
     try:
         min_contests_val = max(0, int(min_contests.strip())) if min_contests.strip() else 0
@@ -108,6 +111,17 @@ def search_candidates(
         c_totals = skill_stats.get_pinned_totals(db, cand.id)
 
         skill_level_map = {s["skill_id"]: s["level"] for s in c_skills}
+
+        # Filter by public keyword (display_name, headline, skill names, pinned contest titles/fields)
+        if q_lower:
+            haystack_parts = [
+                cand.display_name.lower(),
+                (cand.profile.headline if cand.profile else "").lower(),
+                " ".join(s["name"].lower() for s in c_skills),
+                " ".join(f"{e['contest'].lower()} {e['field'].lower()}" for e in c_entries),
+            ]
+            if not any(q_lower in part for part in haystack_parts):
+                continue
 
         # Filter by skills (AND / OR) + per-skill min_level
         if selected_skill_ids:
@@ -194,12 +208,19 @@ def search_candidates(
 
     all_skills = db.scalars(select(Skill).order_by(Skill.name.asc())).all()
     all_fields = sorted(
-        {f for f in db.scalars(select(Contest.field).distinct()).all() if f}
+        {
+            f
+            for f in db.scalars(
+                select(Contest.field).where(Contest.status != "draft").distinct()
+            ).all()
+            if f
+        }
     )
     quota = billing_service.get_buyer_quota_summary(db, current_user)
 
     def _build_page_url(page_num: int) -> str:
         pairs: list[tuple[str, str]] = [
+            ("q", q_clean),
             ("skill_mode", mode),
             ("field", field_clean),
             ("min_contests", min_contests),
@@ -219,8 +240,10 @@ def search_candidates(
         request,
         "buyer/search.html",
         {
-            "page_title": "Tìm & Lọc hồ sơ ứng viên — ContestCV",
+            "page_title": "Hustly Talent (B2B) — Tìm & Lọc hồ sơ ứng viên",
             "active_nav": "buyer_search",
+            "q": q_clean,
+            "unlocked_count": len(unlocked_ids),
             "results": page_items,
             "total_count": total_count,
             "page": current_page,
@@ -261,7 +284,7 @@ def unlock_candidate_route(
             request,
             "buyer/upgrade_required.html",
             {
-                "page_title": "Không thể mở khóa hồ sơ — ContestCV",
+                "page_title": "Không thể mở khóa hồ sơ — hustlyspace",
                 "active_nav": "buyer_search",
                 "plans": plans,
                 "error_reason": msg,
@@ -291,7 +314,7 @@ def unlocked_list(
         request,
         "buyer/unlocked_list.html",
         {
-            "page_title": "Hồ sơ đã mở khóa — ContestCV",
+            "page_title": "Hồ sơ đã mở khóa — hustlyspace",
             "active_nav": "buyer_search",
             "unlocks": unlocks,
             "quota": quota,
@@ -334,7 +357,7 @@ def unlocked_detail(
         request,
         "buyer/unlocked_detail.html",
         {
-            "page_title": f"Hồ sơ đã mở khóa: {candidate.display_name} — ContestCV",
+            "page_title": f"Hồ sơ đã mở khóa: {candidate.display_name} — hustlyspace",
             "active_nav": "buyer_search",
             "candidate": candidate,
             "profile": profile,
@@ -403,7 +426,7 @@ def buyer_jobs_page(
         request,
         "buyer/jobs.html",
         {
-            "page_title": "Quản lý tin tuyển dụng — ContestCV",
+            "page_title": "Quản lý tin tuyển dụng — hustlyspace",
             "active_nav": "buyer_jobs",
             "postings": postings,
             "all_skills": all_skills,
@@ -482,7 +505,7 @@ def buyer_job_detail(
         request,
         "buyer/job_detail.html",
         {
-            "page_title": f"Quản lý tin: {posting.title} — ContestCV",
+            "page_title": f"Quản lý tin: {posting.title} — hustlyspace",
             "active_nav": "buyer_jobs",
             "posting": posting,
             "all_skills": all_skills,

@@ -23,6 +23,7 @@ from app.models import (
     User,
 )
 from app.security import get_current_user_optional, render_template
+from app.services.skill_stats import get_pinned_skill_stats
 from app.services.access import (
     can_view_contact,
     can_view_cv,
@@ -102,7 +103,7 @@ def home(
         request,
         "home.html",
         {
-            "page_title": "ContestCV — Cuộc thi → CV → Tuyển dụng",
+            "page_title": "hustlyspace — Cuộc thi · Portfolio · Tuyển dụng",
             "active_nav": "home",
             "featured_contests": featured_contests,
             "trending_contests": trending_contests,
@@ -162,7 +163,7 @@ def contests_list(
         request,
         "contests/list.html",
         {
-            "page_title": "Danh sách cuộc thi — ContestCV",
+            "page_title": "Danh sách cuộc thi — hustlyspace",
             "active_nav": "contests",
             "contests": contests,
             "all_fields": all_fields,
@@ -222,7 +223,7 @@ def contest_detail(
         request,
         "contests/detail.html",
         {
-            "page_title": f"{contest.title} — ContestCV",
+            "page_title": f"{contest.title} — hustlyspace",
             "active_nav": "contests",
             "contest": contest,
             "entries": entries,
@@ -306,15 +307,33 @@ def public_profile(
         is_buyer and has_unlocked_candidate(db, current_user.id, candidate.id)
     )
 
+    pinned_entries = [p for p in pinned_items if p["type"] == "entry"]
+    pinned_submissions = [p for p in pinned_items if p["type"] == "submission"]
+    pinned_contests = [p for p in pinned_items if p["type"] == "contest"]
+    verified_count = sum(1 for p in pinned_entries if p["item"].verified)
+    unique_contest_ids = {p["item"].contest_id for p in pinned_entries} | {
+        p["item"].id for p in pinned_contests
+    }
+    top_skills = get_pinned_skill_stats(db, candidate.id)[:6]
+
     return render_template(
         request,
         "public/profile.html",
         {
-            "page_title": f"{candidate.display_name} — Hồ sơ công khai — ContestCV",
+            "page_title": f"{candidate.display_name} — Hồ sơ hustlyspace",
             "active_nav": "profile",
             "candidate": candidate,
             "profile": profile,
             "pinned_items": pinned_items,
+            "pinned_entries": pinned_entries,
+            "pinned_submissions": pinned_submissions,
+            "pinned_contests": pinned_contests,
+            "profile_stats": {
+                "verified_count": verified_count,
+                "submission_count": len(pinned_submissions),
+                "contest_count": len(unique_contest_ids),
+            },
+            "top_skills": top_skills,
             "show_contact": show_contact,
             "show_cv": show_cv,
             "latest_cv": latest_cv,

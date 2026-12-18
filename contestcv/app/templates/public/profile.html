@@ -2,191 +2,259 @@
 
 {% block content %}
 {% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
-{% set initials = (candidate.display_name.split()[-1][:1] if candidate.display_name.split() else '?') | upper %}
-{% if candidate.display_name.split() | length >= 2 %}
-  {% set initials = (candidate.display_name.split()[-2][:1] ~ candidate.display_name.split()[-1][:1]) | upper %}
-{% endif %}
-{% set has_verified = pinned_items | selectattr('type', 'equalto', 'entry') | selectattr('item.verified') | list | length > 0 %}
+{% set parts = candidate.display_name.split() %}
+{% set initials = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
 
-<!-- Portfolio Hero Banner (mirrors hustlyspace-ui/portfolio.html) -->
-<section class="profile-banner">
-  <div class="flex-between" style="align-items: flex-start; gap: 20px;">
-    <div class="candidate-main">
-      <span class="avatar avatar-lg {{ avatar_colors[candidate.id % 4] }}">{{ initials }}</span>
-      <div style="min-width: 0;">
-        <div class="flex-row" style="gap: 8px; margin-bottom: 6px;">
-          <h1 style="margin: 0;">{{ candidate.display_name }}</h1>
-          {% if has_verified %}
+<!-- Profile Cover + Overlapping Avatar Header (matches Reference Image 2) -->
+<section class="profile-shell">
+  <div class="profile-cover g{{ (candidate.id % 4) + 1 }}"></div>
+
+  <div class="profile-header-row">
+    <div class="profile-identity">
+      <span class="avatar avatar-xl profile-avatar-ring {% if profile.open_to_work %}ring-emerald{% endif %} {{ avatar_colors[candidate.id % 4] }}">
+        {{ initials }}
+      </span>
+      <div class="profile-name-block">
+        <div class="flex-row" style="gap: 10px;">
+          <h1 class="profile-display-name">{{ candidate.display_name }}</h1>
+          {% if profile.open_to_work %}
+            <span class="badge badge-jade"># Open to Work</span>
+          {% else %}
+            <span class="badge badge-closed">Chưa tìm việc</span>
+          {% endif %}
+          {% if profile_stats.verified_count > 0 %}
             <span class="verified-badge" title="Có thành tích đã xác thực bởi Hustlyspace">
               <svg viewBox="0 0 24 24" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
           {% endif %}
-          {% if profile.open_to_work %}
-            <span class="badge badge-openwork">Open to Work</span>
-          {% else %}
-            <span class="badge badge-closed">Chưa tìm việc</span>
-          {% endif %}
           {% if profile.visibility == 'private' %}
-            <span class="badge badge-pending">Trang riêng tư (chỉ bạn thấy)</span>
+            <span class="badge badge-pending">Riêng tư</span>
           {% endif %}
         </div>
         {% if profile.headline %}
-          <p class="muted" style="margin-bottom: 6px;">{{ profile.headline }}</p>
-        {% endif %}
-        {% if profile.bio %}
-          <p class="small pre-line" style="color: var(--foreground); max-width: 720px;">{{ profile.bio }}</p>
+          <p class="profile-bio-line">{{ profile.headline }}</p>
         {% endif %}
       </div>
     </div>
 
-    <div class="actions-row" style="flex-shrink: 0;">
-      <button type="button" class="btn btn-outline btn-sm" data-copy-url="/u/{{ candidate.id }}">Chia sẻ link</button>
+    <div class="actions-row profile-actions">
+      <button type="button" class="btn btn-outline btn-pill btn-sm" data-copy-url="/u/{{ candidate.id }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+        Chia sẻ hồ sơ
+      </button>
       {% if current_user and current_user.id == candidate.id %}
-        <a href="/me/vault" class="btn btn-outline btn-sm">Chỉnh sửa &amp; Ghim</a>
-        <a href="/me/cv" class="btn btn-primary btn-sm">CV của tôi</a>
+        <a href="/me/cv" class="btn btn-outline btn-pill btn-sm">Xem CV</a>
+        <a href="/me/vault" class="btn btn-contrast btn-pill btn-sm">Chỉnh sửa hồ sơ</a>
       {% elif is_buyer and profile.open_to_work and not already_unlocked %}
         <form method="post" action="/buyer/unlock/{{ candidate.id }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-          <button type="submit" class="btn btn-primary btn-sm">Mở khóa hồ sơ &amp; Liên hệ</button>
+          <button type="submit" class="btn btn-contrast btn-pill btn-sm">Mở khóa hồ sơ</button>
         </form>
       {% elif is_buyer and already_unlocked %}
-        <a href="/buyer/unlocked/{{ candidate.id }}" class="btn btn-primary btn-sm">Đã mở khóa · Xem CV</a>
+        <a href="/buyer/unlocked/{{ candidate.id }}" class="btn btn-contrast btn-pill btn-sm">Xem CV &amp; Liên hệ</a>
       {% endif %}
     </div>
   </div>
-</section>
 
-{% if show_contact %}
-<section class="card spaced-bottom">
-  <div class="section-header" style="margin-bottom: 10px;">
-    <h2 style="margin: 0;">
-      Thông tin liên hệ &amp; Học vấn
-      {% if current_user and current_user.id == candidate.id %}
-        <span class="muted small" style="font-weight: 500;">(chỉ hiện với bạn và tổ chức đã mở khóa)</span>
-      {% else %}
-        <span class="badge badge-active">Đã mở khóa</span>
-      {% endif %}
-    </h2>
-  </div>
-  <div class="grid-3">
-    <div class="card card-nested nested-row-sm">
-      <div class="muted small">Trường học</div>
-      <strong>{{ profile.school or 'Chưa cập nhật' }}</strong>
-    </div>
-    <div class="card card-nested nested-row-sm">
-      <div class="muted small">Email liên hệ</div>
-      <strong>{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
-    </div>
-    <div class="card card-nested nested-row-sm">
-      <div class="muted small">Số điện thoại</div>
-      <strong>{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
-    </div>
-  </div>
-</section>
-{% endif %}
+  {% if profile.bio %}
+    <p class="profile-bio-italic pre-line">{{ profile.bio }}</p>
+  {% endif %}
 
-{% if show_cv and latest_cv %}
-<section class="card spaced-bottom">
-  <div class="section-header" style="margin-bottom: 10px;">
-    <h2 style="margin: 0;">CV tổng hợp (Phiên bản v{{ latest_cv.version }})</h2>
-    <span class="chip chip-ai">Provider: {{ latest_cv.provider }}</span>
+  <!-- 4-Column Stat Cards Row (exact match to Reference Image 2) -->
+  <div class="profile-stat-grid">
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+        Trạng thái
+      </span>
+      <strong class="profile-stat-val">{{ 'Open to Work' if profile.open_to_work else 'Chưa tìm việc' }}</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        Xác thực Hustlyspace
+      </span>
+      <strong class="profile-stat-val">{{ profile_stats.verified_count }} thành tích</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        Dự án
+      </span>
+      <strong class="profile-stat-val">{{ profile_stats.submission_count }}</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Cuộc thi
+      </span>
+      <strong class="profile-stat-val">{{ profile_stats.contest_count }}</strong>
+    </div>
   </div>
-  {% if latest_cv.is_stale %}
-    <div class="alert alert-warning spaced-bottom-sm">
-      <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
+
+  <!-- Skill Pills Strip (mirrors social pills strip in Image 2) -->
+  {% if top_skills %}
+    <div class="profile-pills-row">
+      {% for sk in top_skills %}
+        <span class="profile-pill-tag">#{{ sk.name }} · {{ sk.level }}/100</span>
+      {% endfor %}
     </div>
   {% endif %}
-  <div class="cv-markdown">{{ latest_cv.content_md | safe_md }}</div>
 </section>
-{% endif %}
 
-<!-- Pinned Showcase Grid -->
-<section>
-  <div class="section-header">
-    <div>
-      <h2 style="margin: 0;">Thành tích &amp; Sản phẩm đã ghim ({{ pinned_items | length }})</h2>
-      <p class="muted small">Hiển thị theo thứ tự do thí sinh chọn trong Kho thành tích</p>
-    </div>
-  </div>
+<!-- 2-Column Profile Content (matches Reference Image 2: Projects/Contests left · GIỚI THIỆU right) -->
+<div class="two-col-right">
+  <section class="stack">
+    <!-- Card 1: Dự án / Sản phẩm đã ghim -->
+    <div class="card">
+      <div class="section-header" style="margin-bottom: 6px;">
+        <h2 style="margin: 0;">Dự án ({{ pinned_submissions | length }})</h2>
+      </div>
+      <p class="muted small spaced-bottom-sm">Các sản phẩm thi bạn đã tham gia và chọn giới thiệu trong hồ sơ.</p>
 
-  {% if pinned_items %}
-    <div class="showcase-grid">
-      {% for p in pinned_items %}
-        {% set grad = 'g' ~ (loop.index0 % 4 + 1) %}
-        {% if p.type == 'entry' %}
-          <article class="card card-hover project-card" data-href="/contests/{{ p.item.contest_id }}">
-            <div class="project-cover {{ grad }}">
-              <span class="comp-thumb-tag">{{ p.item.contest.field }}</span>
-              <span class="project-cover-title">{{ p.item.contest.title }}</span>
-            </div>
-            <div class="project-body">
-              <div class="comp-meta">
-                {% if p.item.award %}
-                  <span class="badge {% if p.item.rank == 1 %}badge-winner{% else %}badge-member{% endif %}">{{ p.item.award }}</span>
-                {% else %}
-                  <span class="badge badge-open">Kết quả cuộc thi</span>
-                {% endif %}
-                {% if p.item.verified %}
-                  <span class="badge badge-active">Đã xác thực bởi Hustlyspace</span>
-                {% endif %}
-              </div>
-              <h3 style="margin: 0;"><a href="/contests/{{ p.item.contest_id }}">{{ p.item.contest.title }}</a></h3>
-              <p class="small" style="color: var(--foreground);">
-                Điểm: <strong>{{ p.item.score }}</strong>
-                {% if p.item.rank is not none %} · Hạng: <strong>#{{ p.item.rank }}</strong>{% endif %}
-              </p>
-              <div class="tags-row" style="margin-top: 2px;">
-                {% for es in p.item.entry_skills %}
-                  <span class="chip chip-ai">#{{ es.skill.name }}: {{ es.level }}</span>
-                {% endfor %}
-              </div>
-            </div>
-          </article>
-        {% elif p.type == 'submission' %}
-          <article class="card project-card">
-            <div class="project-cover {{ grad }}">
-              <span class="comp-thumb-tag">Sản phẩm · {{ p.item.kind }}</span>
-              <span class="project-cover-title">{{ p.item.title }}</span>
-            </div>
-            <div class="project-body">
-              <div class="comp-meta">
-                <span class="badge badge-open">{{ p.item.kind }}</span>
+      {% if pinned_submissions %}
+        <div class="stack" style="gap: 12px;">
+          {% for p in pinned_submissions %}
+            <article class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 6px;">
+                <div class="flex-row" style="gap: 8px;">
+                  <strong style="font-size: 15px;">{{ p.item.title }}</strong>
+                  <span class="badge badge-open">{{ p.item.kind }}</span>
+                </div>
                 <span class="chip">{{ p.item.entry.contest.title }}</span>
               </div>
-              <h3 style="margin: 0;">{{ p.item.title }}</h3>
               {% if p.role_text %}
-                <p class="small">Vai trò: <strong>{{ p.role_text }}</strong></p>
+                <p class="small" style="margin-bottom: 4px;">Vai trò: <strong>{{ p.role_text }}</strong></p>
               {% endif %}
               <p class="muted small">{{ p.item.description }}</p>
               {% if p.item.url %}
-                <p class="small" style="margin-top: auto;">
+                <p class="small spaced-top-sm">
                   <a href="{{ p.item.url }}" target="_blank" rel="noopener noreferrer">{{ p.item.url }} ↗</a>
                 </p>
               {% endif %}
-            </div>
-          </article>
-        {% elif p.type == 'contest' %}
-          <article class="card card-hover project-card" data-href="/contests/{{ p.item.id }}">
-            <div class="project-cover {{ grad }}">
-              <span class="comp-thumb-tag">Cuộc thi · {{ p.item.field }}</span>
-              <span class="project-cover-title">{{ p.item.title }}</span>
-            </div>
-            <div class="project-body">
-              <div class="comp-meta">
-                <span class="badge badge-closed">Đã tham gia</span>
-                <span class="chip">{{ p.item.field }}</span>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa ghim dự án nào lên hồ sơ công khai.</p>
+      {% endif %}
+    </div>
+
+    <!-- Card 2: Cuộc thi & Thành tích đã ghim -->
+    <div class="card">
+      <div class="section-header" style="margin-bottom: 6px;">
+        <h2 style="margin: 0;">Cuộc thi &amp; Thành tích ({{ (pinned_entries | length) + (pinned_contests | length) }})</h2>
+      </div>
+      <p class="muted small spaced-bottom-sm">Các kết quả cuộc thi được thí sinh ghim công khai theo thứ tự ưu tiên.</p>
+
+      {% if pinned_entries or pinned_contests %}
+        <div class="stack" style="gap: 12px;">
+          {% for p in pinned_entries %}
+            <article class="card card-nested nested-row card-hover" data-href="/contests/{{ p.item.contest_id }}">
+              <div class="flex-between" style="margin-bottom: 6px;">
+                <div class="flex-row" style="gap: 8px;">
+                  <strong style="font-size: 15px;"><a href="/contests/{{ p.item.contest_id }}">{{ p.item.contest.title }}</a></strong>
+                  <span class="chip">{{ p.item.contest.field }}</span>
+                </div>
+                <div class="flex-row" style="gap: 6px;">
+                  {% if p.item.award %}
+                    <span class="badge {% if p.item.rank == 1 %}badge-winner{% else %}badge-member{% endif %}">{{ p.item.award }}</span>
+                  {% endif %}
+                  {% if p.item.verified %}
+                    <span class="badge badge-active">Đã xác thực bởi Hustlyspace</span>
+                  {% endif %}
+                </div>
               </div>
-              <h3 style="margin: 0;"><a href="/contests/{{ p.item.id }}">{{ p.item.title }}</a></h3>
-              <p class="muted small">{{ p.item.description }}</p>
-            </div>
-          </article>
+              <p class="small">
+                Điểm: <strong>{{ p.item.score }}</strong>
+                {% if p.item.rank is not none %} · Hạng: <strong>#{{ p.item.rank }}</strong>{% endif %}
+              </p>
+              {% if p.item.entry_skills %}
+                <div class="tags-row">
+                  {% for es in p.item.entry_skills %}
+                    <span class="chip chip-ai">#{{ es.skill.name }}: {{ es.level }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+
+          {% for p in pinned_contests %}
+            <article class="card card-nested nested-row card-hover" data-href="/contests/{{ p.item.id }}">
+              <div class="flex-between">
+                <strong><a href="/contests/{{ p.item.id }}">{{ p.item.title }}</a></strong>
+                <span class="badge badge-closed">Đã tham gia · {{ p.item.field }}</span>
+              </div>
+              <p class="muted small spaced-top-sm">{{ p.item.description }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa ghim thành tích cuộc thi nào.</p>
+      {% endif %}
+    </div>
+
+    {% if show_cv and latest_cv %}
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 10px;">
+          <h2 style="margin: 0;">CV tổng hợp (Phiên bản v{{ latest_cv.version }})</h2>
+          <span class="chip chip-ai">Provider: {{ latest_cv.provider }}</span>
+        </div>
+        {% if latest_cv.is_stale %}
+          <div class="alert alert-warning spaced-bottom-sm">
+            <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
+          </div>
         {% endif %}
-      {% endfor %}
+        <div class="cv-markdown">{{ latest_cv.content_md | safe_md }}</div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Right Sidebar: GIỚI THIỆU (matches Reference Image 2) -->
+  <aside class="card profile-about-card">
+    <h2 class="profile-about-title">GIỚI THIỆU</h2>
+
+    <div class="about-list">
+      <div class="about-row">
+        <span class="about-label">Tiêu đề hồ sơ</span>
+        <strong class="about-value">{{ profile.headline or 'Sinh viên hustlyspace' }}</strong>
+      </div>
+      <div class="about-row">
+        <span class="about-label">Trạng thái tuyển dụng</span>
+        <strong class="about-value">{{ 'Sẵn sàng nhận cơ hội (Open to Work)' if profile.open_to_work else 'Chưa bật tìm việc' }}</strong>
+      </div>
+      <div class="about-row">
+        <span class="about-label">Mục ghim công khai</span>
+        <strong class="about-value">{{ pinned_items | length }} mục</strong>
+      </div>
+
+      {% if show_contact %}
+        <hr />
+        <div class="about-row">
+          <span class="about-label">
+            Trường đại học
+            {% if not (current_user and current_user.id == candidate.id) %}
+              <span class="badge badge-active" style="margin-left: 4px;">Đã mở khóa</span>
+            {% endif %}
+          </span>
+          <strong class="about-value">{{ profile.school or 'Chưa cập nhật' }}</strong>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Email liên hệ</span>
+          <strong class="about-value">{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Số điện thoại</span>
+          <strong class="about-value">{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
+        </div>
+      {% else %}
+        <hr />
+        <div class="about-privacy-note">
+          <span class="about-label">Thông tin học vấn &amp; liên hệ</span>
+          <p class="muted small">Được bảo vệ theo cơ chế opt-in. Chỉ hiển thị với chủ hồ sơ và Doanh nghiệp đã mở khóa.</p>
+        </div>
+      {% endif %}
     </div>
-  {% else %}
-    <div class="card empty-state">
-      <p>Sinh viên chưa ghim thành tích nào lên trang công khai.</p>
-    </div>
-  {% endif %}
-</section>
+  </aside>
+</div>
 {% endblock %}

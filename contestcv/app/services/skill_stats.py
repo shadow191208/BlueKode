@@ -28,6 +28,7 @@ def get_pinned_entry_stats(db: Session, user_id: int) -> list[dict]:
             ContestEntry.id.in_(pinned_entry_ids),
             ContestEntry.candidate_id == user_id,
             Contest.allow_public_pin == True,  # noqa: E712
+            Contest.status != "draft",
         )
         .options(
             selectinload(ContestEntry.contest),
@@ -97,6 +98,7 @@ def get_pinned_skill_stats(db: Session, user_id: int) -> list[dict]:
         .where(
             ContestEntry.candidate_id == user_id,
             Contest.allow_public_pin == True,  # noqa: E712
+            Contest.status != "draft",
         )
         .group_by(Skill.id, Skill.name)
         .order_by(
@@ -135,6 +137,7 @@ def get_pinned_totals(db: Session, user_id: int) -> dict[str, int]:
         .where(
             ContestEntry.candidate_id == user_id,
             Contest.allow_public_pin == True,  # noqa: E712
+            Contest.status != "draft",
         )
     ).all()
 
@@ -154,7 +157,10 @@ def get_pinned_totals(db: Session, user_id: int) -> dict[str, int]:
             (ContestEntry.contest_id == Contest.id)
             & (ContestEntry.candidate_id == user_id),
         )
-        .where(Contest.allow_public_pin == True)  # noqa: E712
+        .where(
+            Contest.allow_public_pin == True,  # noqa: E712
+            Contest.status != "draft",
+        )
         .distinct()
     ).all()
     pinned_contest_ids.update(int(cid) for cid in direct_contest_rows)

@@ -141,7 +141,7 @@
           setText("drawerDates", card.dataset.dates);
           var badge = document.getElementById("drawerStatus");
           if (badge) {
-            badge.className = "badge " + (card.dataset.status === "open" ? "badge-active" : "badge-closed");
+            badge.className = "badge " + (card.dataset.status === "open" ? "badge-status-open" : "badge-closed");
           }
           var cover = document.getElementById("drawerCover");
           if (cover) {

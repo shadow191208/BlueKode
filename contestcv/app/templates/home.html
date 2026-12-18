@@ -1,56 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero-banner">
-  <div>
-    <span class="hero-eyebrow">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-      BlueKode · Hustly Showcase &amp; Talent
-    </span>
-    <h1>Khám phá cuộc thi &amp; biến bài dự thi thành CV xác thực</h1>
-    <p>
-      <strong>{{ stats.contests }}</strong> cuộc thi · <strong>{{ stats.entries }}</strong> kết quả · <strong>{{ stats.submissions }}</strong> sản phẩm Showcase · <strong>{{ stats.candidates }}</strong> sinh viên.
-      Mọi thành tích được xác thực bởi Hustlyspace, tổng hợp thành CV từ mục đã ghim và kết nối doanh nghiệp theo quyền riêng tư opt-in.
-    </p>
-  </div>
-  <div class="hero-actions">
-    <a href="/contests" class="btn btn-ai">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-      Khám phá cuộc thi
-    </a>
-    {% if current_user %}
-      <a href="/dashboard" class="btn btn-outline">Bảng điều khiển</a>
-    {% else %}
-      <a href="/register" class="btn btn-outline">Tạo tài khoản ngay</a>
-    {% endif %}
-  </div>
-</section>
-
-<!-- Full-width search bar (mirrors hustlyspace.com) -->
+<!-- Full-width search bar at top (matches Reference Image 1) -->
 <form method="get" action="/contests" class="search-bar-hero">
   <div class="search-box">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" name="q" class="search-input" placeholder="Tìm theo tên cuộc thi, lĩnh vực hoặc từ khóa..." aria-label="Tìm cuộc thi" />
+    <input type="text" name="q" class="search-input" placeholder="Tìm theo tên cuộc thi hoặc từ khoá" aria-label="Tìm cuộc thi" />
   </div>
   <button type="submit" class="btn btn-search">Tìm kiếm</button>
 </form>
 
 <div class="three-col">
-  <!-- Left Filter Sidebar (mirrors hustlyspace.com & hustlyspace-ui/index.html) -->
+  <!-- Left Filter Sidebar (matches Reference Image 1) -->
   <aside class="card filter-panel">
     <div class="filter-header">
       <h3>Bộ lọc</h3>
-      <a href="/contests" class="filter-clear">Xoá tất cả</a>
+      <a href="/contests" class="filter-clear">Xoá lọc</a>
     </div>
 
     <div class="filter-group">
       <span class="filter-label">Trạng thái</span>
       <a class="filter-option" href="/contests?status=open">
-        <span>Đang mở</span>
+        <span class="filter-check-row"><span class="filter-checkbox"></span>Đang mở</span>
         <span class="filter-count">{{ status_counts.open }}</span>
       </a>
       <a class="filter-option" href="/contests?status=closed">
-        <span>Đã kết thúc</span>
+        <span class="filter-check-row"><span class="filter-checkbox"></span>Đã kết thúc</span>
         <span class="filter-count">{{ status_counts.closed }}</span>
       </a>
     </div>
@@ -59,7 +34,7 @@
       <span class="filter-label">Danh mục</span>
       {% for field_name, count in field_counts %}
         <a class="filter-option" href="/contests?field={{ field_name | urlencode }}">
-          <span>{{ field_name }}</span>
+          <span class="filter-check-row"><span class="filter-checkbox"></span>{{ field_name }}</span>
           <span class="filter-count">{{ count }}</span>
         </a>
       {% else %}
@@ -68,35 +43,50 @@
     </div>
 
     <div class="filter-group">
-      <span class="filter-label">Dành cho bạn</span>
+      <span class="filter-label">Vai trò trên nền tảng</span>
       <a class="filter-option" href="{{ '/me/vault' if current_user and current_user.role == 'candidate' else '/register' }}">
-        <span>Sinh viên · Kho thành tích</span>
+        <span class="filter-check-row"><span class="role-dot dot-green"></span>Sinh viên · Kho CV</span>
       </a>
       <a class="filter-option" href="{{ '/buyer/search' if current_user and current_user.role == 'recruiter' else '/register' }}">
-        <span>Doanh nghiệp · Tìm hồ sơ</span>
+        <span class="filter-check-row"><span class="role-dot dot-blue"></span>Doanh nghiệp · B2B</span>
       </a>
-      <a class="filter-option" href="{{ '/admin/contests' if current_user and current_user.role == 'admin' else '/admin/login' }}">
-        <span>Hustlyspace · Quản trị</span>
+      <a class="filter-option" href="{{ '/admin' if current_user and current_user.role == 'admin' else '/admin/login' }}">
+        <span class="filter-check-row"><span class="role-dot dot-violet"></span>Admin · Hustlyspace</span>
       </a>
     </div>
-
-    {% if popular_skills %}
-      <div class="filter-group">
-        <span class="filter-label">Kỹ năng nổi bật</span>
-        <div class="tags-row" style="margin-top: 0;">
-          {% for sk_name in popular_skills %}
-            <span class="chip chip-ai">#{{ sk_name }}</span>
-          {% endfor %}
-        </div>
-      </div>
-    {% endif %}
   </aside>
 
-  <!-- Center Competition List -->
-  <section>
-    <div class="toolbar">
-      <h2 style="font-size: 17px; margin: 0;">Cuộc thi nổi bật</h2>
-      <span class="muted small">Hiển thị <strong>{{ featured_contests | length }}</strong> / {{ status_counts.all }} cuộc thi</span>
+  <!-- Center Competition Feed (matches Reference Image 1) -->
+  <section class="feed-col">
+    <!-- Compact announcement / CTA strip (mirrors top strip in Image 1) -->
+    <div class="card compact-cta-strip">
+      <div class="compact-cta-left">
+        <span class="strip-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        </span>
+        <div class="compact-cta-copy">
+          <div class="compact-cta-title">Biến thành tích cuộc thi thành CV xác thực</div>
+          <div class="compact-cta-sub">
+            <strong>{{ stats.contests }}</strong> cuộc thi · <strong>{{ stats.entries }}</strong> kết quả · <strong>{{ stats.submissions }}</strong> sản phẩm · <strong>{{ stats.candidates }}</strong> sinh viên
+          </div>
+        </div>
+      </div>
+      <div class="compact-cta-actions">
+        {% if current_user and current_user.role == 'candidate' %}
+          <a href="/me/cv" class="btn btn-contrast btn-sm">Mở CV của tôi</a>
+        {% elif current_user and current_user.role == 'recruiter' %}
+          <a href="/buyer/search" class="btn btn-contrast btn-sm">Hustly Talent</a>
+        {% elif current_user and current_user.role == 'admin' %}
+          <a href="/admin/contests" class="btn btn-contrast btn-sm">Quản lý cuộc thi</a>
+        {% else %}
+          <a href="/register" class="btn btn-contrast btn-sm">Bắt đầu ngay</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="feed-meta-bar">
+      <span class="muted small">Hiển thị 1–{{ featured_contests | length }} trong số <strong>{{ status_counts.all }}</strong> cuộc thi</span>
+      <a href="/contests" class="small" style="font-weight: 600;">Xem tất cả →</a>
     </div>
 
     {% if featured_contests %}
@@ -115,7 +105,7 @@
             data-entries="{{ c.entries | length }}"
             data-allow-pin="{{ '1' if c.allow_public_pin else '0' }}"
             data-gradient="{{ grad }}"
-            data-dates="{% if c.start_date %}{{ c.start_date.strftime('%d/%m/%Y') }}{% endif %}{% if c.end_date %} → {{ c.end_date.strftime('%d/%m/%Y') }}{% endif %}"
+            data-dates="{% if c.start_date %}{{ c.start_date.strftime('%d/%m/%Y') }}{% endif %}{% if c.end_date %} – {{ c.end_date.strftime('%d/%m/%Y') }}{% endif %}"
             data-desc="{{ c.description }}"
             data-url="/contests/{{ c.id }}"
           >
@@ -123,44 +113,52 @@
               <span class="comp-thumb-tag">{{ c.field }}</span>
               <span class="comp-thumb-title">{{ c.title }}</span>
             </div>
-            <div>
-              <div class="comp-meta">
+            <div class="comp-body">
+              <div class="comp-head">
+                <div style="min-width: 0;">
+                  <h2 class="comp-title"><a href="/contests/{{ c.id }}">{{ c.title }}</a></h2>
+                  <div class="comp-org">{{ c.organizer.org_name or c.organizer.display_name }}</div>
+                </div>
                 {% if c.status == 'open' %}
-                  <span class="badge badge-active">Đang mở</span>
+                  <span class="badge badge-status-open">Đang mở</span>
                 {% else %}
                   <span class="badge badge-closed">Đã kết thúc</span>
                 {% endif %}
-                <span class="chip">{{ c.field }}</span>
-                {% if c.allow_public_pin %}
-                  <span class="chip chip-ai">Có Showcase</span>
-                {% else %}
-                  <span class="badge badge-pending">Nội bộ · Không ghim</span>
-                {% endif %}
               </div>
-              <h2 class="comp-title"><a href="/contests/{{ c.id }}">{{ c.title }}</a></h2>
-              <p class="comp-desc">{{ c.description }}</p>
+
               <div class="meta-row">
+                {% if c.status == 'open' and dleft is not none and dleft >= 0 %}
+                  <span class="deadline-pill {% if dleft <= 1 %}due-urgent{% else %}due-open{% endif %}">
+                    {% if dleft == 0 %}Đóng đơn hôm nay{% elif dleft == 1 %}Còn 1 ngày để ứng tuyển{% else %}Còn {{ dleft }} ngày để ứng tuyển{% endif %}
+                  </span>
+                {% else %}
+                  <span class="deadline-pill due-neutral">Đã công bố kết quả</span>
+                {% endif %}
                 <span class="meta-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                   {{ c.entries | length }} thí sinh
                 </span>
                 {% if c.start_date or c.end_date %}
                   <span class="meta-item">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
-                    {% if c.start_date %}{{ c.start_date.strftime('%d/%m/%Y') }}{% endif %}{% if c.end_date %} → {{ c.end_date.strftime('%d/%m/%Y') }}{% endif %}
-                  </span>
-                {% endif %}
-                {% if c.status == 'open' and dleft is not none and dleft >= 0 %}
-                  <span class="deadline-pill {% if dleft <= 1 %}due-urgent{% elif dleft <= 5 %}due-soon{% else %}due-open{% endif %}">
-                    {% if dleft == 0 %}Hôm nay{% elif dleft == 1 %}Ngày mai{% else %}Còn {{ dleft }} ngày{% endif %}
+                    {% if c.start_date %}{{ c.start_date.strftime('%d/%m/%Y') }}{% endif %}{% if c.end_date %} – {{ c.end_date.strftime('%d/%m/%Y') }}{% endif %}
                   </span>
                 {% endif %}
               </div>
+
               <div class="comp-footer">
-                <span>Điều phối: {{ c.organizer.org_name or c.organizer.display_name }}</span>
+                <div class="tags-row" style="margin-top: 0;">
+                  <span class="pill-hustly">hustly verified</span>
+                  <span class="chip">{{ c.field }}</span>
+                  {% if c.allow_public_pin %}
+                    <span class="chip">Có Showcase</span>
+                  {% else %}
+                    <span class="badge badge-pending">Nội bộ · Không ghim</span>
+                  {% endif %}
+                </div>
                 <span class="comp-footer-actions">
                   <button type="button" class="btn-link-subtle" data-drawer-open>Xem nhanh</button>
-                  <a href="/contests/{{ c.id }}" class="comp-cta">Xem kết quả →</a>
+                  <a href="/contests/{{ c.id }}" class="comp-cta">Chi tiết →</a>
                 </span>
               </div>
             </div>
@@ -172,7 +170,7 @@
     {% endif %}
   </section>
 
-  <!-- Right Rail: Trending, Deadlines & How it works -->
+  <!-- Right Rail: Trending, Upcoming Deadlines & Role Card (matches Reference Image 1) -->
   <aside class="right-rail">
     <div class="card rail-widget">
       <div class="rail-title">
@@ -180,70 +178,105 @@
         Đang thịnh hành
       </div>
       {% for c in trending_contests %}
-        <a class="rail-item" href="/contests/{{ c.id }}">
-          <div class="rail-item-title">{{ c.title }}</div>
-          <div class="rail-item-sub">{{ c.entries | length }} thí sinh · {{ c.field }}</div>
+        <a class="rail-item rail-item-media" href="/contests/{{ c.id }}">
+          <span class="rail-thumb g{{ loop.index0 % 4 + 1 }}">{{ c.title[:2] | upper }}</span>
+          <div style="min-width: 0; flex: 1;">
+            <div class="rail-item-title">{{ c.title }}</div>
+            <div class="rail-item-sub">{{ c.entries | length }} thí sinh · {{ c.field }}</div>
+          </div>
         </a>
       {% else %}
         <div class="rail-item-sub">Chưa có dữ liệu.</div>
       {% endfor %}
+      <a href="/contests" class="rail-more">Xem thêm →</a>
     </div>
 
     <div class="card rail-widget">
       <div class="rail-title">
-        <svg class="ic-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+        <svg class="ic-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         Hạn nộp sắp tới
       </div>
       {% for c in upcoming_contests %}
         {% set dleft = days_left_map.get(c.id) %}
-        <a class="rail-item" href="/contests/{{ c.id }}">
-          <div class="rail-item-title">{{ c.title }}</div>
-          <div class="rail-deadline-row spaced-top-sm">
-            <span class="rail-item-sub">{% if c.end_date %}{{ c.end_date.strftime('%d/%m/%Y') }}{% else %}Đang mở{% endif %}</span>
-            {% if dleft is not none and dleft >= 0 %}
-              <span class="deadline-pill {% if dleft <= 1 %}due-urgent{% elif dleft <= 5 %}due-soon{% else %}due-open{% endif %}">
-                {% if dleft == 0 %}Hôm nay{% elif dleft == 1 %}Ngày mai{% else %}Còn {{ dleft }} ngày{% endif %}
-              </span>
-            {% endif %}
+        <a class="rail-item rail-item-media" href="/contests/{{ c.id }}">
+          <span class="rail-thumb g{{ (loop.index0 + 1) % 4 + 1 }}">{{ c.title[:2] | upper }}</span>
+          <div style="min-width: 0; flex: 1;">
+            <div class="rail-item-title">{{ c.title }}</div>
+            <div class="rail-deadline-row">
+              <span class="rail-item-sub">{% if c.end_date %}Đóng {{ c.end_date.strftime('%d/%m/%Y') }}{% else %}Đang mở{% endif %}</span>
+              {% if dleft is not none and dleft >= 0 %}
+                <span class="deadline-pill {% if dleft <= 2 %}due-urgent{% elif dleft <= 5 %}due-soon{% else %}due-open{% endif %}">
+                  {% if dleft == 0 %}Hôm nay{% elif dleft == 1 %}Ngày mai{% else %}Còn {{ dleft }} ngày{% endif %}
+                </span>
+              {% endif %}
+            </div>
           </div>
         </a>
       {% else %}
         <div class="rail-item-sub">Không có cuộc thi nào đang mở.</div>
       {% endfor %}
-      <a href="/contests?status=open" class="small" style="display: inline-block; margin-top: 10px; font-weight: 600;">Xem tất cả cuộc thi đang mở →</a>
+      <a href="/contests?status=open" class="rail-more">Xem thêm →</a>
     </div>
 
-    <div class="card rail-widget">
+    <div class="card rail-widget rail-highlight">
       <div class="rail-title">
-        <svg class="ic-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
-        Cách ContestCV hoạt động
+        <svg class="ic-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        {% if current_user and current_user.role == 'candidate' %}
+          Hồ sơ &amp; CV của bạn
+        {% elif current_user and current_user.role == 'recruiter' %}
+          Hustly Talent (B2B)
+        {% elif current_user and current_user.role == 'admin' %}
+          Điều hành Hustlyspace
+        {% else %}
+          Hệ sinh thái 3 vai trò
+        {% endif %}
       </div>
-      <div class="rail-item">
-        <div class="rail-item-title">1. Kho thành tích &amp; Ghim</div>
-        <div class="rail-item-sub">Kết quả được Hustlyspace xác thực, sinh viên chọn mục tiêu biểu để ghim.</div>
-      </div>
-      <div class="rail-item">
-        <div class="rail-item-title">2. SQL tính số, AI chỉ viết lời</div>
-        <div class="rail-item-sub">Điểm, hạng, Top % chính xác; CV sinh offline từ mục đã ghim.</div>
-      </div>
-      <div class="rail-item">
-        <div class="rail-item-title">3. Tuyển dụng opt-in</div>
-        <div class="rail-item-sub">Doanh nghiệp lọc hồ sơ <code>open_to_work</code> và mở khóa trong hạn mức.</div>
-      </div>
+      {% if current_user and current_user.role == 'candidate' %}
+        <p class="rail-item-sub spaced-bottom-sm">Ghim thành tích tiêu biểu và tạo CV xác thực từ dữ liệu SQL.</p>
+        <div class="actions-row">
+          <a href="/me/vault" class="btn btn-primary btn-sm">Kho thành tích</a>
+          <a href="/u/{{ current_user.id }}" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+        </div>
+      {% elif current_user and current_user.role == 'recruiter' %}
+        <p class="rail-item-sub spaced-bottom-sm">Lọc ứng viên Open to Work theo kỹ năng thực chiến &amp; giải thưởng.</p>
+        <div class="actions-row">
+          <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm nhân tài</a>
+          <a href="/buyer/jobs" class="btn btn-outline btn-sm">Tin tuyển dụng</a>
+        </div>
+      {% elif current_user and current_user.role == 'admin' %}
+        <p class="rail-item-sub spaced-bottom-sm">Quản lý cuộc thi, xác thực điểm &amp; theo dõi doanh thu gói B2B.</p>
+        <div class="actions-row">
+          <a href="/admin/contests" class="btn btn-primary btn-sm">QL Cuộc thi</a>
+          <a href="/admin" class="btn btn-outline btn-sm">Quản trị</a>
+        </div>
+      {% else %}
+        <div class="rail-item">
+          <div class="rail-item-title">1. Sinh viên (Miễn phí)</div>
+          <div class="rail-item-sub">Ghim bài thi đã xác thực, tạo CV tự động &amp; ứng tuyển.</div>
+        </div>
+        <div class="rail-item">
+          <div class="rail-item-title">2. Doanh nghiệp (B2B)</div>
+          <div class="rail-item-sub">Lọc ứng viên <code>open_to_work</code> &amp; mở khóa liên hệ.</div>
+        </div>
+        <div class="rail-item">
+          <div class="rail-item-title">3. Admin Hustlyspace</div>
+          <div class="rail-item-sub">Điều phối cuộc thi, xác thực kết quả &amp; quản trị gói.</div>
+        </div>
+      {% endif %}
     </div>
   </aside>
 </div>
 
-<!-- Slide-over Quick-View Drawer (matching hustlyspace-ui/index.html) -->
+<!-- Slide-over Quick-View Drawer -->
 <div id="compDrawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
   <div class="drawer">
     <div class="flex-between">
-      <span id="drawerStatus" class="badge badge-active">Đang mở</span>
+      <span id="drawerStatus" class="badge badge-status-open">Đang mở</span>
       <button type="button" id="closeDrawer" class="btn btn-outline btn-sm">Đóng ✕</button>
     </div>
     <div id="drawerCover" class="drawer-cover g1">
       <span id="drawerField" class="comp-thumb-tag"></span>
-      <span class="small" style="opacity: 0.9;">Hustly Showcase · ContestCV</span>
+      <span class="small" style="opacity: 0.9;">hustlyspace · Xác thực thành tích</span>
     </div>
     <div>
       <p id="drawerOrg" class="small" style="color: var(--brand); font-weight: 600; margin-bottom: 4px;"></p>
@@ -253,14 +286,13 @@
     </div>
     <div class="card card-nested nested-row">
       <div class="flex-row small" style="font-weight: 700; color: var(--heading); margin-bottom: 4px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <span id="drawerEntries"></span>
       </div>
       <p id="drawerPinNote" class="muted small"></p>
     </div>
     <div class="drawer-footer">
       <a id="drawerLink" href="/contests" class="btn btn-primary" style="flex: 1;">Mở trang cuộc thi</a>
-      <a href="/register" class="btn btn-outline">Tham gia</a>
+      <button type="button" class="btn btn-outline" data-drawer-close>Đóng</button>
     </div>
   </div>
 </div>
