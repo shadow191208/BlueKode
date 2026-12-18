@@ -318,3 +318,36 @@
   - [x] Paywall server-side, mở khóa 1 transaction, quyền xem sau hết hạn, `/me/unlocks`, CSRF & RBAC, offline 100%
   - [x] `pytest -v`: `23 passed in 26.77s`, kiểm chứng độc lập `ALL_M5_QA_R2_CHECKS_PASSED`
 - **Hành động tiếp theo:** Commit & Push Bước 7 (M5) lên GitHub, chuyển sang Bước 8 (M6).
+
+- **Cập nhật GitHub (Bước 7):**
+  - Branch: `main`
+  - Commit: `09c6f9e` — `feat(step-7): M5 monthly billing, FakeProvider, server-side paywall, candidate search, transactional unlocks and /me/unlocks`
+  - Trạng thái push: `Thành công` (`f644da2..09c6f9e main -> main`).
+
+---
+
+## [2026-12-18 22:36] Bước 8: M6 — Tin tuyển dụng, So khớp kỹ năng (`matching.py`) & Ứng tuyển (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Xây dựng `app/services/matching.py`: hàm thuần `calculate_match` tính trung bình `min(level_ứng_viên / min_level, 1)` theo %, thiếu kỹ năng tính 0, trả danh sách kỹ năng đạt & còn thiếu; `rank_jobs_for_candidate` xếp hạng tất cả tin đang mở theo độ phù hợp giảm dần từ kỹ năng đã ghim của sinh viên.
+  - Bổ sung routes quản lý tin tuyển dụng trong `app/routers/buyer.py` (`/buyer/jobs`, `/buyer/jobs/{id}`, `/buyer/jobs/{id}/edit`, `/buyer/jobs/{id}/applications/{app_id}/status`) cho `organizer` & `recruiter` kèm kiểm tra sở hữu, cập nhật trạng thái ứng viên (`submitted`/`viewed`/`rejected`/`accepted`), và bảo toàn quyền riêng tư (chỉ hiện liên hệ ứng viên khi đã mở khóa qua `access.can_view_contact`).
+  - Bổ sung routes `/me/jobs` và `/me/jobs/{id}/apply` trong `app/routers/candidate.py`: hiển thị gợi ý việc làm theo độ phù hợp giảm dần, kỹ năng còn thiếu, ứng tuyển 1 lần/tin (idempotent, chặn ứng tuyển vào tin đã đóng).
+  - Tạo giao diện `buyer/jobs.html`, `buyer/job_detail.html`, `candidate/jobs.html` và bộ test `tests/test_jobs_and_matching.py`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/services/matching.py` (tạo mới)
+  - `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py` (chỉnh sửa)
+  - `contestcv/app/templates/buyer/jobs.html`, `job_detail.html`, `contestcv/app/templates/candidate/jobs.html` (tạo mới)
+  - `contestcv/tests/test_jobs_and_matching.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `25 passed in 14.73s`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 8 (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] `matching.py` tính chính xác `avg(min(level / min_level, 1.0)) * 100`, thiếu kỹ năng tính 0, trả đủ danh sách thiếu/đạt
+  - [x] Buyer tạo/sửa/đóng tin, đổi trạng thái ứng viên, cô lập chéo 403/404, ẩn liên hệ ứng viên chưa mở khóa & hiện sau khi mở khóa
+  - [x] Sinh viên xem `/me/jobs` xếp giảm dần, ứng tuyển 1 lần/tin, chặn ứng tuyển tin đã đóng
+  - [x] CSRF, RBAC, XSS escape, offline 100%, `.gitignore` sạch
+  - [x] `pytest -v`: `25 passed in 34.33s`, kiểm chứng độc lập `ALL_M6_QA_EDGE_CHECKS_PASSED`
+- **Hành động tiếp theo:** Commit & Push Bước 8 (M6) lên GitHub, chuyển sang Bước 9 (M7 — Admin, docs & QA tổng thể).

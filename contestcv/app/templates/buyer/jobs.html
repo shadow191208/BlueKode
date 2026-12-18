@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Quản lý tin tuyển dụng</h1>
+    <p class="muted">Đăng tin tuyển dụng kèm yêu cầu kỹ năng và mức điểm tối thiểu để hệ thống tự động so khớp với sinh viên.</p>
+  </div>
+</section>
+
+<div class="layout-sidebar">
+  <!-- Create Job Form -->
+  <aside class="card">
+    <h2>Đăng tin tuyển dụng mới</h2>
+    <form method="post" action="/buyer/jobs">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="form-group">
+        <label for="title">Tiêu đề vị trí</label>
+        <input id="title" type="text" name="title" required placeholder="VD: Thực tập sinh Python Backend" />
+      </div>
+
+      <div class="form-group">
+        <label for="location">Địa điểm làm việc</label>
+        <input id="location" type="text" name="location" placeholder="VD: Hà Nội (Hybrid)" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Mô tả công việc</label>
+        <textarea id="description" name="description" placeholder="Trách nhiệm, quyền lợi, thời lượng thực tập..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Trạng thái</label>
+        <select id="status" name="status">
+          <option value="open">Đang mở tuyển (open)</option>
+          <option value="closed">Tạm đóng (closed)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Kỹ năng yêu cầu &amp; mức tối thiểu (1–100)</label>
+        <div class="stack" style="gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+          {% for sk in all_skills %}
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="{{ sk.id }}" />
+                <span>{{ sk.name }}</span>
+              </label>
+              <input type="number" name="min_level_{{ sk.id }}" min="1" max="100" value="70" style="width: 72px; padding: 4px 6px;" />
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Đăng tin</button>
+    </form>
+  </aside>
+
+  <!-- Own Job Postings List -->
+  <section class="stack">
+    {% if postings %}
+      {% for p in postings %}
+        <article class="card">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div>
+              <div class="actions-row" style="margin-bottom: 4px;">
+                <span class="badge {% if p.status == 'open' %}badge-success{% else %}badge-neutral{% endif %}">
+                  {{ "Đang mở" if p.status == 'open' else "Đã đóng" }}
+                </span>
+                {% if p.location %}
+                  <span class="chip">{{ p.location }}</span>
+                {% endif %}
+                <span class="badge badge-info">{{ p.applications | length }} ứng viên</span>
+              </div>
+              <h3><a href="/buyer/jobs/{{ p.id }}">{{ p.title }}</a></h3>
+            </div>
+            <a href="/buyer/jobs/{{ p.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Xem ứng viên</a>
+          </div>
+          <p class="muted small">{{ p.description }}</p>
+          <div class="tags-row">
+            {% for rs in p.required_skills %}
+              <span class="chip">{{ rs.skill.name }} ≥ {{ rs.min_level }}</span>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="card"><p class="muted">Bạn chưa đăng tin tuyển dụng nào.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -7,13 +7,16 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.models import (
+    Application,
     Contest,
     GeneratedCV,
+    JobPosting,
+    JobPostingSkill,
     Plan,
     Profile,
     Skill,
@@ -26,6 +29,8 @@ from app.services import access, billing as billing_service, skill_stats
 router = APIRouter(prefix="/buyer")
 
 PAGE_SIZE = 6
+VALID_JOB_STATUSES = {"open", "closed"}
+VALID_APPLICATION_STATUSES = {"submitted", "viewed", "rejected", "accepted"}
 
 
 @router.get("/search", response_class=HTMLResponse)
@@ -338,3 +343,221 @@ def unlocked_detail(
         },
         current_user=current_user,
     )
+
+
+def _extract_job_skill_requirements(request_form) -> list[tuple[int, int]]:
+    """Extract (skill_id, min_level) pairs from submitted job posting form data."""
+    raw_ids = request_form.getlist("skill_ids")
+    seen: set[int] = set()
+    pairs: list[tuple[int, int]] = []
+    for raw_id in raw_ids:
+        try:
+            sid = int(raw_id)
+        except ValueError:
+            continue
+        if sid in seen:
+            continue
+        seen.add(sid)
+        raw_lvl = str(request_form.get(f"min_level_{sid}", "50")).strip()
+        try:
+            lvl = max(1, min(100, int(raw_lvl))) if raw_lvl else 50
+        except ValueError:
+            lvl = 50
+        pairs.append((sid, lvl))
+    return pairs
+
+
+def _get_owned_job(db: Session, posting_id: int, buyer: User) -> JobPosting:
+    posting = db.scalar(
+        select(JobPosting)
+        .where(JobPosting.id == posting_id)
+        .options(
+            selectinload(JobPosting.required_skills).selectinload(JobPostingSkill.skill),
+            selectinload(JobPosting.applications).selectinload(Application.candidate).selectinload(User.profile),
+        )
+    )
+    if not posting:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng.")
+    if posting.poster_id != buyer.id:
+        raise HTTPException(status_code=403, detail="Bạn chỉ có thể quản lý tin tuyển dụng của chính mình.")
+    return posting
+
+
+@router.get("/jobs", response_class=HTMLResponse)
+def buyer_jobs_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("organizer", "recruiter")),
+):
+    postings = db.scalars(
+        select(JobPosting)
+        .where(JobPosting.poster_id == current_user.id)
+        .options(
+            selectinload(JobPosting.required_skills).selectinload(JobPostingSkill.skill),
+            selectinload(JobPosting.applications),
+        )
+        .order_by(JobPosting.created_at.desc())
+    ).all()
+    all_skills = db.scalars(select(Skill).order_by(Skill.name.asc())).all()
+    return render_template(
+        request,
+        "buyer/jobs.html",
+        {
+            "page_title": "Quản lý tin tuyển dụng — ContestCV",
+            "active_nav": "buyer_jobs",
+            "postings": postings,
+            "all_skills": all_skills,
+        },
+        current_user=current_user,
+    )
+
+
+@router.post("/jobs")
+async def create_job_posting(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("organizer", "recruiter")),
+):
+    form = await request.form()
+    verify_csrf(request, str(form.get("csrf_token", "")))
+
+    title = str(form.get("title", "")).strip()
+    description = str(form.get("description", "")).strip()
+    location = str(form.get("location", "")).strip()
+    status = str(form.get("status", "open")).strip().lower()
+
+    if not title:
+        flash(request, "Vui lòng nhập tiêu đề tin tuyển dụng.", "error")
+        return RedirectResponse("/buyer/jobs", status_code=303)
+    if status not in VALID_JOB_STATUSES:
+        status = "open"
+
+    posting = JobPosting(
+        poster_id=current_user.id,
+        title=title,
+        description=description,
+        location=location,
+        status=status,
+    )
+    db.add(posting)
+    db.flush()
+
+    valid_skill_ids = set(db.scalars(select(Skill.id)).all())
+    for sid, min_lvl in _extract_job_skill_requirements(form):
+        if sid in valid_skill_ids:
+            db.add(JobPostingSkill(posting_id=posting.id, skill_id=sid, min_level=min_lvl))
+
+    db.commit()
+    flash(request, f"Đã đăng tin tuyển dụng '{posting.title}'.", "success")
+    return RedirectResponse(f"/buyer/jobs/{posting.id}", status_code=303)
+
+
+@router.get("/jobs/{posting_id}", response_class=HTMLResponse)
+def buyer_job_detail(
+    posting_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("organizer", "recruiter")),
+):
+    posting = _get_owned_job(db, posting_id, current_user)
+    all_skills = db.scalars(select(Skill).order_by(Skill.name.asc())).all()
+    req_map = {rs.skill_id: rs.min_level for rs in posting.required_skills}
+
+    applicants_view: list[dict] = []
+    for app_row in sorted(posting.applications, key=lambda a: a.created_at, reverse=True):
+        cand = app_row.candidate
+        can_see = access.can_view_contact(db, current_user, cand)
+        applicants_view.append(
+            {
+                "application": app_row,
+                "candidate": cand,
+                "can_view_contact": can_see,
+                "contact_email": cand.profile.contact_email if (can_see and cand.profile) else None,
+                "contact_phone": cand.profile.contact_phone if (can_see and cand.profile) else None,
+                "school": cand.profile.school if (can_see and cand.profile) else None,
+            }
+        )
+
+    return render_template(
+        request,
+        "buyer/job_detail.html",
+        {
+            "page_title": f"Quản lý tin: {posting.title} — ContestCV",
+            "active_nav": "buyer_jobs",
+            "posting": posting,
+            "all_skills": all_skills,
+            "req_map": req_map,
+            "applicants": applicants_view,
+            "quota": billing_service.get_buyer_quota_summary(db, current_user),
+        },
+        current_user=current_user,
+    )
+
+
+@router.post("/jobs/{posting_id}/edit")
+async def edit_job_posting(
+    posting_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("organizer", "recruiter")),
+):
+    form = await request.form()
+    verify_csrf(request, str(form.get("csrf_token", "")))
+    posting = _get_owned_job(db, posting_id, current_user)
+
+    title = str(form.get("title", "")).strip()
+    description = str(form.get("description", "")).strip()
+    location = str(form.get("location", "")).strip()
+    status = str(form.get("status", "open")).strip().lower()
+
+    if not title or status not in VALID_JOB_STATUSES:
+        flash(request, "Thông tin cập nhật tin tuyển dụng không hợp lệ.", "error")
+        return RedirectResponse(f"/buyer/jobs/{posting_id}", status_code=303)
+
+    posting.title = title
+    posting.description = description
+    posting.location = location
+    posting.status = status
+
+    db.execute(delete(JobPostingSkill).where(JobPostingSkill.posting_id == posting.id))
+    db.flush()
+    valid_skill_ids = set(db.scalars(select(Skill.id)).all())
+    for sid, min_lvl in _extract_job_skill_requirements(form):
+        if sid in valid_skill_ids:
+            db.add(JobPostingSkill(posting_id=posting.id, skill_id=sid, min_level=min_lvl))
+
+    db.commit()
+    flash(request, "Đã cập nhật tin tuyển dụng.", "success")
+    return RedirectResponse(f"/buyer/jobs/{posting_id}", status_code=303)
+
+
+@router.post("/jobs/{posting_id}/applications/{app_id}/status")
+def update_application_status(
+    posting_id: int,
+    app_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    csrf_token: str = Form(""),
+    status: str = Form("viewed"),
+):
+    verify_csrf(request, csrf_token)
+    _get_owned_job(db, posting_id, current_user)
+
+    status_clean = status.strip().lower()
+    if status_clean not in VALID_APPLICATION_STATUSES:
+        flash(request, "Trạng thái ứng tuyển không hợp lệ.", "error")
+        return RedirectResponse(f"/buyer/jobs/{posting_id}", status_code=303)
+
+    app_row = db.scalar(
+        select(Application).where(
+            Application.id == app_id, Application.posting_id == posting_id
+        )
+    )
+    if not app_row:
+        raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ ứng tuyển.")
+
+    app_row.status = status_clean
+    db.commit()
+    flash(request, f"Đã cập nhật trạng thái ứng viên thành '{status_clean}'.", "success")
+    return RedirectResponse(f"/buyer/jobs/{posting_id}", status_code=303)

@@ -5,14 +5,17 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.models import (
+    Application,
     Contest,
     ContestEntry,
     EntrySkill,
     GeneratedCV,
+    JobPosting,
     PinnedItem,
     Profile,
     Submission,
@@ -24,6 +27,7 @@ from app.models import (
 from app.security import flash, render_template, require_roles, verify_csrf
 from app.services.access import mark_candidate_cvs_stale
 from app.services.cv_generator import generate_and_save_cv
+from app.services import matching as matching_service
 from app.services.skill_stats import (
     get_pinned_entry_stats,
     get_pinned_skill_stats,
@@ -420,3 +424,63 @@ def who_unlocked_me(
         },
         current_user=current_user,
     )
+
+
+@router.get("/jobs", response_class=HTMLResponse)
+def candidate_jobs_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+):
+    ranked_jobs = matching_service.rank_jobs_for_candidate(db, current_user.id)
+    return render_template(
+        request,
+        "candidate/jobs.html",
+        {
+            "page_title": "Gợi ý việc làm phù hợp — ContestCV",
+            "active_nav": "jobs",
+            "ranked_jobs": ranked_jobs,
+        },
+        current_user=current_user,
+    )
+
+
+@router.post("/jobs/{posting_id}/apply")
+def apply_to_job(
+    posting_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    posting = db.get(JobPosting, posting_id)
+    if not posting or posting.status != "open":
+        flash(request, "Tin tuyển dụng không tồn tại hoặc đã đóng.", "error")
+        return RedirectResponse("/me/jobs", status_code=303)
+
+    existing = db.scalar(
+        select(Application).where(
+            Application.posting_id == posting.id,
+            Application.candidate_id == current_user.id,
+        )
+    )
+    if existing:
+        flash(request, "Bạn đã ứng tuyển vào tin tuyển dụng này trước đó.", "info")
+        return RedirectResponse("/me/jobs", status_code=303)
+
+    app_row = Application(
+        posting_id=posting.id,
+        candidate_id=current_user.id,
+        status="submitted",
+    )
+    db.add(app_row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        flash(request, "Bạn đã ứng tuyển vào tin tuyển dụng này trước đó.", "info")
+        return RedirectResponse("/me/jobs", status_code=303)
+
+    flash(request, f"Đã gửi hồ sơ ứng tuyển cho vị trí '{posting.title}'!", "success")
+    return RedirectResponse("/me/jobs", status_code=303)

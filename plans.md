@@ -75,17 +75,17 @@
   - [x] Toàn bộ test M0–M5 pass.
 
 ### Bước 8: M6 — Tin tuyển dụng, So khớp kỹ năng (`matching.py`) & Ứng tuyển
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Triển khai tạo/sửa/đóng tin tuyển dụng cho Organizer & Recruiter kèm kỹ năng yêu cầu và `min_level`, hàm so khớp `matching.py` tính % phù hợp & kỹ năng còn thiếu, trang gợi ý việc làm `/me/jobs` và ứng tuyển (1 lần/tin) cho sinh viên, cùng trang xem danh sách ứng viên & đổi trạng thái (ẩn liên hệ nếu chưa mở khóa).
 - **Phạm vi file:** `contestcv/app/services/matching.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/buyer/jobs*.html`, `contestcv/app/templates/candidate/jobs.html`, `contestcv/tests/test_jobs_and_matching.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] `matching.py` tính chính xác trung bình `min(level / min_level, 1)` theo %, thiếu kỹ năng tính 0, trả danh sách kỹ năng còn thiếu.
-  - [ ] `/me/jobs` xếp theo độ phù hợp giảm dần, ứng tuyển 1 lần/tin (không trùng lặp).
-  - [ ] Bên đăng tin xem ứng viên & đổi trạng thái (`submitted`/`viewed`/`rejected`/`accepted`); không lộ thông tin liên hệ khi chưa mở khóa.
-  - [ ] Toàn bộ test M0–M6 pass.
+  - [x] `matching.py` tính chính xác trung bình `min(level / min_level, 1)` theo %, thiếu kỹ năng tính 0, trả danh sách kỹ năng còn thiếu.
+  - [x] `/me/jobs` xếp theo độ phù hợp giảm dần, ứng tuyển 1 lần/tin (không trùng lặp).
+  - [x] Bên đăng tin xem ứng viên & đổi trạng thái (`submitted`/`viewed`/`rejected`/`accepted`); không lộ thông tin liên hệ khi chưa mở khóa.
+  - [x] Toàn bộ test M0–M6 pass.
 
 ### Bước 9: M7 — Admin, Hoàn thiện UI, `contestcv/README.md`, `contestcv/DECISIONS.md` & QA Tổng Thể
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Xây dựng khu vực Admin (tổng quan, doanh thu theo tháng, đăng ký đang hoạt động theo gói, đăng ký hết hạn trong 7 ngày tới, quản lý gói giá/hạn mức), rà soát hoàn thiện giao diện tiếng Việt sáng/tối & responsive, hoàn thiện `contestcv/README.md` và `contestcv/DECISIONS.md`, cập nhật `README.md` gốc nếu cần, chạy QA tổng thể end-to-end toàn hệ thống và push bản cuối lên GitHub.
 - **Phạm vi file:** `contestcv/app/routers/admin.py`, `contestcv/app/templates/admin/*`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `contestcv/tests/test_admin_and_e2e.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
