@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <span class="hero-eyebrow">Tuyển dụng theo kỹ năng</span>
     <h1>Quản lý tin tuyển dụng</h1>
-    <p class="muted">Đăng tin tuyển dụng kèm yêu cầu kỹ năng và mức điểm tối thiểu để hệ thống tự động so khớp với sinh viên.</p>
+    <p>Đăng tin tuyển dụng kèm yêu cầu kỹ năng và mức điểm tối thiểu để hệ thống tự động so khớp với sinh viên.</p>
   </div>
 </section>
 
-<div class="layout-sidebar">
+<div class="two-col-left">
   <!-- Create Job Form -->
-  <aside class="card">
-    <h2>Đăng tin tuyển dụng mới</h2>
+  <aside class="card filter-panel">
+    <h2 style="font-size: 17px;">Đăng tin tuyển dụng mới</h2>
     <form method="post" action="/buyer/jobs">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
@@ -40,20 +41,20 @@
 
       <div class="form-group">
         <label>Kỹ năng yêu cầu &amp; mức tối thiểu (1–100)</label>
-        <div class="stack" style="gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+        <div class="filter-scroll" style="max-height: 240px;">
           {% for sk in all_skills %}
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div class="filter-skill-item">
               <label class="checkbox-row" style="margin: 0;">
                 <input type="checkbox" name="skill_ids" value="{{ sk.id }}" />
                 <span>{{ sk.name }}</span>
               </label>
-              <input type="number" name="min_level_{{ sk.id }}" min="1" max="100" value="70" style="width: 72px; padding: 4px 6px;" />
+              <input type="number" name="min_level_{{ sk.id }}" min="1" max="100" value="70" />
             </div>
           {% endfor %}
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-sm">Đăng tin</button>
+      <button type="submit" class="btn btn-primary btn-block btn-sm">Đăng tin</button>
     </form>
   </aside>
 
@@ -61,32 +62,32 @@
   <section class="stack">
     {% if postings %}
       {% for p in postings %}
-        <article class="card">
-          <div class="section-header" style="margin-bottom: 8px;">
+        <article class="card card-hover" data-href="/buyer/jobs/{{ p.id }}">
+          <div class="flex-between" style="align-items: flex-start; margin-bottom: 8px;">
             <div>
-              <div class="actions-row" style="margin-bottom: 4px;">
-                <span class="badge {% if p.status == 'open' %}badge-success{% else %}badge-neutral{% endif %}">
+              <div class="comp-meta" style="margin-bottom: 4px;">
+                <span class="badge {% if p.status == 'open' %}badge-active{% else %}badge-closed{% endif %}">
                   {{ "Đang mở" if p.status == 'open' else "Đã đóng" }}
                 </span>
                 {% if p.location %}
                   <span class="chip">{{ p.location }}</span>
                 {% endif %}
-                <span class="badge badge-info">{{ p.applications | length }} ứng viên</span>
+                <span class="badge badge-open">{{ p.applications | length }} ứng viên</span>
               </div>
-              <h3><a href="/buyer/jobs/{{ p.id }}">{{ p.title }}</a></h3>
+              <h3 style="margin: 0;"><a href="/buyer/jobs/{{ p.id }}">{{ p.title }}</a></h3>
             </div>
             <a href="/buyer/jobs/{{ p.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Xem ứng viên</a>
           </div>
           <p class="muted small">{{ p.description }}</p>
           <div class="tags-row">
             {% for rs in p.required_skills %}
-              <span class="chip">{{ rs.skill.name }} ≥ {{ rs.min_level }}</span>
+              <span class="chip chip-ai">#{{ rs.skill.name }} ≥ {{ rs.min_level }}</span>
             {% endfor %}
           </div>
         </article>
       {% endfor %}
     {% else %}
-      <div class="card"><p class="muted">Bạn chưa đăng tin tuyển dụng nào.</p></div>
+      <div class="card empty-state"><p>Bạn chưa đăng tin tuyển dụng nào.</p></div>
     {% endif %}
   </section>
 </div>

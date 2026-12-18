@@ -1,34 +1,44 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero">
-  <span class="badge badge-warn">Yêu cầu gói dịch vụ còn hạn</span>
-  <h1>Nâng cấp để tìm kiếm, lọc và mở khóa hồ sơ ứng viên</h1>
-  <p class="lead">
-    {% if error_reason %}
-      {{ error_reason }}
-    {% else %}
-      Tài khoản của bạn hiện chưa có gói theo tháng còn hạn. Hãy chọn gói Basic hoặc Pro bên dưới để truy cập bộ lọc kỹ năng thực chiến và mở khóa thông tin liên hệ sinh viên.
-    {% endif %}
-  </p>
-  <div class="actions-row">
+<section class="hero-banner">
+  <div>
+    <span class="badge badge-pending" style="margin-bottom: 10px;">Yêu cầu gói dịch vụ còn hạn</span>
+    <h1>Nâng cấp để tìm kiếm, lọc và mở khóa hồ sơ ứng viên</h1>
+    <p>
+      {% if error_reason %}
+        {{ error_reason }}
+      {% else %}
+        Tài khoản của bạn hiện chưa có gói theo tháng còn hạn. Hãy chọn gói Basic hoặc Pro bên dưới để truy cập bộ lọc kỹ năng thực chiến và mở khóa thông tin liên hệ sinh viên.
+      {% endif %}
+    </p>
+  </div>
+  <div class="hero-actions">
     <a href="/billing" class="btn btn-outline btn-sm">Xem lịch sử &amp; quản lý gói</a>
-    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Xem các hồ sơ đã mở khóa trước đây</a>
+    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Hồ sơ đã mở khóa trước đây</a>
   </div>
 </section>
 
 <section class="grid-2">
   {% for plan in plans %}
-    <article class="card">
-      <h2>{{ plan.name }}</h2>
-      <div class="kpi-value" style="margin: 8px 0;">{{ plan.price_vnd | vnd }} <span class="muted small">/ {{ plan.period_days }} ngày</span></div>
-      <p class="muted" style="margin-bottom: 14px;">
+    <article class="card plan-card {% if plan.code == 'pro' %}plan-featured{% endif %}">
+      <div class="flex-between">
+        <h2 style="margin: 0;">{{ plan.name }}</h2>
+        <span class="badge {% if plan.code == 'pro' %}badge-winner{% else %}badge-open{% endif %}">{{ plan.period_days }} ngày</span>
+      </div>
+      <div class="kpi-value">{{ plan.price_vnd | vnd }}<span class="muted small" style="font-weight: 500;"> / kỳ</span></div>
+      <p class="muted">
         Bao gồm tìm kiếm &amp; lọc hồ sơ nâng cao cùng <strong>{{ plan.unlock_quota }} lượt mở khóa / kỳ</strong>.
       </p>
-      <form method="post" action="/billing/subscribe">
+      <ul class="plan-features">
+        <li>Bộ lọc nhiều kỹ năng theo AND/OR + mức điểm tối thiểu</li>
+        <li>Lọc theo giải thưởng, lĩnh vực và xác thực bởi BTC</li>
+        <li>Giữ vĩnh viễn quyền xem lại hồ sơ đã mở khóa</li>
+      </ul>
+      <form method="post" action="/billing/subscribe" class="spaced-top-sm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <input type="hidden" name="plan_code" value="{{ plan.code }}" />
-        <button type="submit" class="btn btn-primary">Đăng ký gói {{ plan.name }}</button>
+        <button type="submit" class="btn {% if plan.code == 'pro' %}btn-ai{% else %}btn-primary{% endif %} btn-block">Đăng ký gói {{ plan.name }}</button>
       </form>
     </article>
   {% endfor %}

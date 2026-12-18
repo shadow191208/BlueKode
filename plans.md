@@ -115,17 +115,17 @@
   - [x] Có đủ token sáng (`:root`) và tối (`html.dark`), nút chuyển theme hoạt động, ghi nhớ lựa chọn, tôn trọng `prefers-color-scheme` khi chưa chọn.
   - [x] Navbar/footer/brand giống `hustlyspace-ui`; tất cả class cũ (`card`, `btn-*`, `badge-*`, `chip`, `alert-*`, `form-group`, `table`, `grid-*`, `kpi-*`, `hero`, `section-header`...) được tạo kiểu lại, hiển thị đúng ở cả 2 chế độ.
 
-### Bước 2: Áp bố cục Hustlyspace cho các trang chính
-- **Trạng thái:** [/]
-- **Mục tiêu:** Trang chủ theo `hustlyspace-ui/index.html` (hero-banner, bố cục 3 cột: bộ lọc · danh sách cuộc thi dạng `comp-card` · rail "Đang thịnh hành"/"Hạn chót"), trang Danh sách cuộc thi có sidebar bộ lọc + `comp-card` + ô tìm kiếm có icon, Dashboard dạng KPI/card-hover; mọi trang con có header dạng `hero-banner`.
-- **Phạm vi file:** `contestcv/app/templates/home.html`, `contestcv/app/templates/contests/list.html`, `contestcv/app/templates/dashboard.html`, `contestcv/app/templates/auth/*.html`, `contestcv/app/static/style.css`
+### Bước 2: Áp bố cục Hustlyspace cho các trang chính & trang con
+- **Trạng thái:** [x]
+- **Mục tiêu:** Trang chủ theo `hustlyspace-ui/index.html` + `hustlyspace.com` (hero-banner, thanh tìm kiếm toàn chiều ngang, bố cục 3 cột: bộ lọc có số lượng thật · danh sách `comp-card` kèm ngăn kéo xem nhanh · rail "Đang thịnh hành"/"Hạn nộp sắp tới" có badge đếm ngược), trang `/contests` có sidebar bộ lọc + `comp-card` + drawer, `/contests/{id}` có banner + 3 tab (Bảng kết quả / Sản phẩm Showcase có đổi chế độ xem), `/dashboard` dạng banner + KPI/card-hover, `/login` & `/register` chia 2 cột kèm chip tài khoản demo nhanh, và đồng bộ toàn bộ trang con (`/u/{id}`, `/me/*`, `/buyer/*`, `/billing/*`, `/organizer/*`, `/admin`) theo cùng hệ thiết kế Hustlyspace sáng/tối.
+- **Phạm vi file:** `contestcv/app/routers/public.py`, `contestcv/app/templates/home.html`, `contestcv/app/templates/contests/*.html`, `contestcv/app/templates/dashboard.html`, `contestcv/app/templates/auth/*.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/templates/candidate/*.html`, `contestcv/app/templates/buyer/*.html`, `contestcv/app/templates/billing/*.html`, `contestcv/app/templates/organizer/*.html`, `contestcv/app/templates/admin/index.html`, `contestcv/app/static/style.css`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Bố cục, khoảng cách, màu sắc tương đồng `hustlyspace-ui` ở chế độ sáng và tương đồng hustlyspace.com ở chế độ tối.
-  - [ ] Không thay đổi route/logic/dữ liệu backend; bộ lọc GET `/contests` vẫn hoạt động (`q`, `field`, `status`).
-  - [ ] Toàn bộ `pytest` pass; responsive ở màn hình hẹp (≤ 820px).
+  - [x] Bố cục, khoảng cách, màu sắc tương đồng `hustlyspace-ui` ở chế độ sáng và tương đồng hustlyspace.com ở chế độ tối.
+  - [x] Không thay đổi logic/quyền/dữ liệu backend; bộ lọc GET `/contests` vẫn hoạt động (`q`, `field`, `status`), không lộ dữ liệu riêng tư.
+  - [x] Toàn bộ `pytest` pass; responsive ở màn hình hẹp (≤ 820px) & không chồng lấn navbar ở 1280px/1366px.
 
 ### Bước 3: QA tổng thể giao diện (chụp ảnh sáng/tối các trang) & cập nhật tài liệu
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Chạy server thực, chụp ảnh màn hình các trang chính ở cả 2 chế độ để kiểm tra trực quan, sửa lỗi hiển thị còn sót, cập nhật `contestcv/README.md` (mục giao diện), push bản cuối.
 - **Phạm vi file:** `contestcv/README.md`, `plans.md`, `process.md`, (sửa lỗi nếu có) `contestcv/app/static/style.css`, `contestcv/app/templates/**`
 - **Tiêu chí hoàn thành (QA Criteria):**

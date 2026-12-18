@@ -1,25 +1,32 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="muted small" style="margin-bottom: 12px;">
+<div class="breadcrumb">
   <a href="/buyer/jobs">← Danh sách tin tuyển dụng của tôi</a>
+  <span>/</span>
+  <span>{{ posting.title }}</span>
 </div>
 
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <div class="comp-meta" style="margin-bottom: 6px;">
+      <span class="badge {% if posting.status == 'open' %}badge-active{% else %}badge-closed{% endif %}">
+        {{ "Đang mở" if posting.status == 'open' else "Đã đóng" }}
+      </span>
+      {% if posting.location %}
+        <span class="chip">{{ posting.location }}</span>
+      {% endif %}
+      <span class="badge badge-open">{{ applicants | length }} ứng viên</span>
+    </div>
     <h1>{{ posting.title }}</h1>
-    <p class="muted">
-      Trạng thái: <strong>{{ posting.status }}</strong>
-      {% if posting.location %} · {{ posting.location }}{% endif %}
-      · {{ applicants | length }} ứng viên đã nộp hồ sơ
-    </p>
+    <p>{{ posting.description }}</p>
   </div>
 </section>
 
 <!-- Applicants Table -->
-<section class="card" style="margin-bottom: 20px;">
+<section class="card spaced-bottom">
   <h2>Danh sách ứng viên ({{ applicants | length }})</h2>
-  <p class="muted small" style="margin-bottom: 12px;">Thông tin liên hệ của ứng viên chỉ hiển thị sau khi bạn đã mở khóa hồ sơ (và sinh viên bật <code>open_to_work</code>).</p>
+  <p class="muted small spaced-bottom-sm">Thông tin liên hệ của ứng viên chỉ hiển thị sau khi bạn đã mở khóa hồ sơ (và sinh viên bật <code>open_to_work</code>).</p>
 
   {% if applicants %}
     <div class="table-wrap">
@@ -45,11 +52,11 @@
                   <div>Email: <strong>{{ row.contact_email or '—' }}</strong></div>
                   <div>SĐT: <strong>{{ row.contact_phone or '—' }}</strong></div>
                   <div>Trường: {{ row.school or '—' }}</div>
-                  <div style="margin-top: 4px;"><a href="/buyer/unlocked/{{ row.candidate.id }}">Xem CV đầy đủ →</a></div>
+                  <div class="spaced-top-sm"><a href="/buyer/unlocked/{{ row.candidate.id }}">Xem CV đầy đủ →</a></div>
                 {% else %}
-                  <span class="badge badge-neutral">Chưa mở khóa liên hệ</span>
+                  <span class="badge badge-closed">Chưa mở khóa liên hệ</span>
                   {% if row.candidate.profile and row.candidate.profile.open_to_work %}
-                    <div style="margin-top: 6px;">
+                    <div class="spaced-top-sm">
                       <form method="post" action="/buyer/unlock/{{ row.candidate.id }}" class="inline-form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                         <button type="submit" class="btn btn-outline btn-sm">
@@ -66,14 +73,14 @@
               </td>
               <td class="small">{{ row.application.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
               <td>
-                <span class="badge {% if row.application.status == 'accepted' %}badge-success{% elif row.application.status == 'rejected' %}badge-danger{% elif row.application.status == 'viewed' %}badge-info{% else %}badge-warn{% endif %}">
+                <span class="badge {% if row.application.status == 'accepted' %}badge-active{% elif row.application.status == 'rejected' %}badge-danger{% elif row.application.status == 'viewed' %}badge-open{% else %}badge-pending{% endif %}">
                   {{ row.application.status }}
                 </span>
               </td>
               <td>
                 <form method="post" action="/buyer/jobs/{{ posting.id }}/applications/{{ row.application.id }}/status" class="actions-row">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                  <select name="status" style="width: auto; padding: 5px 8px;">
+                  <select name="status" style="width: auto; padding: 6px 32px 6px 10px;">
                     {% for st in ['submitted', 'viewed', 'accepted', 'rejected'] %}
                       <option value="{{ st }}" {% if row.application.status == st %}selected{% endif %}>{{ st }}</option>
                     {% endfor %}
@@ -87,7 +94,7 @@
       </table>
     </div>
   {% else %}
-    <p class="muted">Chưa có ứng viên nào ứng tuyển vào tin này.</p>
+    <p class="muted empty-state">Chưa có ứng viên nào ứng tuyển vào tin này.</p>
   {% endif %}
 </section>
 
@@ -125,7 +132,7 @@
       <label>Kỹ năng yêu cầu &amp; mức tối thiểu (1–100)</label>
       <div class="grid-3">
         {% for sk in all_skills %}
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;">
+          <div class="card card-nested filter-skill-item" style="padding: 8px 10px; border-radius: var(--radius-sm);">
             <label class="checkbox-row" style="margin: 0;">
               <input type="checkbox" name="skill_ids" value="{{ sk.id }}" {% if sk.id in req_map %}checked{% endif %} />
               <span>{{ sk.name }}</span>

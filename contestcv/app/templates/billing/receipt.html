@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card" style="max-width: 620px; margin: 20px auto;">
+<div class="card auth-card" style="max-width: 620px; margin: 20px auto;">
   {% if payment.status == 'paid' %}
-    <span class="badge badge-success" style="margin-bottom: 10px;">Thanh toán thành công (Giả lập)</span>
+    <span class="badge badge-active spaced-bottom-sm">Thanh toán thành công (Giả lập)</span>
     <h1>Đã kích hoạt gói dịch vụ!</h1>
   {% else %}
-    <span class="badge badge-danger" style="margin-bottom: 10px;">Thanh toán thất bại</span>
+    <span class="badge badge-danger spaced-bottom-sm">Thanh toán thất bại</span>
     <h1>Giao dịch chưa thành công</h1>
   {% endif %}
 
-  <div class="stack" style="margin: 16px 0; gap: 8px;">
+  <div class="card card-nested nested-row stack spaced-top spaced-bottom" style="gap: 8px;">
     <div>Mã giao dịch: <code>{{ payment.provider_ref }}</code></div>
     <div>Gói đăng ký: <strong>{{ payment.plan_code }}</strong></div>
     <div>Số tiền: <strong>{{ payment.amount_vnd | vnd }}</strong></div>

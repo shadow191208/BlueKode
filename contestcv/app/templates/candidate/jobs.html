@@ -1,23 +1,26 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <span class="hero-eyebrow">So khớp kỹ năng tự động</span>
     <h1>Gợi ý việc làm phù hợp với kỹ năng của bạn</h1>
-    <p class="muted">Các vị trí đang mở được xếp hạng giảm dần theo độ phù hợp với kỹ năng từ các mục bạn đã ghim.</p>
+    <p>Các vị trí đang mở được xếp hạng giảm dần theo độ phù hợp với kỹ năng đã chứng minh từ những mục bạn ghim.</p>
   </div>
-  <a href="/me/vault" class="btn btn-outline btn-sm">Cập nhật mục ghim</a>
+  <div class="hero-actions">
+    <a href="/me/vault" class="btn btn-outline btn-sm">Cập nhật mục ghim</a>
+  </div>
 </section>
 
 {% if ranked_jobs %}
   <div class="stack">
     {% for item in ranked_jobs %}
       {% set p = item.posting %}
-      <article class="card">
-        <div class="section-header" style="margin-bottom: 8px;">
-          <div>
-            <div class="actions-row" style="margin-bottom: 4px;">
-              <span class="badge {% if item.score_percent >= 80 %}badge-success{% elif item.score_percent >= 50 %}badge-info{% else %}badge-neutral{% endif %}">
+      <article class="card card-hover">
+        <div class="flex-between" style="align-items: flex-start; margin-bottom: 10px;">
+          <div style="flex: 1; min-width: 240px;">
+            <div class="comp-meta">
+              <span class="badge {% if item.score_percent >= 80 %}badge-active{% elif item.score_percent >= 50 %}badge-open{% else %}badge-closed{% endif %}">
                 Độ phù hợp: {{ item.score_percent }}%
               </span>
               {% if p.location %}
@@ -25,12 +28,17 @@
               {% endif %}
               <span class="muted small">Đăng bởi: <strong>{{ p.poster.org_name or p.poster.display_name }}</strong></span>
             </div>
-            <h2 style="margin: 0;">{{ p.title }}</h2>
+            <h2 style="margin: 0 0 6px;">{{ p.title }}</h2>
+            <div class="match-meter">
+              <div class="skill-bar">
+                <div class="skill-bar-fill {% if item.score_percent >= 80 %}match-high{% elif item.score_percent >= 50 %}match-mid{% else %}match-low{% endif %}" style="width: {{ item.score_percent }}%;"></div>
+              </div>
+            </div>
           </div>
 
           <div>
             {% if item.application %}
-              <span class="badge badge-info">Đã ứng tuyển ({{ item.application.status }})</span>
+              <span class="badge badge-open">Đã ứng tuyển ({{ item.application.status }})</span>
             {% else %}
               <form method="post" action="/me/jobs/{{ p.id }}/apply" class="inline-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -44,16 +52,16 @@
 
         <div class="tags-row">
           {% for m in item.matched_skills %}
-            <span class="badge badge-success">✓ {{ m.name }} ({{ m.current }}/{{ m.required }})</span>
+            <span class="badge badge-active">✓ {{ m.name }} ({{ m.current }}/{{ m.required }})</span>
           {% endfor %}
           {% for miss in item.missing_skills %}
-            <span class="badge badge-warn">Thiếu {{ miss.name }} ({{ miss.current }}/{{ miss.required }})</span>
+            <span class="badge badge-pending">Thiếu {{ miss.name }} ({{ miss.current }}/{{ miss.required }})</span>
           {% endfor %}
         </div>
       </article>
     {% endfor %}
   </div>
 {% else %}
-  <div class="card"><p class="muted">Hiện chưa có tin tuyển dụng nào đang mở.</p></div>
+  <div class="card empty-state"><p>Hiện chưa có tin tuyển dụng nào đang mở.</p></div>
 {% endif %}
 {% endblock %}

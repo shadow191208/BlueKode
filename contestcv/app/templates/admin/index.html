@@ -1,39 +1,42 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <span class="hero-eyebrow">Quản trị hệ thống</span>
     <h1>Quản trị hệ thống ContestCV</h1>
-    <p class="muted">Tổng quan hoạt động, doanh thu theo tháng, số đăng ký đang hoạt động và cấu hình gói dịch vụ.</p>
+    <p>Tổng quan hoạt động, doanh thu theo tháng, số đăng ký đang hoạt động và cấu hình gói dịch vụ.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/contests" class="btn btn-outline btn-sm">Xem cuộc thi công khai</a>
   </div>
 </section>
 
 <!-- System Overview KPIs -->
-<section class="grid-4" style="margin-bottom: 20px;">
-  <div class="card">
+<section class="kpi-grid">
+  <div class="kpi-card">
     <div class="kpi-value">{{ total_revenue_vnd | vnd }}</div>
     <div class="kpi-label">Tổng doanh thu đã thanh toán</div>
   </div>
-  <div class="card">
+  <div class="kpi-card">
     <div class="kpi-value">{{ overview.candidates }}</div>
     <div class="kpi-label">Sinh viên ({{ overview.organizers }} BTC · {{ overview.recruiters }} NTD)</div>
   </div>
-  <div class="card">
+  <div class="kpi-card">
     <div class="kpi-value">{{ overview.contests }} / {{ overview.entries }}</div>
     <div class="kpi-label">Cuộc thi / Kết quả bài thi</div>
   </div>
-  <div class="card">
+  <div class="kpi-card">
     <div class="kpi-value">{{ overview.unlocks }} / {{ overview.open_jobs }}</div>
     <div class="kpi-label">Lượt mở khóa / Tin tuyển dụng mở</div>
   </div>
 </section>
 
-<div class="grid-2" style="margin-bottom: 20px;">
-  <!-- Monthly Revenue -->
+<div class="grid-2 spaced-bottom">
   <section class="card">
     <h2>Doanh thu theo tháng (Payments: paid)</h2>
     {% if monthly_revenue %}
-      <div class="table-wrap" style="margin-top: 10px;">
+      <div class="table-wrap spaced-top-sm">
         <table>
           <thead>
             <tr>
@@ -58,10 +61,9 @@
     {% endif %}
   </section>
 
-  <!-- Active Subscriptions per Plan -->
   <section class="card">
     <h2>Đăng ký đang hoạt động theo gói</h2>
-    <div class="table-wrap" style="margin-top: 10px;">
+    <div class="table-wrap spaced-top-sm">
       <table>
         <thead>
           <tr>
@@ -75,7 +77,7 @@
             <tr>
               <td><code>{{ row.code }}</code></td>
               <td><strong>{{ row.name }}</strong></td>
-              <td><span class="badge badge-success">{{ row.active_count }}</span></td>
+              <td><span class="badge badge-active">{{ row.active_count }}</span></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -85,10 +87,10 @@
 </div>
 
 <!-- Expiring within 7 days -->
-<section class="card" style="margin-bottom: 20px;">
+<section class="card spaced-bottom">
   <h2>Đăng ký sắp hết hạn trong 7 ngày tới ({{ expiring_soon | length }})</h2>
   {% if expiring_soon %}
-    <div class="table-wrap" style="margin-top: 10px;">
+    <div class="table-wrap spaced-top-sm">
       <table>
         <thead>
           <tr>
@@ -103,14 +105,14 @@
           {% for sub in expiring_soon %}
             <tr>
               <td><strong>{{ sub.buyer.org_name or sub.buyer.display_name }}</strong> ({{ sub.buyer.email }})</td>
-              <td>{{ sub.buyer.role }}</td>
-              <td><span class="badge badge-info">{{ sub.plan.name }}</span></td>
+              <td><span class="chip">{{ sub.buyer.role }}</span></td>
+              <td><span class="badge badge-open">{{ sub.plan.name }}</span></td>
               <td><strong>{{ sub.current_period_end.strftime('%Y-%m-%d %H:%M') }}</strong></td>
               <td>
                 {% if sub.cancel_at_period_end %}
-                  <span class="badge badge-warn">Đã đặt hủy cuối kỳ</span>
+                  <span class="badge badge-pending">Đã đặt hủy cuối kỳ</span>
                 {% else %}
-                  <span class="badge badge-warn">Cần nhắc gia hạn</span>
+                  <span class="badge badge-pending">Cần nhắc gia hạn</span>
                 {% endif %}
               </td>
             </tr>
@@ -124,11 +126,11 @@
 </section>
 
 <!-- Manage Plans -->
-<section class="card" style="margin-bottom: 20px;">
+<section class="card spaced-bottom">
   <h2>Quản lý gói dịch vụ (Giá &amp; Hạn mức)</h2>
-  <div class="grid-2" style="margin-top: 12px;">
+  <div class="grid-2 spaced-top">
     {% for plan in plans %}
-      <form method="post" action="/admin/plans/{{ plan.id }}" class="card">
+      <form method="post" action="/admin/plans/{{ plan.id }}" class="card card-nested">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <h3>Gói <code>{{ plan.code }}</code></h3>
 
@@ -155,7 +157,7 @@
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" name="is_active" value="1" {% if plan.is_active %}checked{% endif %} />
-            Đang mở bán (is_active)
+            <span>Đang mở bán (is_active)</span>
           </label>
         </div>
 
@@ -169,7 +171,7 @@
 <section class="card">
   <h2>Danh sách đăng ký gần đây ({{ subscriptions | length }})</h2>
   {% if subscriptions %}
-    <div class="table-wrap" style="margin-top: 10px;">
+    <div class="table-wrap spaced-top-sm">
       <table>
         <thead>
           <tr>
@@ -188,7 +190,7 @@
               <td>{{ s.buyer.org_name or s.buyer.display_name }}</td>
               <td>{{ s.plan.name }}</td>
               <td>
-                <span class="badge {% if s.status == 'active' %}badge-success{% elif s.status == 'expired' %}badge-warn{% else %}badge-neutral{% endif %}">
+                <span class="badge {% if s.status == 'active' %}badge-active{% elif s.status == 'expired' %}badge-pending{% else %}badge-closed{% endif %}">
                   {{ s.status }}
                 </span>
               </td>

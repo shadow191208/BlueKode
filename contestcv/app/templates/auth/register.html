@@ -1,67 +1,92 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card" style="max-width: 620px; margin: 20px auto;">
-  <h2>Tạo tài khoản ContestCV</h2>
-  <p class="muted" style="margin-bottom: 16px;">Chọn vai trò phù hợp. Sinh viên luôn được sử dụng miễn phí.</p>
-
-  <form method="post" action="/register">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-
-    <div class="form-group">
-      <label for="registerRole">Vai trò</label>
-      <select id="registerRole" name="role">
-        <option value="candidate" {% if form.role == 'candidate' or not form.role %}selected{% endif %}>Sinh viên (Candidate)</option>
-        <option value="organizer" {% if form.role == 'organizer' %}selected{% endif %}>Ban tổ chức cuộc thi (Organizer)</option>
-        <option value="recruiter" {% if form.role == 'recruiter' %}selected{% endif %}>Nhà tuyển dụng (Recruiter)</option>
-      </select>
+<div class="auth-wrap" style="grid-template-columns: minmax(0, 1fr) minmax(0, 560px); max-width: 1120px;">
+  <aside class="auth-aside">
+    <div class="auth-aside-card">
+      <span class="hero-eyebrow">Bắt đầu trong 1 phút</span>
+      <h1>Tạo tài khoản ContestCV</h1>
+      <p>Kết nối hệ sinh thái cuộc thi, Portfolio xác thực và tuyển dụng dựa trên bằng chứng năng lực thật.</p>
+      <ul class="auth-points">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Sinh viên luôn sử dụng <strong>miễn phí 100%</strong></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Tự chủ quyền riêng tư: chỉ hiện mục đã ghim &amp; liên hệ khi opt-in</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Sẵn sàng chế độ Sáng &amp; Tối đồng bộ hustlyspace</span>
+        </li>
+      </ul>
     </div>
+  </aside>
 
-    <div class="grid-2">
+  <section class="card auth-card">
+    <h2>Đăng ký tài khoản</h2>
+    <p class="muted spaced-bottom-sm">Chọn vai trò phù hợp. Sinh viên luôn được sử dụng miễn phí.</p>
+
+    <form method="post" action="/register">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
       <div class="form-group">
-        <label for="display_name">Tên hiển thị</label>
-        <input id="display_name" type="text" name="display_name" value="{{ form.display_name | default('') }}" required />
+        <label for="registerRole">Vai trò</label>
+        <select id="registerRole" name="role">
+          <option value="candidate" {% if form.role == 'candidate' or not form.role %}selected{% endif %}>Sinh viên (Candidate)</option>
+          <option value="organizer" {% if form.role == 'organizer' %}selected{% endif %}>Ban tổ chức cuộc thi (Organizer)</option>
+          <option value="recruiter" {% if form.role == 'recruiter' %}selected{% endif %}>Nhà tuyển dụng (Recruiter)</option>
+        </select>
       </div>
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" value="{{ form.email | default('') }}" required />
-      </div>
-    </div>
 
-    <div class="form-group">
-      <label for="password">Mật khẩu (tối thiểu 8 ký tự)</label>
-      <input id="password" type="password" name="password" minlength="8" required />
-    </div>
-
-    <div id="orgFields" style="display: none;">
-      <div class="form-group">
-        <label for="org_name">Tên tổ chức / Doanh nghiệp</label>
-        <input id="org_name" type="text" name="org_name" value="{{ form.org_name | default('') }}" />
-      </div>
-    </div>
-
-    <div id="candidateFields">
       <div class="grid-2">
         <div class="form-group">
-          <label for="school">Trường học</label>
-          <input id="school" type="text" name="school" value="{{ form.school | default('') }}" placeholder="VD: ĐH Bách khoa Hà Nội" />
+          <label for="display_name">Tên hiển thị</label>
+          <input id="display_name" type="text" name="display_name" value="{{ form.display_name | default('') }}" required />
         </div>
         <div class="form-group">
-          <label for="headline">Tiêu đề hồ sơ (Headline)</label>
-          <input id="headline" type="text" name="headline" value="{{ form.headline | default('') }}" placeholder="VD: Sinh viên CNTT · Yêu thích AI &amp; Data" />
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" value="{{ form.email | default('') }}" required />
         </div>
       </div>
 
       <div class="form-group">
-        <label for="bio">Giới thiệu bản thân (Bio — hiển thị công khai và dùng để tổng hợp CV)</label>
-        <textarea id="bio" name="bio" placeholder="Viết ngắn gọn về mục tiêu học tập, định hướng nghề nghiệp của bạn...">{{ form.bio | default('') }}</textarea>
+        <label for="password">Mật khẩu (tối thiểu 8 ký tự)</label>
+        <input id="password" type="password" name="password" minlength="8" required />
       </div>
-    </div>
 
-    <div class="actions-row">
-      <button type="submit" class="btn btn-primary">Đăng ký</button>
-      <a href="/login" class="btn btn-outline">Đã có tài khoản? Đăng nhập</a>
-    </div>
-  </form>
+      <div id="orgFields" style="display: none;">
+        <div class="form-group">
+          <label for="org_name">Tên tổ chức / Doanh nghiệp</label>
+          <input id="org_name" type="text" name="org_name" value="{{ form.org_name | default('') }}" />
+        </div>
+      </div>
+
+      <div id="candidateFields">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="school">Trường học</label>
+            <input id="school" type="text" name="school" value="{{ form.school | default('') }}" placeholder="VD: ĐH Bách khoa Hà Nội" />
+          </div>
+          <div class="form-group">
+            <label for="headline">Tiêu đề hồ sơ (Headline)</label>
+            <input id="headline" type="text" name="headline" value="{{ form.headline | default('') }}" placeholder="VD: Sinh viên CNTT · Yêu thích AI &amp; Data" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bio">Giới thiệu bản thân (Bio — hiển thị công khai và dùng để tổng hợp CV)</label>
+          <textarea id="bio" name="bio" placeholder="Viết ngắn gọn về mục tiêu học tập, định hướng nghề nghiệp của bạn...">{{ form.bio | default('') }}</textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Đăng ký tài khoản</button>
+    </form>
+
+    <p class="muted small spaced-top" style="text-align: center;">
+      Đã có tài khoản? <a href="/login" style="font-weight: 600;">Đăng nhập →</a>
+    </p>
+  </section>
 </div>
 {% endblock %}

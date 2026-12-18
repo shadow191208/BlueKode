@@ -1,112 +1,182 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="muted small" style="margin-bottom: 12px;">
+<div class="breadcrumb">
   <a href="/contests">← Danh sách cuộc thi</a>
+  <span>/</span>
+  <span>{{ contest.title }}</span>
 </div>
 
-<section class="card" style="margin-bottom: 20px;">
-  <div class="actions-row" style="margin-bottom: 10px;">
-    {% if contest.status == 'open' %}
-      <span class="badge badge-success">Đang mở</span>
-    {% elif contest.status == 'draft' %}
-      <span class="badge badge-warn">Bản nháp</span>
-    {% else %}
-      <span class="badge badge-neutral">Đã kết thúc</span>
-    {% endif %}
-    <span class="chip">{{ contest.field }}</span>
-    {% if contest.allow_public_pin %}
-      <span class="badge badge-info">Cho phép ghim công khai</span>
-    {% else %}
-      <span class="badge badge-warn">Không cho phép ghim công khai</span>
+<!-- Detail Hero Card (mirrors hustlyspace-ui/project-detail.html) -->
+<section class="card project-detail-hero">
+  <div class="project-cover project-cover-lg g{{ (contest.id - 1) % 4 + 1 }}">
+    <span class="comp-thumb-tag">{{ contest.field }}</span>
+    <span class="project-cover-title">{{ contest.title }}</span>
+  </div>
+  <div class="project-detail-body">
+    <div class="comp-meta">
+      {% if contest.status == 'open' %}
+        <span class="badge badge-active">Đang mở</span>
+      {% elif contest.status == 'draft' %}
+        <span class="badge badge-pending">Bản nháp</span>
+      {% else %}
+        <span class="badge badge-closed">Đã kết thúc</span>
+      {% endif %}
+      <span class="chip">{{ contest.field }}</span>
+      {% if contest.allow_public_pin %}
+        <span class="chip chip-ai">Cho phép ghim công khai</span>
+      {% else %}
+        <span class="badge badge-pending">Không cho phép ghim công khai</span>
+      {% endif %}
+    </div>
+
+    <h1 style="margin: 8px 0;">{{ contest.title }}</h1>
+    <p class="muted hero-copy-compact">{{ contest.description }}</p>
+
+    <div class="meta-row spaced-top">
+      <span class="meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        BTC: <strong>{{ contest.organizer.org_name or contest.organizer.display_name }}</strong>
+      </span>
+      <span class="meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        {{ entries | length }} thí sinh
+      </span>
+      {% if contest.start_date or contest.end_date %}
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          {% if contest.start_date %}{{ contest.start_date.strftime('%d/%m/%Y') }}{% endif %}{% if contest.end_date %} → {{ contest.end_date.strftime('%d/%m/%Y') }}{% endif %}
+        </span>
+      {% endif %}
+    </div>
+
+    {% if current_user and current_user.id == contest.organizer_id %}
+      <div class="actions-row spaced-top">
+        <a href="/organizer/contests/{{ contest.id }}" class="btn btn-primary btn-sm">Quản lý cuộc thi này</a>
+      </div>
     {% endif %}
   </div>
-
-  <h1>{{ contest.title }}</h1>
-  <p class="muted" style="margin: 8px 0 12px;">{{ contest.description }}</p>
-  <p class="muted small">
-    Ban tổ chức: <strong>{{ contest.organizer.org_name or contest.organizer.display_name }}</strong>
-    {% if contest.start_date %} · Từ {{ contest.start_date }}{% endif %}
-    {% if contest.end_date %} đến {{ contest.end_date }}{% endif %}
-  </p>
-  {% if current_user and current_user.id == contest.organizer_id %}
-    <div style="margin-top: 12px;">
-      <a href="/organizer/contests/{{ contest.id }}" class="btn btn-primary btn-sm">Quản lý cuộc thi này</a>
-    </div>
-  {% endif %}
 </section>
 
-<section class="card" style="margin-bottom: 20px;">
-  <h2>Bảng kết quả ({{ entries | length }} thí sinh)</h2>
-  {% if entries %}
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Hạng</th>
-            <th>Thí sinh</th>
-            <th>Điểm</th>
-            <th>Giải thưởng</th>
-            <th>Kỹ năng chứng minh</th>
-            <th>Xác thực</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for e in entries %}
-            <tr>
-              <td>{{ e.rank if e.rank is not none else '—' }}</td>
-              <td><a href="/u/{{ e.candidate_id }}">{{ e.candidate.display_name }}</a></td>
-              <td><strong>{{ e.score }}</strong></td>
-              <td>{{ e.award or '—' }}</td>
-              <td>
-                <div class="tags-row" style="margin-top: 0;">
-                  {% for es in e.entry_skills %}
-                    <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
-                  {% endfor %}
-                </div>
-              </td>
-              <td>
-                {% if e.verified %}
-                  <span class="badge badge-success">Đã xác thực bởi BTC</span>
-                {% else %}
-                  <span class="badge badge-neutral">Chưa xác thực</span>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="muted">Chưa có kết quả bài thi nào.</p>
-  {% endif %}
-</section>
-
-{% if submissions %}
+<!-- Tabbed Results & Showcase Gallery -->
 <section class="card">
-  <h2>Sản phẩm dự thi ({{ submissions | length }})</h2>
-  <div class="grid-2" style="margin-top: 12px;">
-    {% for s in submissions %}
-      <article class="card">
-        <div class="actions-row" style="margin-bottom: 6px;">
-          <span class="badge badge-info">{{ s.kind }}</span>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab-results">Bảng kết quả ({{ entries | length }})</button>
+    <button type="button" class="tab-btn" data-tab="tab-showcase">Sản phẩm Showcase ({{ submissions | length }})</button>
+  </div>
+
+  <div id="tab-results" class="tab-panel active">
+    {% if entries %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Thí sinh</th>
+              <th>Điểm</th>
+              <th>Giải thưởng</th>
+              <th>Kỹ năng chứng minh</th>
+              <th>Xác thực</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in entries %}
+              <tr>
+                <td>
+                  {% if e.rank == 1 %}
+                    <span class="rank-badge rank-1">#1</span>
+                  {% elif e.rank is not none and e.rank <= 3 %}
+                    <span class="rank-badge rank-top">#{{ e.rank }}</span>
+                  {% else %}
+                    {{ e.rank if e.rank is not none else '—' }}
+                  {% endif %}
+                </td>
+                <td><a href="/u/{{ e.candidate_id }}"><strong>{{ e.candidate.display_name }}</strong></a></td>
+                <td><strong>{{ e.score }}</strong></td>
+                <td>
+                  {% if e.award %}
+                    <span class="badge {% if e.rank == 1 %}badge-winner{% else %}badge-member{% endif %}">{{ e.award }}</span>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    {% for es in e.entry_skills %}
+                      <span class="chip chip-ai">{{ es.skill.name }}: {{ es.level }}</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>
+                  {% if e.verified %}
+                    <span class="badge badge-active">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
+                      Đã xác thực bởi BTC
+                    </span>
+                  {% else %}
+                    <span class="badge badge-closed">Chưa xác thực</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted empty-state">Chưa có kết quả bài thi nào.</p>
+    {% endif %}
+  </div>
+
+  <div id="tab-showcase" class="tab-panel">
+    {% if submissions %}
+      <div class="toolbar">
+        <span class="muted small">Thư viện <strong>{{ submissions | length }}</strong> sản phẩm dự thi</span>
+        <div class="view-switcher">
+          <button type="button" class="view-btn active" data-view="grid">Lưới</button>
+          <button type="button" class="view-btn" data-view="list">Chi tiết</button>
+          <button type="button" class="view-btn" data-view="compact">Thu gọn</button>
         </div>
-        <h3>{{ s.title }}</h3>
-        <p class="muted" style="margin-bottom: 8px;">{{ s.description }}</p>
-        {% if s.url %}
-          <p class="small" style="margin-bottom: 8px;">
-            Liên kết: <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a>
-          </p>
+      </div>
+      <div class="showcase-grid" data-view-grid>
+        {% for s in submissions %}
+          <article class="card project-card">
+            <div class="project-cover g{{ loop.index0 % 4 + 1 }}">
+              <span class="comp-thumb-tag">{{ s.kind }}</span>
+              <span class="project-cover-title">{{ s.title }}</span>
+            </div>
+            <div class="project-body">
+              <div class="comp-meta">
+                <span class="badge badge-open">{{ s.kind }}</span>
+                <span class="chip">{{ contest.field }}</span>
+              </div>
+              <h3 style="margin: 0;">{{ s.title }}</h3>
+              <p class="muted small project-desc">{{ s.description }}</p>
+              {% if s.url %}
+                <p class="small">
+                  <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }} ↗</a>
+                </p>
+              {% endif %}
+              <div class="comp-footer" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);">
+                <span>
+                  Thành viên:
+                  {% for m in s.members %}
+                    <a href="/u/{{ m.user_id }}">{{ m.user.display_name }}</a>{% if m.role_text %} ({{ m.role_text }}){% endif %}{% if not loop.last %}, {% endif %}
+                  {% endfor %}
+                </span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted empty-state">
+        {% if contest.allow_public_pin %}
+          Chưa có sản phẩm dự thi nào được đăng tải.
+        {% else %}
+          Cuộc thi nội bộ — sản phẩm dự thi không hiển thị công khai.
         {% endif %}
-        <div class="muted small">
-          Thành viên:
-          {% for m in s.members %}
-            <a href="/u/{{ m.user_id }}">{{ m.user.display_name }}</a>{% if m.role_text %} ({{ m.role_text }}){% endif %}{% if not loop.last %}, {% endif %}
-          {% endfor %}
-        </div>
-      </article>
-    {% endfor %}
+      </p>
+    {% endif %}
   </div>
 </section>
-{% endif %}
 {% endblock %}

@@ -1,96 +1,143 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
-  <div>
-    <h1>Bảng điều khiển — {{ current_user.display_name }}</h1>
-    <p class="muted">
-      Vai trò: <span class="badge badge-info">{{ current_user.role }}</span>
-      {% if current_user.org_name %} · Tổ chức: <strong>{{ current_user.org_name }}</strong>{% endif %}
-    </p>
+{% set role_labels = {'candidate': 'Sinh viên', 'organizer': 'Ban tổ chức', 'recruiter': 'Nhà tuyển dụng', 'admin': 'Quản trị viên'} %}
+<section class="hero-banner">
+  <div class="flex-row" style="gap: 16px;">
+    <span class="avatar avatar-lg avatar-blue">{{ (current_user.display_name or '?')[:1] | upper }}</span>
+    <div>
+      <span class="hero-eyebrow">{{ role_labels.get(current_user.role, current_user.role) }}</span>
+      <h1 style="margin-bottom: 4px;">Xin chào, {{ current_user.display_name }}</h1>
+      <p>
+        {% if current_user.org_name %}
+          Tổ chức: <strong>{{ current_user.org_name }}</strong> ·
+        {% endif %}
+        Chọn khu vực làm việc bên dưới để tiếp tục.
+      </p>
+    </div>
+  </div>
+  <div class="hero-actions">
+    <a href="/contests" class="btn btn-outline btn-sm">Khám phá cuộc thi</a>
+    {% if current_user.role == 'candidate' %}
+      <a href="/u/{{ current_user.id }}" class="btn btn-primary btn-sm">Xem hồ sơ công khai</a>
+    {% elif current_user.role in ['organizer', 'recruiter'] %}
+      <a href="/buyer/search" class="btn btn-ai btn-sm">Tìm hồ sơ ứng viên</a>
+    {% elif current_user.role == 'admin' %}
+      <a href="/admin" class="btn btn-primary btn-sm">Mở trang Quản trị</a>
+    {% endif %}
   </div>
 </section>
 
 {% if current_user.role == 'candidate' %}
   <div class="grid-3">
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/me/vault">
+      <span class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </span>
       <h3>Kho thành tích &amp; Ghim</h3>
       <p class="muted">Xem toàn bộ kết quả cuộc thi, sản phẩm thi và chọn mục ghim lên trang cá nhân.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/me/vault" class="btn btn-primary btn-sm">Mở kho thành tích</a>
         <a href="/u/{{ current_user.id }}" class="btn btn-outline btn-sm">Trang công khai</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/me/cv">
+      <span class="card-icon violet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+      </span>
       <h3>CV của tôi</h3>
-      <p class="muted">Tổng hợp CV từ mục đã ghim và bio. Theo dõi lịch sử phiên bản CV.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <p class="muted">Tổng hợp CV từ mục đã ghim và bio. Theo dõi lịch sử phiên bản CV và ai đã mở khóa.</p>
+      <div class="actions-row">
         <a href="/me/cv" class="btn btn-primary btn-sm">Quản lý CV</a>
         <a href="/me/unlocks" class="btn btn-outline btn-sm">Ai đã mở khóa tôi</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/me/jobs">
+      <span class="card-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+      </span>
       <h3>Việc làm phù hợp</h3>
-      <p class="muted">Xem danh sách việc làm được xếp hạng theo kỹ năng đã chứng minh và ứng tuyển.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <p class="muted">Xem danh sách việc làm được xếp hạng theo kỹ năng đã chứng minh và ứng tuyển 1 chạm.</p>
+      <div class="actions-row">
         <a href="/me/jobs" class="btn btn-primary btn-sm">Xem gợi ý việc làm</a>
       </div>
     </div>
   </div>
 {% elif current_user.role == 'organizer' %}
   <div class="grid-3">
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/organizer/contests">
+      <span class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </span>
       <h3>Quản lý cuộc thi</h3>
       <p class="muted">Tạo cuộc thi, nhập kết quả thủ công hoặc import CSV và xác thực bài thi.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/organizer/contests" class="btn btn-primary btn-sm">Cuộc thi của tôi</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/buyer/search">
+      <span class="card-icon violet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
       <h3>Tìm hồ sơ &amp; Mở khóa</h3>
       <p class="muted">Lọc ứng viên <code>open_to_work</code> theo kỹ năng thực chiến (yêu cầu gói còn hạn).</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm hồ sơ</a>
         <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/buyer/jobs">
+      <span class="card-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+      </span>
       <h3>Tin tuyển dụng</h3>
       <p class="muted">Đăng tin tuyển dụng kèm kỹ năng yêu cầu và quản lý danh sách ứng viên.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/buyer/jobs" class="btn btn-primary btn-sm">Quản lý tin</a>
       </div>
     </div>
   </div>
 {% elif current_user.role == 'recruiter' %}
   <div class="grid-3">
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/buyer/search">
+      <span class="card-icon violet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
       <h3>Tìm &amp; Lọc hồ sơ</h3>
       <p class="muted">Lọc ứng viên <code>open_to_work</code> theo kỹ năng, giải thưởng, xác thực BTC và mở khóa liên hệ.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm hồ sơ</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/buyer/jobs">
+      <span class="card-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+      </span>
       <h3>Tin tuyển dụng</h3>
       <p class="muted">Tạo tin tuyển dụng với mức kỹ năng tối thiểu để hệ thống so khớp tự động.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/buyer/jobs" class="btn btn-primary btn-sm">Quản lý tin</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-hover dashboard-card" data-href="/billing">
+      <span class="card-icon amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+      </span>
       <h3>Gói dịch vụ &amp; Thanh toán</h3>
       <p class="muted">Xem gói hiện tại, hạn mức mở khóa trong kỳ, gia hạn hoặc nâng cấp gói.</p>
-      <div class="actions-row" style="margin-top: 12px;">
+      <div class="actions-row">
         <a href="/billing" class="btn btn-primary btn-sm">Quản lý gói</a>
       </div>
     </div>
   </div>
 {% elif current_user.role == 'admin' %}
-  <div class="card">
+  <div class="card dashboard-card" style="max-width: 560px;">
+    <span class="card-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+    </span>
     <h3>Khu vực Quản trị hệ thống</h3>
     <p class="muted">Theo dõi doanh thu theo tháng, số đăng ký đang hoạt động theo gói, đăng ký sắp hết hạn và cấu hình gói.</p>
-    <div class="actions-row" style="margin-top: 12px;">
+    <div class="actions-row">
       <a href="/admin" class="btn btn-primary">Mở trang Quản trị</a>
     </div>
   </div>

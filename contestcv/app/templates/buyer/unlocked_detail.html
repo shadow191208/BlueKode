@@ -1,49 +1,57 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="muted small" style="margin-bottom: 12px;">
-  <a href="/buyer/unlocked">← Danh sách hồ sơ đã mở khóa</a> ·
+{% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+{% set parts = candidate.display_name.split() %}
+{% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
+
+<div class="breadcrumb">
+  <a href="/buyer/unlocked">← Danh sách hồ sơ đã mở khóa</a>
+  <span>·</span>
   <a href="/u/{{ candidate.id }}">Xem trang công khai</a>
 </div>
 
-<section class="card" style="margin-bottom: 20px;">
-  <div class="section-header" style="margin-bottom: 10px;">
-    <div>
-      <h1>{{ candidate.display_name }}</h1>
-      <p class="muted">{{ profile.headline }}</p>
+<section class="profile-banner">
+  <div class="flex-between" style="align-items: flex-start;">
+    <div class="candidate-main">
+      <span class="avatar avatar-lg {{ avatar_colors[candidate.id % 4] }}">{{ init }}</span>
+      <div>
+        <h1 style="margin: 0 0 4px;">{{ candidate.display_name }}</h1>
+        <p class="muted">{{ profile.headline }}</p>
+      </div>
     </div>
     {% if unlock_row %}
-      <span class="badge badge-success">Đã mở khóa ngày {{ unlock_row.created_at.strftime('%Y-%m-%d') }}</span>
+      <span class="badge badge-active">Đã mở khóa ngày {{ unlock_row.created_at.strftime('%Y-%m-%d') }}</span>
     {% endif %}
   </div>
 
-  <div class="grid-3" style="margin-top: 12px;">
-    <div>
+  <div class="grid-3 spaced-top">
+    <div class="card card-nested nested-row-sm">
       <div class="muted small">Trường học</div>
       <strong>{{ profile.school or 'Chưa cập nhật' }}</strong>
     </div>
-    <div>
+    <div class="card card-nested nested-row-sm">
       <div class="muted small">Email liên hệ</div>
       <strong>{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
     </div>
-    <div>
+    <div class="card card-nested nested-row-sm">
       <div class="muted small">Số điện thoại</div>
       <strong>{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
     </div>
   </div>
 </section>
 
-<section class="card">
-  <div class="section-header" style="margin-bottom: 10px;">
-    <h2>Bản CV đầy đủ mới nhất</h2>
+<section class="card" style="padding: 28px;">
+  <div class="section-header spaced-bottom-sm" style="padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+    <h2 style="margin: 0;">Bản CV đầy đủ mới nhất</h2>
     {% if latest_cv %}
-      <span class="badge badge-info">v{{ latest_cv.version }} · {{ latest_cv.provider }}</span>
+      <span class="chip chip-ai">v{{ latest_cv.version }} · {{ latest_cv.provider }}</span>
     {% endif %}
   </div>
 
   {% if latest_cv %}
     {% if latest_cv.is_stale %}
-      <div class="alert alert-warning" style="margin-bottom: 14px;">
+      <div class="alert alert-warning spaced-bottom-sm">
         <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
       </div>
     {% endif %}

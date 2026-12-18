@@ -1,36 +1,49 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="muted small" style="margin-bottom: 12px;">
+<div class="breadcrumb">
   <a href="/organizer/contests">← Danh sách cuộc thi của tôi</a>
+  <span>/</span>
+  <span>{{ contest.title }}</span>
 </div>
 
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <div class="comp-meta" style="margin-bottom: 6px;">
+      <span class="badge {% if contest.status == 'open' %}badge-active{% elif contest.status == 'draft' %}badge-pending{% else %}badge-closed{% endif %}">{{ contest.status }}</span>
+      <span class="chip">{{ contest.field }}</span>
+      {% if contest.allow_public_pin %}
+        <span class="chip chip-ai">Cho phép ghim công khai</span>
+      {% else %}
+        <span class="badge badge-pending">Không cho ghim công khai</span>
+      {% endif %}
+    </div>
     <h1>Quản lý: {{ contest.title }}</h1>
-    <p class="muted">Lĩnh vực: {{ contest.field }} · Trạng thái: <strong>{{ contest.status }}</strong> · Ghim công khai: <strong>{{ "Có" if contest.allow_public_pin else "Không" }}</strong></p>
+    <p>{{ contest.description }}</p>
   </div>
-  <a href="/contests/{{ contest.id }}" class="btn btn-outline btn-sm">Xem trang công khai</a>
+  <div class="hero-actions">
+    <a href="/contests/{{ contest.id }}" class="btn btn-outline btn-sm">Xem trang công khai</a>
+  </div>
 </section>
 
 {% if import_report %}
-  <div class="card" style="margin-bottom: 18px;">
+  <div class="card spaced-bottom">
     <h3>Báo cáo Import CSV</h3>
     <p>Số dòng nhập thành công: <strong>{{ import_report.success_count }}</strong></p>
     {% if import_report.errors %}
-      <p class="muted" style="margin-top: 8px;">Danh sách dòng bị bỏ qua / lỗi ({{ import_report.errors | length }}):</p>
-      <ul style="padding-left: 20px; margin-top: 6px; color: var(--danger);">
+      <p class="muted spaced-top-sm">Danh sách dòng bị bỏ qua / lỗi ({{ import_report.errors | length }}):</p>
+      <ul class="text-danger spaced-top-sm" style="padding-left: 20px;">
         {% for err in import_report.errors %}
           <li>{{ err }}</li>
         {% endfor %}
       </ul>
     {% else %}
-      <p style="color: var(--success);">Tất cả các dòng đều hợp lệ.</p>
+      <p class="text-success spaced-top-sm">Tất cả các dòng đều hợp lệ.</p>
     {% endif %}
   </div>
 {% endif %}
 
-<div class="grid-2" style="margin-bottom: 20px;">
+<div class="grid-2 spaced-bottom">
   <!-- Manual Entry Form -->
   <div class="card">
     <h2>Nhập / Cập nhật kết quả thủ công</h2>
@@ -70,7 +83,7 @@
   <!-- CSV Import Form -->
   <div class="card">
     <h2>Import kết quả từ CSV</h2>
-    <p class="muted small" style="margin-bottom: 10px;">
+    <p class="muted small spaced-bottom-sm">
       Các cột chuẩn: <code>candidate_email,score,rank,award,skills</code> (ví dụ <code>skills</code>: <code>Python:90;SQL:80</code>).
       Email chưa có tài khoản sẽ được bỏ qua và báo lỗi chi tiết theo từng dòng.
     </p>
@@ -93,10 +106,10 @@
 </div>
 
 <!-- Entries Table -->
-<section class="card" style="margin-bottom: 20px;">
+<section class="card spaced-bottom">
   <h2>Danh sách kết quả ({{ entries | length }})</h2>
   {% if entries %}
-    <div class="table-wrap">
+    <div class="table-wrap spaced-top-sm">
       <table>
         <thead>
           <tr>
@@ -114,22 +127,22 @@
           {% for e in entries %}
             <tr>
               <td>{{ e.rank if e.rank is not none else '—' }}</td>
-              <td>{{ e.candidate.display_name }}</td>
+              <td><strong>{{ e.candidate.display_name }}</strong></td>
               <td class="small">{{ e.candidate.email }}</td>
               <td><strong>{{ e.score }}</strong></td>
               <td>{{ e.award or '—' }}</td>
               <td>
                 <div class="tags-row" style="margin-top: 0;">
                   {% for es in e.entry_skills %}
-                    <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
+                    <span class="chip chip-ai">{{ es.skill.name }}: {{ es.level }}</span>
                   {% endfor %}
                 </div>
               </td>
               <td>
                 {% if e.verified %}
-                  <span class="badge badge-success">Đã xác thực</span>
+                  <span class="badge badge-active">Đã xác thực</span>
                 {% else %}
-                  <span class="badge badge-neutral">Chưa xác thực</span>
+                  <span class="badge badge-closed">Chưa xác thực</span>
                 {% endif %}
               </td>
               <td>
@@ -210,15 +223,15 @@
     {% endif %}
 
     {% if submissions %}
-      <hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border);" />
+      <hr style="margin: 18px 0;" />
       <h3>Sản phẩm đã lưu ({{ submissions | length }})</h3>
-      <div class="stack" style="margin-top: 10px;">
+      <div class="stack spaced-top-sm" style="gap: 10px;">
         {% for s in submissions %}
-          <div class="card" style="padding: 12px;">
-            <strong>{{ s.title }}</strong> <span class="badge badge-info">{{ s.kind }}</span>
+          <div class="card card-nested nested-row-sm">
+            <strong>{{ s.title }}</strong> <span class="badge badge-open">{{ s.kind }}</span>
             <p class="muted small">{{ s.description }}</p>
             {% if s.url %}
-              <p class="small"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a></p>
+              <p class="small"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }} ↗</a></p>
             {% endif %}
             <p class="muted small">
               Thành viên: {% for m in s.members %}{{ m.user.display_name }} ({{ m.role_text }}){% if not loop.last %}, {% endif %}{% endfor %}
@@ -272,7 +285,7 @@
       <div class="form-group">
         <label class="checkbox-row">
           <input type="checkbox" name="allow_public_pin" value="1" {% if contest.allow_public_pin %}checked{% endif %} />
-          Cho phép ghim công khai lên trang cá nhân thí sinh
+          <span>Cho phép ghim công khai lên trang cá nhân thí sinh</span>
         </label>
       </div>
 

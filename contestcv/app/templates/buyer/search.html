@@ -1,39 +1,49 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
+{% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+
+<section class="hero-banner">
   <div>
+    <span class="hero-eyebrow">Hustly Talent · Cổng tuyển dụng B2B</span>
     <h1>Tìm &amp; Lọc hồ sơ sinh viên (Open to Work)</h1>
-    <p class="muted">
-      Gói hiện tại: <strong>{{ quota.subscription.plan.name }}</strong> ·
-      Còn <strong>{{ quota.remaining }}/{{ quota.quota }}</strong> lượt mở khóa trong kỳ này
-      (đến {{ quota.subscription.current_period_end.strftime('%Y-%m-%d') }}).
+    <p>
+      Tìm ứng viên đã chứng minh năng lực qua cuộc thi thật.
+      Hồ sơ chỉ hiển thị dữ liệu công khai đã ghim; email/SĐT được giữ kín cho đến khi mở khóa.
     </p>
   </div>
-  <div class="actions-row">
-    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Hồ sơ đã mở khóa</a>
-    <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+  <div class="hero-actions" style="flex-direction: column; align-items: flex-end; gap: 8px;">
+    <span class="badge badge-winner" style="font-size: 13px; padding: 6px 12px;">
+      {{ quota.subscription.plan.name }} · còn {{ quota.remaining }}/{{ quota.quota }} lượt
+    </span>
+    <div class="actions-row">
+      <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Hồ sơ đã mở khóa</a>
+      <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+    </div>
   </div>
 </section>
 
-<div class="layout-sidebar">
+<div class="two-col-left">
   <!-- Filter Sidebar -->
-  <aside class="card">
-    <h2>Bộ lọc ứng viên</h2>
+  <aside class="card filter-panel">
+    <div class="filter-header">
+      <h3>Bộ lọc ứng viên</h3>
+      <a href="/buyer/search" class="filter-clear">Đặt lại</a>
+    </div>
     <form method="get" action="/buyer/search">
       <div class="form-group">
         <label for="skill_mode">Chế độ lọc nhiều kỹ năng</label>
         <select id="skill_mode" name="skill_mode">
-          <option value="and" {% if skill_mode == 'and' %}selected{% endif %}>AND (đạt tất cả kỹ năng đã chọn)</option>
+          <option value="and" {% if skill_mode == 'and' %}selected{% endif %}>AND (đạt tất cả kỹ năng)</option>
           <option value="or" {% if skill_mode == 'or' %}selected{% endif %}>OR (đạt ít nhất 1 kỹ năng)</option>
         </select>
       </div>
 
       <div class="form-group">
         <label>Kỹ năng &amp; mức tối thiểu (0–100)</label>
-        <div class="stack" style="gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 4px;">
+        <div class="filter-scroll">
           {% for sk in all_skills %}
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div class="filter-skill-item">
               <label class="checkbox-row" style="margin: 0;">
                 <input type="checkbox" name="skill_ids" value="{{ sk.id }}" {% if sk.id in selected_skill_ids %}checked{% endif %} />
                 <span>{{ sk.name }}</span>
@@ -45,7 +55,6 @@
                 max="100"
                 placeholder="Min"
                 value="{{ skill_min_levels.get(sk.id, '') if sk.id in selected_skill_ids else '' }}"
-                style="width: 72px; padding: 4px 6px;"
               />
             </div>
           {% endfor %}
@@ -70,7 +79,7 @@
       <div class="form-group">
         <label class="checkbox-row">
           <input type="checkbox" name="verified_only" value="1" {% if verified_only %}checked{% endif %} />
-          Chỉ hiển thị ứng viên có bài đã xác thực BTC
+          <span>Chỉ hiển thị bài đã xác thực BTC</span>
         </label>
       </div>
 
@@ -93,7 +102,7 @@
       </div>
 
       <div class="actions-row">
-        <button type="submit" class="btn btn-primary btn-sm">Áp dụng lọc</button>
+        <button type="submit" class="btn btn-primary btn-sm" style="flex: 1;">Áp dụng lọc</button>
         <a href="/buyer/search" class="btn btn-outline btn-sm">Đặt lại</a>
       </div>
     </form>
@@ -101,27 +110,47 @@
 
   <!-- Candidate Results -->
   <section class="stack">
-    <div class="muted small">Tìm thấy <strong>{{ total_count }}</strong> ứng viên phù hợp (chỉ hiển thị hồ sơ <code>open_to_work</code> và dữ liệu công khai).</div>
+    <div class="toolbar" style="margin-bottom: 4px;">
+      <span class="muted small">Tìm thấy <strong>{{ total_count }}</strong> ứng viên phù hợp (chỉ hiển thị hồ sơ <code>open_to_work</code>)</span>
+      <span class="muted small">Hết hạn kỳ: <strong>{{ quota.subscription.current_period_end.strftime('%Y-%m-%d') }}</strong></span>
+    </div>
 
     {% if results %}
       {% for r in results %}
-        <article class="card">
-          <div class="section-header" style="margin-bottom: 8px;">
-            <div>
-              <div class="actions-row" style="margin-bottom: 4px;">
-                <h3 style="margin: 0;"><a href="/u/{{ r.id }}">{{ r.display_name }}</a></h3>
-                {% if r.totals.verified_entries > 0 %}
-                  <span class="badge badge-success">Đã xác thực bởi BTC ({{ r.totals.verified_entries }})</span>
-                {% endif %}
-                {% if r.totals.awards > 0 %}
-                  <span class="badge badge-warn">{{ r.totals.awards }} giải thưởng</span>
-                {% endif %}
+        {% set parts = r.display_name.split() %}
+        {% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
+        <article class="card card-hover">
+          <div class="candidate-row">
+            <div class="candidate-main">
+              <span class="avatar avatar-md {{ avatar_colors[r.id % 4] }}">{{ init }}</span>
+              <div style="min-width: 0;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 16px;"><a href="/u/{{ r.id }}">{{ r.display_name }}</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  {% if r.totals.verified_entries > 0 %}
+                    <span class="badge badge-active">Đã xác thực bởi BTC ({{ r.totals.verified_entries }})</span>
+                  {% endif %}
+                  {% if r.totals.awards > 0 %}
+                    <span class="badge badge-winner">{{ r.totals.awards }} giải thưởng</span>
+                  {% endif %}
+                </div>
+                <p class="muted small" style="margin-bottom: 6px;">{{ r.headline or 'Sinh viên đang tìm kiếm cơ hội việc làm' }}</p>
+                <p class="small">
+                  Cuộc thi đã ghim: <strong>{{ r.totals.contests }}</strong>
+                  {% if r.best_top_percent is not none %}
+                    · Thành tích tốt nhất: <strong>Top {{ r.best_top_percent }}%</strong>
+                  {% endif %}
+                </p>
+                <div class="tags-row">
+                  {% for sk in r.skills %}
+                    <span class="chip chip-ai">#{{ sk.name }}: {{ sk.level }}/100 ({{ sk.evidence_count }} bài)</span>
+                  {% endfor %}
+                </div>
               </div>
-              <p class="muted small">{{ r.headline or 'Sinh viên đang tìm kiếm cơ hội việc làm' }}</p>
             </div>
 
-            <div class="actions-row">
-              <a href="/u/{{ r.id }}" class="btn btn-outline btn-sm">Xem trang công khai</a>
+            <div class="actions-row" style="flex-shrink: 0;">
+              <a href="/u/{{ r.id }}" class="btn btn-outline btn-sm">Xem hồ sơ</a>
               {% if r.unlocked %}
                 <a href="/buyer/unlocked/{{ r.id }}" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ (Đã mở)</a>
               {% else %}
@@ -133,19 +162,6 @@
                 </form>
               {% endif %}
             </div>
-          </div>
-
-          <p class="small">
-            Cuộc thi đã ghim: <strong>{{ r.totals.contests }}</strong>
-            {% if r.best_top_percent is not none %}
-              · Thành tích tốt nhất: <strong>Top {{ r.best_top_percent }}%</strong>
-            {% endif %}
-          </p>
-
-          <div class="tags-row">
-            {% for sk in r.skills %}
-              <span class="chip">{{ sk.name }}: {{ sk.level }}/100 ({{ sk.evidence_count }} bài)</span>
-            {% endfor %}
           </div>
         </article>
       {% endfor %}
@@ -161,7 +177,7 @@
         </nav>
       {% endif %}
     {% else %}
-      <div class="card"><p class="muted">Không có ứng viên nào khớp bộ lọc hiện tại.</p></div>
+      <div class="card empty-state"><p>Không có ứng viên nào khớp bộ lọc hiện tại.</p></div>
     {% endif %}
   </section>
 </div>

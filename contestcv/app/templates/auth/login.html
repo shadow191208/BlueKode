@@ -1,28 +1,74 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card" style="max-width: 480px; margin: 20px auto;">
-  <h2>Đăng nhập</h2>
-  <p class="muted" style="margin-bottom: 16px;">Đăng nhập bằng tài khoản của bạn hoặc tài khoản demo (mật khẩu mặc định: <code>demo1234</code>).</p>
-
-  <form method="post" action="/login">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-    <input type="hidden" name="next_url" value="{{ next_url }}" />
-
-    <div class="form-group">
-      <label for="email">Email</label>
-      <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" />
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <div class="auth-aside-card">
+      <span class="hero-eyebrow">Hustly Showcase &amp; Talent</span>
+      <h1>Chào mừng trở lại ContestCV</h1>
+      <p>Đăng nhập để quản lý kho thành tích, tổng hợp CV từ dữ liệu đã xác thực hoặc tìm kiếm nhân tài sinh viên theo kỹ năng thật.</p>
+      <ul class="auth-points">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Sinh viên miễn phí:</strong> ghim bài thi &amp; tạo CV tự động từ SQL</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Ban tổ chức:</strong> import CSV, xác thực kết quả &amp; sản phẩm nhóm</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Doanh nghiệp B2B:</strong> lọc kỹ năng thật, mở khóa theo hạn mức opt-in</span>
+        </li>
+      </ul>
     </div>
+  </aside>
 
-    <div class="form-group">
-      <label for="password">Mật khẩu</label>
-      <input id="password" type="password" name="password" required autocomplete="current-password" />
-    </div>
+  <section class="card auth-card">
+    <h2>Đăng nhập</h2>
+    <p class="muted spaced-bottom-sm">Nhập email &amp; mật khẩu hoặc chọn nhanh tài khoản demo (<code>demo1234</code>).</p>
 
-    <div class="actions-row">
-      <button type="submit" class="btn btn-primary">Đăng nhập</button>
-      <a href="/register" class="btn btn-outline">Chưa có tài khoản? Đăng ký</a>
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next_url" value="{{ next_url }}" />
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" placeholder="sv1@contestcv.local" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+    </form>
+
+    <p class="muted small spaced-top" style="text-align: center;">
+      Chưa có tài khoản? <a href="/register" style="font-weight: 600;">Đăng ký miễn phí →</a>
+    </p>
+
+    <div class="demo-hints">
+      <strong>Điền nhanh tài khoản demo (mật khẩu: <code>demo1234</code>):</strong>
+      <div class="demo-hints-grid">
+        <button type="button" class="demo-chip" data-demo-email="sv1@contestcv.local" data-demo-password="demo1234">
+          <strong>Sinh viên</strong><br />sv1@contestcv.local
+        </button>
+        <button type="button" class="demo-chip" data-demo-email="recruiter@contestcv.local" data-demo-password="demo1234">
+          <strong>NTD (Gói Pro)</strong><br />recruiter@contestcv.local
+        </button>
+        <button type="button" class="demo-chip" data-demo-email="org1@contestcv.local" data-demo-password="demo1234">
+          <strong>BTC (Basic)</strong><br />org1@contestcv.local
+        </button>
+        <button type="button" class="demo-chip" data-demo-email="org2@contestcv.local" data-demo-password="demo1234">
+          <strong>BTC (Paywall)</strong><br />org2@contestcv.local
+        </button>
+        <button type="button" class="demo-chip" data-demo-email="admin@contestcv.local" data-demo-password="demo1234" style="grid-column: 1 / -1;">
+          <strong>Quản trị viên (Admin)</strong> · admin@contestcv.local
+        </button>
+      </div>
     </div>
-  </form>
+  </section>
 </div>
 {% endblock %}

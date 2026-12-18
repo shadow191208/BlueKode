@@ -1,21 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-header">
+<section class="hero-banner">
   <div>
+    <span class="hero-eyebrow">Sinh viên · Miễn phí 100%</span>
     <h1>Kho thành tích &amp; Ghim — {{ current_user.display_name }}</h1>
-    <p class="muted">Chỉ các mục được bạn ghim và bio mới hiển thị công khai tại <a href="/u/{{ current_user.id }}">/u/{{ current_user.id }}</a>.</p>
+    <p>Chỉ các mục được bạn ghim và bio mới hiển thị công khai tại <a href="/u/{{ current_user.id }}"><strong>/u/{{ current_user.id }}</strong></a>. Thông tin liên hệ chỉ lộ khi bạn bật Open to Work và được tổ chức mở khóa.</p>
   </div>
-  <div class="actions-row">
+  <div class="hero-actions">
     <a href="/u/{{ current_user.id }}" class="btn btn-outline btn-sm">Xem trang cá nhân</a>
-    <a href="/me/cv" class="btn btn-primary btn-sm">Đi tới CV của tôi</a>
+    <a href="/me/cv" class="btn btn-ai btn-sm">Đi tới CV của tôi</a>
   </div>
 </section>
 
-<div class="layout-sidebar">
+<div class="two-col-left">
   <!-- Left: Profile & Privacy Settings -->
-  <aside class="card">
-    <h2>Hồ sơ &amp; Quyền riêng tư</h2>
+  <aside class="card filter-panel">
+    <div class="filter-header">
+      <h2 style="font-size: 16px; margin: 0;">Hồ sơ &amp; Quyền riêng tư</h2>
+      {% if profile.open_to_work %}
+        <span class="badge badge-openwork">Open</span>
+      {% else %}
+        <span class="badge badge-closed">Ẩn</span>
+      {% endif %}
+    </div>
     <form method="post" action="/me/profile">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
@@ -30,17 +38,17 @@
       </div>
 
       <div class="form-group">
-        <label for="school">Trường học (chỉ hiện khi được mở khóa)</label>
+        <label for="school">Trường học (chỉ hiện khi mở khóa)</label>
         <input id="school" type="text" name="school" value="{{ profile.school }}" />
       </div>
 
       <div class="form-group">
-        <label for="contact_email">Email liên hệ (chỉ hiện khi được mở khóa)</label>
+        <label for="contact_email">Email liên hệ (chỉ hiện khi mở khóa)</label>
         <input id="contact_email" type="email" name="contact_email" value="{{ profile.contact_email }}" />
       </div>
 
       <div class="form-group">
-        <label for="contact_phone">SĐT liên hệ (chỉ hiện khi được mở khóa)</label>
+        <label for="contact_phone">SĐT liên hệ (chỉ hiện khi mở khóa)</label>
         <input id="contact_phone" type="text" name="contact_phone" value="{{ profile.contact_phone }}" />
       </div>
 
@@ -55,11 +63,11 @@
       <div class="form-group">
         <label class="checkbox-row">
           <input type="checkbox" name="open_to_work" value="1" {% if profile.open_to_work %}checked{% endif %} />
-          Bật <strong>Open to Work</strong> (cho phép nhà tuyển dụng tìm &amp; mở khóa hồ sơ)
+          <span>Bật <strong>Open to Work</strong> (cho phép NTD tìm &amp; mở khóa)</span>
         </label>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-sm">Lưu hồ sơ</button>
+      <button type="submit" class="btn btn-primary btn-block btn-sm">Lưu hồ sơ</button>
     </form>
   </aside>
 
@@ -67,40 +75,42 @@
   <section class="stack">
     <!-- Currently Pinned Items -->
     <div class="card">
-      <h2>Các mục đang ghim công khai ({{ pinned_resolved | length }})</h2>
-      <p class="muted small" style="margin-bottom: 12px;">Thứ tự bên dưới là thứ tự hiển thị trên trang cá nhân. Mọi thay đổi ghim sẽ đánh dấu CV cũ cần tạo lại.</p>
+      <div class="section-header" style="margin-bottom: 6px;">
+        <h2 style="margin: 0;">Các mục đang ghim công khai ({{ pinned_resolved | length }})</h2>
+        <span class="badge badge-info">Thứ tự hiển thị</span>
+      </div>
+      <p class="muted small spaced-bottom-sm">Mọi thay đổi ghim hoặc bio sẽ tự động đánh dấu CV cũ cần tạo lại.</p>
 
       {% if pinned_resolved %}
-        <div class="stack">
+        <div class="stack" style="gap: 10px;">
           {% for item in pinned_resolved %}
-            <div class="card" style="padding: 12px;">
-              <div class="section-header" style="margin-bottom: 0;">
-                <div>
-                  <span class="badge badge-info">#{{ item.pin.position }} · {{ item.kind }}</span>
+            <div class="card card-nested nested-row-sm">
+              <div class="flex-between">
+                <div class="pin-meta-line">
+                  <span class="badge badge-open">#{{ item.pin.position }} · {{ item.kind }}</span>
                   {% if item.kind == 'entry' %}
-                    <strong>{{ item.obj.contest.title }}</strong> — Điểm {{ item.obj.score }}
-                    {% if item.obj.rank %} (Hạng {{ item.obj.rank }}){% endif %}
-                    {% if item.obj.award %} · {{ item.obj.award }}{% endif %}
+                    <strong>{{ item.obj.contest.title }}</strong>
+                    <span class="muted small">Điểm {{ item.obj.score }}{% if item.obj.rank %} · Hạng {{ item.obj.rank }}{% endif %}{% if item.obj.award %} · {{ item.obj.award }}{% endif %}</span>
                   {% elif item.kind == 'submission' %}
-                    <strong>{{ item.obj.title }}</strong> ({{ item.obj.kind }})
+                    <strong>{{ item.obj.title }}</strong> <span class="chip">{{ item.obj.kind }}</span>
                   {% elif item.kind == 'contest' %}
-                    <strong>{{ item.obj.title }}</strong> ({{ item.obj.field }})
+                    <strong>{{ item.obj.title }}</strong> <span class="chip">{{ item.obj.field }}</span>
                   {% endif %}
                 </div>
                 <div class="actions-row">
                   <form method="post" action="/me/pins/{{ item.pin.id }}/move" class="inline-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                     <input type="hidden" name="direction" value="up" />
-                    <button type="submit" class="btn btn-outline btn-sm" {% if loop.first %}disabled{% endif %}>↑</button>
+                    <button type="submit" class="btn btn-outline btn-sm" {% if loop.first %}disabled{% endif %} aria-label="Đưa lên">↑</button>
                   </form>
                   <form method="post" action="/me/pins/{{ item.pin.id }}/move" class="inline-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                     <input type="hidden" name="direction" value="down" />
-                    <button type="submit" class="btn btn-outline btn-sm" {% if loop.last %}disabled{% endif %}>↓</button>
+                    <button type="submit" class="btn btn-outline btn-sm" {% if loop.last %}disabled{% endif %} aria-label="Đưa xuống">↓</button>
                   </form>
                   <form method="post" action="/me/pins/{{ item.pin.id }}/delete" class="inline-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                    <button type="submit" class="btn btn-outline btn-sm">Bỏ ghim</button>
+                    <button type="submit" class="btn btn-danger btn-sm">Bỏ ghim</button>
                   </form>
                 </div>
               </div>
@@ -108,7 +118,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <p class="muted">Bạn chưa ghim mục nào. Hãy chọn từ kho thành tích bên dưới.</p>
+        <p class="muted empty-state">Bạn chưa ghim mục nào. Hãy chọn từ kho thành tích bên dưới.</p>
       {% endif %}
     </div>
 
@@ -116,24 +126,24 @@
     <div class="card">
       <h2>Kết quả cuộc thi của tôi ({{ entries | length }})</h2>
       {% if entries %}
-        <div class="stack" style="margin-top: 10px;">
+        <div class="stack spaced-top-sm" style="gap: 10px;">
           {% for e in entries %}
             {% set pin = pinned_lookup.get(('entry', e.id)) %}
-            <div class="card" style="padding: 14px;">
-              <div class="section-header" style="margin-bottom: 6px;">
-                <div>
+            <div class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 6px;">
+                <div class="pin-meta-line">
                   <strong>{{ e.contest.title }}</strong>
                   <span class="chip">{{ e.contest.field }}</span>
                   {% if e.verified %}
-                    <span class="badge badge-success">Đã xác thực bởi BTC</span>
+                    <span class="badge badge-active">Đã xác thực bởi BTC</span>
                   {% endif %}
                   {% if not e.contest.allow_public_pin %}
-                    <span class="badge badge-warn">BTC cấm ghim công khai</span>
+                    <span class="badge badge-pending">BTC cấm ghim công khai</span>
                   {% endif %}
                 </div>
                 <div>
                   {% if pin %}
-                    <span class="badge badge-info">Đã ghim (#{{ pin.position }})</span>
+                    <span class="badge badge-open">Đã ghim (#{{ pin.position }})</span>
                   {% elif e.contest.allow_public_pin %}
                     <form method="post" action="/me/pins" class="inline-form">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -153,7 +163,7 @@
               </p>
               <div class="tags-row">
                 {% for es in e.entry_skills %}
-                  <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
+                  <span class="chip chip-ai">#{{ es.skill.name }}: {{ es.level }}</span>
                 {% endfor %}
               </div>
             </div>
@@ -164,23 +174,23 @@
       {% endif %}
     </div>
 
-    <!-- Vault: Submissions (including team submissions) -->
+    <!-- Vault: Submissions -->
     <div class="card">
       <h2>Sản phẩm thi của tôi ({{ submissions | length }})</h2>
       {% if submissions %}
-        <div class="stack" style="margin-top: 10px;">
+        <div class="stack spaced-top-sm" style="gap: 10px;">
           {% for s in submissions %}
             {% set pin = pinned_lookup.get(('submission', s.id)) %}
-            <div class="card" style="padding: 14px;">
-              <div class="section-header" style="margin-bottom: 6px;">
-                <div>
+            <div class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 6px;">
+                <div class="pin-meta-line">
                   <strong>{{ s.title }}</strong>
-                  <span class="badge badge-info">{{ s.kind }}</span>
+                  <span class="badge badge-open">{{ s.kind }}</span>
                   <span class="muted small">({{ s.entry.contest.title }})</span>
                 </div>
                 <div>
                   {% if pin %}
-                    <span class="badge badge-info">Đã ghim (#{{ pin.position }})</span>
+                    <span class="badge badge-open">Đã ghim (#{{ pin.position }})</span>
                   {% elif s.entry.contest.allow_public_pin %}
                     <form method="post" action="/me/pins" class="inline-form">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -195,7 +205,7 @@
               </div>
               <p class="muted small">{{ s.description }}</p>
               {% if s.url %}
-                <p class="small"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a></p>
+                <p class="small spaced-top-sm"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }} ↗</a></p>
               {% endif %}
             </div>
           {% endfor %}
@@ -209,18 +219,18 @@
     <div class="card">
       <h2>Cuộc thi đã tham gia ({{ contests | length }})</h2>
       {% if contests %}
-        <div class="stack" style="margin-top: 10px;">
+        <div class="stack spaced-top-sm" style="gap: 10px;">
           {% for c in contests %}
             {% set pin = pinned_lookup.get(('contest', c.id)) %}
-            <div class="card" style="padding: 12px;">
-              <div class="section-header" style="margin-bottom: 0;">
-                <div>
+            <div class="card card-nested nested-row-sm">
+              <div class="flex-between">
+                <div class="pin-meta-line">
                   <a href="/contests/{{ c.id }}"><strong>{{ c.title }}</strong></a>
                   <span class="chip">{{ c.field }}</span>
                 </div>
                 <div>
                   {% if pin %}
-                    <span class="badge badge-info">Đã ghim (#{{ pin.position }})</span>
+                    <span class="badge badge-open">Đã ghim (#{{ pin.position }})</span>
                   {% elif c.allow_public_pin %}
                     <form method="post" action="/me/pins" class="inline-form">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

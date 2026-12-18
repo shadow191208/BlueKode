@@ -444,3 +444,36 @@
   - [x] Đủ token sáng (`:root`) & tối (`html.dark` + `body.home-surface`), chuyển theme mượt, lưu `localStorage`, tôn trọng OS
   - [x] Navbar/footer/brand & logo rõ nét ở cả 2 chế độ; class cũ được giữ tương thích
 - **Ghi chú nhỏ chuyển sang Bước 2:** Thêm `flex: 1; min-width: 280px` cho nội dung `.hero-banner` để cân đối hơn và cập nhật toàn bộ trang `/contests`, `/dashboard`, `/login`, `/register`, các trang chi tiết/hồ sơ/bán hàng/quản trị.
+
+---
+
+## [2026-12-18 23:18] Bước 2: Áp bố cục Hustlyspace cho các trang chính & trang con (Lần 1 → Lần 2 sau khi sửa lỗi trực quan)
+- **Trạng thái thực hiện:** Đã hoàn tất — Đã qua kiểm tra QA
+- **Những gì đã làm:**
+  - Cập nhật `contestcv/app/routers/public.py` bổ sung helper chỉ-đọc `_contest_display_helpers` tính số lượng thật theo trạng thái/lĩnh vực, top cuộc thi thịnh hành (sort bằng Python), cuộc thi sắp hết hạn kèm `days_left_map`, top kỹ năng nổi bật và tổng thống kê (`stats`). Không thay đổi logic nghiệp vụ, phân quyền, CSRF hay schema DB.
+  - Viết lại đồng bộ toàn bộ 21 template còn lại theo đúng ngôn ngữ `hustlyspace-ui` (chế độ sáng) và `hustlyspace.com` (chế độ tối):
+    - `home.html`: hero-banner + thanh tìm kiếm toàn chiều ngang + bố cục 3 cột (bộ lọc có số lượng thật · danh sách `comp-card` có metadata icon, countdown pill & `Xem nhanh` · right rail "Đang thịnh hành" / "Hạn nộp sắp tới" / "Cách ContestCV hoạt động") + slide-over Quick-View Drawer.
+    - `contests/list.html`: sidebar bộ lọc GET + thanh tìm kiếm + `comp-card` + Quick-View Drawer.
+    - `contests/detail.html`: banner gradient + 2 tab (`Bảng kết quả` với huy hiệu hạng #1/#2/#3 & `Đã xác thực bởi BTC`, `Sản phẩm Showcase` với view switcher Lưới/Chi tiết/Thu gọn).
+    - `dashboard.html`, `auth/login.html` (kèm chip điền nhanh tài khoản demo), `auth/register.html` (chia 2 cột pitch + form).
+    - `public/profile.html` (banner hồ sơ kiểu `portfolio.html`, avatar chữ cái đầu, check-badge, `Open to Work`, nút copy link chia sẻ, lưới Showcase đã ghim), `candidate/*` (`vault.html`, `cv.html` có skill progress bar, `jobs.html` có match meter, `unlocks.html`), `buyer/*` (`search.html` kiểu `recruiter.html`, `upgrade_required.html`, `jobs.html`, `job_detail.html`, `unlocked_list.html`, `unlocked_detail.html`), `billing/*` (`index.html` có KPI & card gói nổi bật, `receipt.html`), `organizer/*`, `admin/index.html`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/routers/public.py` (chỉnh sửa)
+  - `contestcv/app/static/style.css` (chỉnh sửa — hoàn thiện component & sửa lỗi responsive)
+  - 21 file HTML trong `contestcv/app/templates/` (chỉnh sửa)
+- **Kiểm chứng kỹ thuật & Vòng lặp sửa lỗi QA trực quan:**
+  - `pytest -v` (sau khi sửa template & `public.py`): `28 passed, 1 warning in 31.38s`; quét URL ngoài: `external_hits=0`.
+  - Khởi động lại server `uvicorn` để nạp `public.py` mới và chạy Playwright chụp 19 trang ở cả 2 chế độ Sáng/Tối + mobile `390px` + tương tác drawer/tabs/demo chip: tất cả 19 trang trả `200`, `console_errors=[]`, `page_errors=[]`, `external_reqs=[]`, `bad_responses=[]`, `drawer_interaction=True`, `tab_interaction=True`, `demo_chip_autofill=True`, `mobile_overflow=0`.
+  - **Các lỗi phát hiện khi duyệt ảnh chụp (Lần 1 — FAIL tạm thời & đã khắc phục trong Lần 2):**
+    1. `[style.css — navbar]` Vai trò `organizer` (7 mục menu) bị tràn chồng lấn lên nhãn `by hustlyspace` và nút `#themeToggle` ở `1366px` → Đã đổi `.nav-links` sang `flex: 0 1 auto`, thu gọn padding, ẩn `.user-role` ≤ `1440px`, ẩn `.brand-tag` ≤ `1320px`, và chuyển hamburger menu tại `1180px`.
+    2. `[style.css — drawer-cover]` Thiếu quy tắc nền gradient `.drawer-cover.g1..g4` nên ảnh bìa ngăn kéo xem nhanh hiển thị nền tối trơn → Đã bổ sung đầy đủ gradient `g1..g4` và vòng tròn trang trí.
+    3. `[style.css — filter-panel]` Sidebar sticky dài có thể che nút submit trên màn hình thấp và làm ô chọn ngày trong `.grid-2` của Organizer bị cắt `dd/mm/]` → Đã thêm `max-height: calc(100vh - 104px); overflow-y: auto;` và `.filter-panel .grid-2 { grid-template-columns: 1fr; }`.
+    4. `[style.css — media 560px]` Dọn rule bị chèn trùng trong block `@media (max-width: 560px)`.
+  - Chạy lại `verify_r2.py` (Lần 2): `TOTAL_OVERLAPS: 0` trên toàn bộ vai trò (`anon@1366`, `sv1@1366`, `recruiter@1366`, `admin@1366`, `org2@1366`, `org1@1366`, `org1@1280`), `overflow: 0` kể cả `org1@1280` (`gapLeft=45, gapRight=45`) và `mobile 390px` (`overflow: 0`). Ảnh `drawer_dark_fixed.png`, `org_contests_dark_fixed.png`, `paywall_light_fixed.png`, `mobile_home_fixed.png` đều hiển thị sắc nét.
+
+### Kết Quả QA — Bước 2 (Lần 2)
+- **Trạng thái QA:** `PASS`
+- **Chi tiết kiểm tra:**
+  - [x] Bố cục sáng/tối tương đồng `hustlyspace-ui` và `hustlyspace.com`
+  - [x] Không thay đổi logic/quyền/dữ liệu riêng tư; bộ lọc GET `/contests` hoạt động bình thường
+  - [x] `pytest`: `28 passed`; Playwright 19 trang: `0` lỗi console/network, `0` overlap navbar, `0` overflow desktop & mobile

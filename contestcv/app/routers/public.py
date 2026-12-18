@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
@@ -15,6 +17,7 @@ from app.models import (
     GeneratedCV,
     PinnedItem,
     Profile,
+    Skill,
     Submission,
     SubmissionMember,
     User,
@@ -30,19 +33,71 @@ from app.services.access import (
 router = APIRouter()
 
 
+def _contest_display_helpers(contests: list[Contest]) -> tuple[dict[str, int], list[tuple[str, int]], dict[int, int]]:
+    """Compute real status counts, field counts, and days-left map for display."""
+    status_counts = {"all": len(contests), "open": 0, "closed": 0}
+    field_map: dict[str, int] = {}
+    days_left_map: dict[int, int] = {}
+    today = date.today()
+    for c in contests:
+        if c.status == "open":
+            status_counts["open"] += 1
+        elif c.status == "closed":
+            status_counts["closed"] += 1
+        if c.field:
+            field_map[c.field] = field_map.get(c.field, 0) + 1
+        if c.end_date is not None:
+            days_left_map[c.id] = (c.end_date - today).days
+    field_counts = sorted(field_map.items(), key=lambda kv: (-kv[1], kv[0]))
+    return status_counts, field_counts, days_left_map
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(
     request: Request,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    featured_contests = db.scalars(
-        select(Contest)
-        .where(Contest.status != "draft")
-        .options(selectinload(Contest.organizer), selectinload(Contest.entries))
-        .order_by(Contest.created_at.desc())
-        .limit(4)
+    all_contests = list(
+        db.scalars(
+            select(Contest)
+            .where(Contest.status != "draft")
+            .options(selectinload(Contest.organizer), selectinload(Contest.entries))
+            .order_by(Contest.created_at.desc())
+        ).all()
+    )
+    status_counts, field_counts, days_left_map = _contest_display_helpers(all_contests)
+    featured_contests = all_contests[:6]
+    trending_contests = sorted(
+        all_contests, key=lambda c: (-len(c.entries), c.id)
+    )[:3]
+    upcoming_contests = sorted(
+        [c for c in all_contests if c.status == "open"],
+        key=lambda c: (c.end_date is None, c.end_date or date.max),
+    )[:4]
+
+    popular_skills = db.execute(
+        select(Skill.name, func.count(EntrySkill.entry_id).label("cnt"))
+        .join(EntrySkill, EntrySkill.skill_id == Skill.id)
+        .join(ContestEntry, ContestEntry.id == EntrySkill.entry_id)
+        .join(Contest, Contest.id == ContestEntry.contest_id)
+        .where(Contest.status != "draft", Contest.allow_public_pin.is_(True))
+        .group_by(Skill.id, Skill.name)
+        .order_by(func.count(EntrySkill.entry_id).desc(), Skill.name.asc())
+        .limit(6)
     ).all()
+
+    total_entries = sum(len(c.entries) for c in all_contests)
+    total_submissions = db.scalar(
+        select(func.count(Submission.id))
+        .join(ContestEntry, ContestEntry.id == Submission.entry_id)
+        .join(Contest, Contest.id == ContestEntry.contest_id)
+        .where(Contest.status != "draft", Contest.allow_public_pin.is_(True))
+    ) or 0
+    total_candidates = db.scalar(
+        select(func.count(User.id)).where(User.role == "candidate")
+    ) or 0
+
     return render_template(
         request,
         "home.html",
@@ -50,6 +105,18 @@ def home(
             "page_title": "ContestCV — Cuộc thi → CV → Tuyển dụng",
             "active_nav": "home",
             "featured_contests": featured_contests,
+            "trending_contests": trending_contests,
+            "upcoming_contests": upcoming_contests,
+            "status_counts": status_counts,
+            "field_counts": field_counts,
+            "days_left_map": days_left_map,
+            "popular_skills": [row[0] for row in popular_skills],
+            "stats": {
+                "contests": len(all_contests),
+                "entries": total_entries,
+                "submissions": total_submissions,
+                "candidates": total_candidates,
+            },
         },
         current_user=current_user,
     )
@@ -64,17 +131,21 @@ def contests_list(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    stmt = (
-        select(Contest)
-        .where(Contest.status != "draft")
-        .options(selectinload(Contest.organizer), selectinload(Contest.entries))
+    all_published = list(
+        db.scalars(
+            select(Contest)
+            .where(Contest.status != "draft")
+            .options(selectinload(Contest.organizer), selectinload(Contest.entries))
+            .order_by(Contest.created_at.desc())
+        ).all()
     )
-    if field.strip():
-        stmt = stmt.where(Contest.field == field.strip())
-    if status.strip() in {"open", "closed"}:
-        stmt = stmt.where(Contest.status == status.strip())
+    status_counts, field_counts, days_left_map = _contest_display_helpers(all_published)
 
-    contests = db.scalars(stmt.order_by(Contest.created_at.desc())).all()
+    contests = all_published
+    if field.strip():
+        contests = [c for c in contests if c.field == field.strip()]
+    if status.strip() in {"open", "closed"}:
+        contests = [c for c in contests if c.status == status.strip()]
     if q.strip():
         needle = q.strip().lower()
         contests = [
@@ -85,15 +156,7 @@ def contests_list(
             or needle in (c.description or "").lower()
         ]
 
-    all_fields = sorted(
-        {
-            f
-            for f in db.scalars(
-                select(Contest.field).where(Contest.status != "draft").distinct()
-            ).all()
-            if f
-        }
-    )
+    all_fields = sorted({c.field for c in all_published if c.field})
 
     return render_template(
         request,
@@ -103,6 +166,9 @@ def contests_list(
             "active_nav": "contests",
             "contests": contests,
             "all_fields": all_fields,
+            "status_counts": status_counts,
+            "field_counts": field_counts,
+            "days_left_map": days_left_map,
             "q": q,
             "selected_field": field,
             "selected_status": status,
