@@ -274,15 +274,22 @@ def generate_and_save_cv(
 
 def _format_inline_safe(escaped_text: str) -> str:
     """Apply safe bold and http(s) link formatting to already HTML-escaped text."""
+    # Preserve link tags with placeholders so bold regex never mutates href attributes.
+    anchors: list[str] = []
+
     def _link_repl(match: re.Match[str]) -> str:
         label = match.group(1)
         url = match.group(2)
         if not is_safe_http_url(url):
             return label
-        return f'<a href="{url}" target="_blank" rel="noopener noreferrer">{label}</a>'
+        token = f"\x00ANCHOR{len(anchors)}\x00"
+        anchors.append(f'<a href="{url}" target="_blank" rel="noopener noreferrer">{label}</a>')
+        return token
 
     text = _MD_LINK_RE.sub(_link_repl, escaped_text)
     text = _BOLD_RE.sub(r"<strong>\1</strong>", text)
+    for idx, anchor_html in enumerate(anchors):
+        text = text.replace(f"\x00ANCHOR{idx}\x00", anchor_html)
     return text
 
 

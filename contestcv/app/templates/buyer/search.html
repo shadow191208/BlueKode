@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Tìm &amp; Lọc hồ sơ sinh viên (Open to Work)</h1>
+    <p class="muted">
+      Gói hiện tại: <strong>{{ quota.subscription.plan.name }}</strong> ·
+      Còn <strong>{{ quota.remaining }}/{{ quota.quota }}</strong> lượt mở khóa trong kỳ này
+      (đến {{ quota.subscription.current_period_end.strftime('%Y-%m-%d') }}).
+    </p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Hồ sơ đã mở khóa</a>
+    <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+  </div>
+</section>
+
+<div class="layout-sidebar">
+  <!-- Filter Sidebar -->
+  <aside class="card">
+    <h2>Bộ lọc ứng viên</h2>
+    <form method="get" action="/buyer/search">
+      <div class="form-group">
+        <label for="skill_mode">Chế độ lọc nhiều kỹ năng</label>
+        <select id="skill_mode" name="skill_mode">
+          <option value="and" {% if skill_mode == 'and' %}selected{% endif %}>AND (đạt tất cả kỹ năng đã chọn)</option>
+          <option value="or" {% if skill_mode == 'or' %}selected{% endif %}>OR (đạt ít nhất 1 kỹ năng)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Kỹ năng &amp; mức tối thiểu (0–100)</label>
+        <div class="stack" style="gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 4px;">
+          {% for sk in all_skills %}
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="{{ sk.id }}" {% if sk.id in selected_skill_ids %}checked{% endif %} />
+                <span>{{ sk.name }}</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_{{ sk.id }}"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value="{{ skill_min_levels.get(sk.id, '') if sk.id in selected_skill_ids else '' }}"
+                style="width: 72px; padding: 4px 6px;"
+              />
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="field">Lĩnh vực cuộc thi</label>
+        <select id="field" name="field">
+          <option value="">Tất cả lĩnh vực</option>
+          {% for f in all_fields %}
+            <option value="{{ f }}" {% if selected_field == f %}selected{% endif %}>{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="min_contests">Số cuộc thi tối thiểu</label>
+        <input id="min_contests" type="number" min="0" name="min_contests" value="{{ min_contests }}" placeholder="0" />
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="verified_only" value="1" {% if verified_only %}checked{% endif %} />
+          Chỉ hiển thị ứng viên có bài đã xác thực BTC
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="award_filter">Giải thưởng</label>
+        <select id="award_filter" name="award_filter">
+          <option value="" {% if not award_filter %}selected{% endif %}>Tất cả</option>
+          <option value="yes" {% if award_filter == 'yes' %}selected{% endif %}>Có giải thưởng</option>
+          <option value="no" {% if award_filter == 'no' %}selected{% endif %}>Chưa có giải thưởng</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sort">Sắp xếp theo</label>
+        <select id="sort" name="sort">
+          <option value="skill_level" {% if sort == 'skill_level' %}selected{% endif %}>Mức kỹ năng cao nhất</option>
+          <option value="top_percent" {% if sort == 'top_percent' %}selected{% endif %}>Top % xuất sắc nhất</option>
+          <option value="updated" {% if sort == 'updated' %}selected{% endif %}>Mới cập nhật gần đây</option>
+        </select>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary btn-sm">Áp dụng lọc</button>
+        <a href="/buyer/search" class="btn btn-outline btn-sm">Đặt lại</a>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Candidate Results -->
+  <section class="stack">
+    <div class="muted small">Tìm thấy <strong>{{ total_count }}</strong> ứng viên phù hợp (chỉ hiển thị hồ sơ <code>open_to_work</code> và dữ liệu công khai).</div>
+
+    {% if results %}
+      {% for r in results %}
+        <article class="card">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div>
+              <div class="actions-row" style="margin-bottom: 4px;">
+                <h3 style="margin: 0;"><a href="/u/{{ r.id }}">{{ r.display_name }}</a></h3>
+                {% if r.totals.verified_entries > 0 %}
+                  <span class="badge badge-success">Đã xác thực bởi BTC ({{ r.totals.verified_entries }})</span>
+                {% endif %}
+                {% if r.totals.awards > 0 %}
+                  <span class="badge badge-warn">{{ r.totals.awards }} giải thưởng</span>
+                {% endif %}
+              </div>
+              <p class="muted small">{{ r.headline or 'Sinh viên đang tìm kiếm cơ hội việc làm' }}</p>
+            </div>
+
+            <div class="actions-row">
+              <a href="/u/{{ r.id }}" class="btn btn-outline btn-sm">Xem trang công khai</a>
+              {% if r.unlocked %}
+                <a href="/buyer/unlocked/{{ r.id }}" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ (Đã mở)</a>
+              {% else %}
+                <form method="post" action="/buyer/unlock/{{ r.id }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Mở khóa (còn {{ quota.remaining }}/{{ quota.quota }} lượt trong kỳ này)
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="small">
+            Cuộc thi đã ghim: <strong>{{ r.totals.contests }}</strong>
+            {% if r.best_top_percent is not none %}
+              · Thành tích tốt nhất: <strong>Top {{ r.best_top_percent }}%</strong>
+            {% endif %}
+          </p>
+
+          <div class="tags-row">
+            {% for sk in r.skills %}
+              <span class="chip">{{ sk.name }}: {{ sk.level }}/100 ({{ sk.evidence_count }} bài)</span>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+
+      {% if total_pages > 1 %}
+        <nav class="pagination">
+          {% for p in range(1, total_pages + 1) %}
+            <a
+              href="{{ page_urls[p] }}"
+              class="btn btn-sm {% if p == page %}btn-primary{% else %}btn-outline{% endif %}"
+            >Trang {{ p }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="card"><p class="muted">Không có ứng viên nào khớp bộ lọc hiện tại.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -64,8 +64,10 @@
               </div>
               {% if c.is_stale %}
                 <span class="badge badge-warn">Cũ</span>
-              {% else %}
+              {% elif loop.first %}
                 <span class="badge badge-success">Mới nhất</span>
+              {% else %}
+                <span class="badge badge-neutral">Đồng bộ</span>
               {% endif %}
             </div>
           {% endfor %}

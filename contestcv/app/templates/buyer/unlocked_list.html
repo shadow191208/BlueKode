@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Hồ sơ ứng viên đã mở khóa ({{ unlocks | length }})</h1>
+    <p class="muted">Bạn luôn có thể xem lại các hồ sơ đã mở khóa kể cả sau khi gói dịch vụ hết hạn (chỉ cần gói còn hạn khi mở khóa hồ sơ mới).</p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm thêm hồ sơ</a>
+    <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+  </div>
+</section>
+
+{% if unlocks %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ứng viên</th>
+            <th>Tiêu đề</th>
+            <th>Ngày mở khóa</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in unlocks %}
+            <tr>
+              <td><strong>{{ u.candidate.display_name }}</strong></td>
+              <td class="small">{{ u.candidate.profile.headline if u.candidate.profile else '' }}</td>
+              <td class="small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                <a href="/buyer/unlocked/{{ u.candidate_id }}" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ</a>
+                <a href="/u/{{ u.candidate_id }}" class="btn btn-outline btn-sm">Trang công khai</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Bạn chưa mở khóa hồ sơ ứng viên nào.</p></div>
+{% endif %}
+{% endblock %}

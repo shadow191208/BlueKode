@@ -17,6 +17,7 @@ from app.models import (
     Profile,
     Submission,
     SubmissionMember,
+    Unlock,
     User,
     utcnow,
 )
@@ -394,3 +395,28 @@ def generate_cv_action(
         "success",
     )
     return RedirectResponse(f"/me/cv?version={cv.version}", status_code=303)
+
+
+@router.get("/unlocks", response_class=HTMLResponse)
+def who_unlocked_me(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+):
+    unlocks = db.scalars(
+        select(Unlock)
+        .where(Unlock.candidate_id == current_user.id)
+        .options(selectinload(Unlock.buyer))
+        .order_by(Unlock.created_at.desc())
+    ).all()
+
+    return render_template(
+        request,
+        "candidate/unlocks.html",
+        {
+            "page_title": "Ai đã mở khóa hồ sơ của tôi — ContestCV",
+            "active_nav": "vault",
+            "unlocks": unlocks,
+        },
+        current_user=current_user,
+    )

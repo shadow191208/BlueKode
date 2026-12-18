@@ -64,18 +64,18 @@
   - [x] Toàn bộ test M0–M4 pass.
 
 ### Bước 7: M5 — Gói theo tháng, Thanh toán giả, Paywall, Tìm/Lọc hồ sơ, Mở khóa & "Ai đã mở khóa tôi"
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Triển khai `PaymentProvider`/`FakeProvider` (`FAKE_PAYMENT_FAIL=1`), dịch vụ `billing.py` (đăng ký, gia hạn, lazy expiry, hủy cuối kỳ, đổi gói, idempotent `provider_ref`, mở khóa trong 1 transaction), trang gói & thanh toán, paywall server-side (`access.can_search_candidates`), tìm/lọc/sắp xếp/phân trang hồ sơ `open_to_work`, xem hồ sơ đã mở khóa (kể cả sau khi hết hạn gói), và trang sinh viên `/me/unlocks`.
 - **Phạm vi file:** `contestcv/app/services/payments.py`, `contestcv/app/services/billing.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/billing/*`, `contestcv/app/templates/buyer/*`, `contestcv/app/templates/candidate/unlocks.html`, `contestcv/tests/test_billing_and_unlocks.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Paywall chặn `/buyer/search` (kể cả query string / endpoint khác) khi không có gói còn hạn, không rò dữ liệu hồ sơ nào.
-  - [ ] Mở khóa: từ chối khi không có gói còn hạn / hết hạn mức kỳ hiện tại / candidate không `open_to_work`; gọi lại cùng candidate chỉ tính 1 lượt; hồ sơ đã mở vẫn xem được contact + CV sau khi gói hết hạn; hiển thị cảnh báo nếu CV `is_stale`.
-  - [ ] Thanh toán & đăng ký: đúng kỳ 30 ngày, confirm 2 lần không tạo 2 kỳ, gia hạn nối tiếp đúng ngày, hủy cuối kỳ, nâng cấp hiệu lực ngay, `FAKE_PAYMENT_FAIL=1` không kích hoạt gói.
-  - [ ] Sinh viên xem được danh sách tổ chức & ngày đã mở khóa hồ sơ của mình.
-  - [ ] Toàn bộ test M0–M5 pass.
+  - [x] Paywall chặn `/buyer/search` (kể cả query string / endpoint khác) khi không có gói còn hạn, không rò dữ liệu hồ sơ nào.
+  - [x] Mở khóa: từ chối khi không có gói còn hạn / hết hạn mức kỳ hiện tại / candidate không `open_to_work`; gọi lại cùng candidate chỉ tính 1 lượt; hồ sơ đã mở vẫn xem được contact + CV sau khi gói hết hạn; hiển thị cảnh báo nếu CV `is_stale`.
+  - [x] Thanh toán & đăng ký: đúng kỳ 30 ngày, confirm 2 lần không tạo 2 kỳ, gia hạn nối tiếp đúng ngày, hủy cuối kỳ, nâng cấp hiệu lực ngay, `FAKE_PAYMENT_FAIL=1` không kích hoạt gói.
+  - [x] Sinh viên xem được danh sách tổ chức & ngày đã mở khóa hồ sơ của mình.
+  - [x] Toàn bộ test M0–M5 pass.
 
 ### Bước 8: M6 — Tin tuyển dụng, So khớp kỹ năng (`matching.py`) & Ứng tuyển
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Triển khai tạo/sửa/đóng tin tuyển dụng cho Organizer & Recruiter kèm kỹ năng yêu cầu và `min_level`, hàm so khớp `matching.py` tính % phù hợp & kỹ năng còn thiếu, trang gợi ý việc làm `/me/jobs` và ứng tuyển (1 lần/tin) cho sinh viên, cùng trang xem danh sách ứng viên & đổi trạng thái (ẩn liên hệ nếu chưa mở khóa).
 - **Phạm vi file:** `contestcv/app/services/matching.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/buyer/jobs*.html`, `contestcv/app/templates/candidate/jobs.html`, `contestcv/tests/test_jobs_and_matching.py`
 - **Tiêu chí hoàn thành (QA Criteria):**

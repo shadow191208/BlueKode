@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="muted small" style="margin-bottom: 12px;">
+  <a href="/buyer/unlocked">← Danh sách hồ sơ đã mở khóa</a> ·
+  <a href="/u/{{ candidate.id }}">Xem trang công khai</a>
+</div>
+
+<section class="card" style="margin-bottom: 20px;">
+  <div class="section-header" style="margin-bottom: 10px;">
+    <div>
+      <h1>{{ candidate.display_name }}</h1>
+      <p class="muted">{{ profile.headline }}</p>
+    </div>
+    {% if unlock_row %}
+      <span class="badge badge-success">Đã mở khóa ngày {{ unlock_row.created_at.strftime('%Y-%m-%d') }}</span>
+    {% endif %}
+  </div>
+
+  <div class="grid-3" style="margin-top: 12px;">
+    <div>
+      <div class="muted small">Trường học</div>
+      <strong>{{ profile.school or 'Chưa cập nhật' }}</strong>
+    </div>
+    <div>
+      <div class="muted small">Email liên hệ</div>
+      <strong>{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
+    </div>
+    <div>
+      <div class="muted small">Số điện thoại</div>
+      <strong>{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-header" style="margin-bottom: 10px;">
+    <h2>Bản CV đầy đủ mới nhất</h2>
+    {% if latest_cv %}
+      <span class="badge badge-info">v{{ latest_cv.version }} · {{ latest_cv.provider }}</span>
+    {% endif %}
+  </div>
+
+  {% if latest_cv %}
+    {% if latest_cv.is_stale %}
+      <div class="alert alert-warning" style="margin-bottom: 14px;">
+        <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
+      </div>
+    {% endif %}
+    <div class="cv-markdown">{{ latest_cv.content_md | safe_md }}</div>
+  {% else %}
+    <p class="muted">Ứng viên chưa tạo bản CV nào.</p>
+  {% endif %}
+</section>
+{% endblock %}

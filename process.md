@@ -252,3 +252,69 @@
   - [x] `pytest -v`: `19 passed`, kiểm chứng edge cases `ALL_M4_QA_EDGE_CHECKS_PASSED`
 - **Ghi chú:** Ghi nhận 2 góp ý nhỏ của QA (`cv.html` nhãn "Mới nhất"/"Đồng bộ" và tránh `_BOLD_RE` biến đổi URL trong `render_safe_markdown`) để hoàn thiện ở Bước 7.
 - **Hành động tiếp theo:** Commit & Push Bước 6 (M4) lên GitHub, chuyển sang Bước 7 (M5).
+
+- **Cập nhật GitHub (Bước 6):**
+  - Branch: `main`
+  - Commit: `f644da2` — `feat(step-6): M4 SQL skill_stats, cv_payload, template/LLM cv_generator with numeric validator and /me/cv`
+  - Trạng thái push: `Thành công` (`3ec4024..f644da2 main -> main`).
+
+---
+
+## [2026-12-18 22:22] Bước 7: M5 — Gói theo tháng, Thanh toán giả, Paywall, Tìm/Lọc hồ sơ, Mở khóa & "Ai đã mở khóa tôi" (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Áp dụng 2 góp ý nhỏ từ QA M4 (`cv.html` nhãn "Mới nhất"/"Đồng bộ" và bảo vệ thuộc tính `href` khỏi `_BOLD_RE` trong `cv_generator.py`).
+  - Xây dựng `app/services/payments.py`: interface `PaymentProvider` (`create_charge`, `confirm`) và `FakeProvider` hỗ trợ `FAKE_PAYMENT_FAIL=1`, không lưu thông tin thẻ/tài khoản.
+  - Xây dựng `app/services/billing.py`: tạo giao dịch `pending`, xác nhận idempotent theo `provider_ref`, kỳ 30 ngày, gia hạn nối tiếp từ `current_period_end` (hoặc `now` khi đã hết hạn), hủy cuối kỳ (`cancel_at_period_end`), nâng cấp hiệu lực ngay, hạ cấp có hiệu lực kỳ sau (`pending_plan_id`), và `unlock_candidate` kiểm tra hạn mức/trạng thái + ghi `unlocks` trong 1 transaction (idempotent).
+  - Xây dựng `app/routers/billing.py` (`/billing`, `/billing/subscribe`, `/billing/receipt/{ref}`, `/billing/renew`, `/billing/cancel`, `/billing/downgrade`) kèm templates `billing/index.html`, `billing/receipt.html`.
+  - Xây dựng `app/routers/buyer.py` (`/buyer/search`, `/buyer/unlock/{id}`, `/buyer/unlocked`, `/buyer/unlocked/{id}`):
+    - Paywall phía server (`access.can_search_candidates`): chặn hoàn toàn tìm kiếm khi không có gói còn hạn (hoặc hết hạn lazy), không trả bất kỳ dữ liệu hồ sơ nào kể cả qua query string.
+    - Bộ lọc kỹ năng AND/OR kèm mức tối thiểu từng kỹ năng, lĩnh vực, số cuộc thi tối thiểu, chỉ bài đã xác thực, có/không giải thưởng, sắp xếp (kỹ năng / top % / mới cập nhật), phân trang, luôn chỉ gồm `open_to_work`.
+    - Mở khóa hiển thị "còn X/Y lượt trong kỳ này", hồ sơ đã mở vẫn xem được contact + CV (kèm cảnh báo `is_stale`) sau khi gói hết hạn.
+  - Bổ sung `/me/unlocks` ("Ai đã mở khóa hồ sơ của tôi") trong `app/routers/candidate.py` và `app/templates/candidate/unlocks.html`.
+  - Bổ sung bộ test `tests/test_billing_and_unlocks.py`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/services/payments.py`, `contestcv/app/services/billing.py` (tạo mới)
+  - `contestcv/app/routers/billing.py`, `contestcv/app/routers/buyer.py` (tạo mới)
+  - `contestcv/app/routers/candidate.py`, `contestcv/app/main.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/templates/candidate/cv.html` (chỉnh sửa)
+  - `contestcv/app/templates/billing/index.html`, `receipt.html` (tạo mới)
+  - `contestcv/app/templates/buyer/upgrade_required.html`, `search.html`, `unlocked_list.html`, `unlocked_detail.html` (tạo mới)
+  - `contestcv/app/templates/candidate/unlocks.html` (tạo mới)
+  - `contestcv/tests/test_billing_and_unlocks.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `22 passed in 37.96s`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 7 (Lần 1)
+- **Trạng thái QA:** `FAIL` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] Pytest M0–M5 (`22 passed`), offline 100%, paywall server-side, mở khóa 1 transaction, CSRF & RBAC
+  - [ ] Phân trang kèm bộ lọc `field` chứa `&` (`"Công nghệ & AI"`) làm vỡ query string ở Trang 2
+  - [ ] Hạ cấp `Pro -> Basic` bị áp dụng ngay khi bấm gia hạn sớm hoặc gọi `/billing/subscribe`; nhãn nút gia hạn lại khi hết hạn hiện sai tên gói
+- **Lỗi cần sửa:**
+  1. `[contestcv/app/templates/buyer/search.html:157]` — Dùng `urlencode` cho toàn bộ tham số phân trang (xây `page_urls` tại `app/routers/buyer.py`).
+  2. `[contestcv/app/services/billing.py:144-150, 188-193]` & `[contestcv/app/templates/billing/index.html:44-48, 63]` — Chặn hạ cấp sớm trong lúc gói cao hơn còn hạn (`create_pending_payment`, `confirm_payment`, `renew_subscription`), ẩn nút gia hạn sớm khi đã đặt `pending_plan`, sửa nhãn nút gia hạn lại thành `(last_sub.pending_plan or last_sub.plan).name`.
+- **Hành động tiếp theo:** Khắc phục cả 2 lỗi, bổ sung test và nộp lại QA kiểm tra Lần 2.
+
+## [2026-12-18 22:28] Bước 7: M5 — Gói theo tháng, Thanh toán giả, Paywall, Tìm/Lọc hồ sơ, Mở khóa & "Ai đã mở khóa tôi" (Lần 2 — Khắc phục lỗi QA)
+- **Trạng thái thực hiện:** Đã sửa cả 2 lỗi QA nêu — Chờ QA kiểm tra lại
+- **Những gì đã làm:**
+  - Dùng `urllib.parse.urlencode` tại `app/routers/buyer.py` để tạo `page_urls` đã URL-encode chuẩn mọi tham số (bao gồm `field` chứa `&` như `"Công nghệ & AI"`), cập nhật `app/templates/buyer/search.html` dùng `{{ page_urls[p] }}`.
+  - Cập nhật `app/services/billing.py`: chặn hạ cấp sớm khi đang có gói cao hơn còn hạn trong `create_pending_payment`, `confirm_payment` và `renew_subscription` (khi đã đặt `pending_plan_id`, chỉ áp dụng sau khi kỳ hiện tại kết thúc).
+  - Cập nhật `app/templates/billing/index.html`: ẩn nút gia hạn sớm khi đã đặt hạ cấp `pending_plan` kèm ghi chú rõ ràng, và sửa nhãn nút gia hạn lại khi hết hạn thành `{{ (last_sub.pending_plan or last_sub.plan).name }}`.
+  - Bổ sung test `test_downgrade_applies_next_period_only_and_search_pagination_preserves_ampersand_field` trong `tests/test_billing_and_unlocks.py` kiểm thử cả vòng đời hạ cấp kỳ sau, lọc AND/OR + `min_level` và phân trang `field="Công nghệ & AI"`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/routers/buyer.py`, `contestcv/app/templates/buyer/search.html` (chỉnh sửa)
+  - `contestcv/app/services/billing.py`, `contestcv/app/templates/billing/index.html` (chỉnh sửa)
+  - `contestcv/tests/test_billing_and_unlocks.py` (chỉnh sửa)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `23 passed in 30.91s`.
+
+### Kết Quả QA — Bước 7 (Lần 2)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] Khắc phục triệt để lỗi phân trang URL-encode (`field="Công nghệ & AI"` giữ đủ kết quả sang Trang 2)
+  - [x] Khắc phục triệt để lỗi hạ cấp giữa kỳ & nhãn nút gia hạn lại khi hết hạn
+  - [x] Paywall server-side, mở khóa 1 transaction, quyền xem sau hết hạn, `/me/unlocks`, CSRF & RBAC, offline 100%
+  - [x] `pytest -v`: `23 passed in 26.77s`, kiểm chứng độc lập `ALL_M5_QA_R2_CHECKS_PASSED`
+- **Hành động tiếp theo:** Commit & Push Bước 7 (M5) lên GitHub, chuyển sang Bước 8 (M6).

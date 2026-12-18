@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 620px; margin: 20px auto;">
+  {% if payment.status == 'paid' %}
+    <span class="badge badge-success" style="margin-bottom: 10px;">Thanh toán thành công (Giả lập)</span>
+    <h1>Đã kích hoạt gói dịch vụ!</h1>
+  {% else %}
+    <span class="badge badge-danger" style="margin-bottom: 10px;">Thanh toán thất bại</span>
+    <h1>Giao dịch chưa thành công</h1>
+  {% endif %}
+
+  <div class="stack" style="margin: 16px 0; gap: 8px;">
+    <div>Mã giao dịch: <code>{{ payment.provider_ref }}</code></div>
+    <div>Gói đăng ký: <strong>{{ payment.plan_code }}</strong></div>
+    <div>Số tiền: <strong>{{ payment.amount_vnd | vnd }}</strong></div>
+    <div>Cổng thanh toán: {{ payment.provider }} (không lưu thông tin thẻ)</div>
+    {% if payment.subscription %}
+      <div>
+        Hiệu lực kỳ hiện tại:
+        <strong>{{ payment.subscription.current_period_start.strftime('%Y-%m-%d') }} → {{ payment.subscription.current_period_end.strftime('%Y-%m-%d') }}</strong>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Bắt đầu tìm hồ sơ</a>
+    <a href="/billing" class="btn btn-outline btn-sm">Quay lại Gói dịch vụ</a>
+  </div>
+</div>
+{% endblock %}

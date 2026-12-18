@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Ai đã mở khóa hồ sơ của tôi</h1>
+    <p class="muted">Danh sách các doanh nghiệp và Ban tổ chức đã mở khóa thông tin liên hệ và CV của bạn.</p>
+  </div>
+  <a href="/me/vault" class="btn btn-outline btn-sm">Quay lại Kho thành tích</a>
+</section>
+
+{% if unlocks %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tổ chức / Doanh nghiệp</th>
+            <th>Người đại diện</th>
+            <th>Vai trò</th>
+            <th>Ngày mở khóa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in unlocks %}
+            <tr>
+              <td><strong>{{ u.buyer.org_name or u.buyer.display_name }}</strong></td>
+              <td>{{ u.buyer.display_name }}</td>
+              <td><span class="badge badge-info">{{ u.buyer.role }}</span></td>
+              <td class="small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted">Chưa có nhà tuyển dụng hay tổ chức nào mở khóa hồ sơ của bạn.</p>
+  </div>
+{% endif %}
+{% endblock %}

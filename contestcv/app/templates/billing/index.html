@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Gói dịch vụ &amp; Thanh toán</h1>
+    <p class="muted">Quản lý gói theo tháng để tìm kiếm, lọc và mở khóa hồ sơ sinh viên <code>open_to_work</code>. Demo sử dụng cổng thanh toán giả lập (không thu thập số thẻ).</p>
+  </div>
+  <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Xem hồ sơ đã mở khóa</a>
+</section>
+
+<!-- Current Subscription Status -->
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Trạng thái gói hiện tại</h2>
+  {% if quota.active %}
+    {% set sub = quota.subscription %}
+    <div class="grid-4" style="margin-top: 12px;">
+      <div>
+        <div class="muted small">Gói đang dùng</div>
+        <div class="kpi-value">{{ sub.plan.name }}</div>
+      </div>
+      <div>
+        <div class="muted small">Hạn mức mở khóa kỳ này</div>
+        <div class="kpi-value">{{ quota.remaining }}/{{ quota.quota }}</div>
+        <div class="muted small">Đã dùng: {{ quota.used }} lượt</div>
+      </div>
+      <div>
+        <div class="muted small">Kỳ hiện tại</div>
+        <strong>{{ sub.current_period_start.strftime('%Y-%m-%d') }} → {{ sub.current_period_end.strftime('%Y-%m-%d') }}</strong>
+      </div>
+      <div>
+        <div class="muted small">Trạng thái</div>
+        {% if sub.cancel_at_period_end %}
+          <span class="badge badge-warn">Hủy vào cuối kỳ</span>
+        {% elif sub.pending_plan %}
+          <span class="badge badge-info">Hạ xuống {{ sub.pending_plan.name }} từ kỳ sau</span>
+        {% else %}
+          <span class="badge badge-success">Đang hoạt động</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="actions-row" style="margin-top: 16px;">
+      {% if sub.cancel_at_period_end %}
+        <span class="muted small">Gói vẫn dùng được đến hết {{ sub.current_period_end.strftime('%Y-%m-%d') }} và sẽ không tự gia hạn.</span>
+      {% elif sub.pending_plan %}
+        <span class="muted small">
+          Bạn vẫn giữ nguyên quyền lợi gói <strong>{{ sub.plan.name }}</strong> đến hết {{ sub.current_period_end.strftime('%Y-%m-%d') }}.
+          Sau khi kỳ này kết thúc, bạn có thể gia hạn sang gói <strong>{{ sub.pending_plan.name }}</strong>.
+        </span>
+        <form method="post" action="/billing/cancel" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-outline btn-sm">Hủy vào cuối kỳ</button>
+        </form>
+      {% else %}
+        <form method="post" action="/billing/renew" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Gia hạn thêm kỳ mới</button>
+        </form>
+        <form method="post" action="/billing/cancel" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-outline btn-sm">Hủy vào cuối kỳ</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin-top: 8px;">Bạn hiện chưa có gói còn hạn. Hãy chọn một gói bên dưới để mở khóa tính năng tìm kiếm và lọc hồ sơ.</p>
+    {% if last_sub %}
+      {% set next_renew_plan = last_sub.pending_plan or last_sub.plan %}
+      <div class="actions-row" style="margin-top: 12px;">
+        <form method="post" action="/billing/renew" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Gia hạn lại gói {{ next_renew_plan.name }}</button>
+        </form>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+
+<!-- Available Plans -->
+<section class="grid-2" style="margin-bottom: 20px;">
+  {% for plan in plans %}
+    <article class="card">
+      <div class="section-header" style="margin-bottom: 8px;">
+        <h2>{{ plan.name }}</h2>
+        <span class="badge badge-info">{{ plan.period_days }} ngày</span>
+      </div>
+      <div class="kpi-value" style="margin-bottom: 8px;">{{ plan.price_vnd | vnd }}<span class="muted small"> / kỳ</span></div>
+      <ul style="padding-left: 18px; margin-bottom: 16px;" class="small">
+        <li>Tìm kiếm &amp; lọc hồ sơ theo kỹ năng (AND/OR), lĩnh vực, giải thưởng</li>
+        <li>Hạn mức mở khóa: <strong>{{ plan.unlock_quota }} hồ sơ / kỳ</strong></li>
+        <li>Hồ sơ đã mở khóa vẫn xem lại được sau khi hết hạn gói</li>
+      </ul>
+
+      {% if quota.active %}
+        {% set cur = quota.subscription.plan %}
+        {% if plan.id == cur.id %}
+          <span class="badge badge-success">Đang sử dụng gói này</span>
+        {% elif plan.price_vnd > cur.price_vnd %}
+          <form method="post" action="/billing/subscribe">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="plan_code" value="{{ plan.code }}" />
+            <button type="submit" class="btn btn-primary btn-sm">Nâng cấp ngay ({{ plan.price_vnd | vnd }})</button>
+          </form>
+          <p class="muted small" style="margin-top: 6px;">Nâng cấp có hiệu lực ngay từ lúc thanh toán (kỳ mới {{ plan.period_days }} ngày).</p>
+        {% else %}
+          <form method="post" action="/billing/downgrade">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="plan_code" value="{{ plan.code }}" />
+            <button type="submit" class="btn btn-outline btn-sm">Hạ xuống {{ plan.name }} (áp dụng kỳ sau)</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <form method="post" action="/billing/subscribe">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="plan_code" value="{{ plan.code }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Đăng ký gói {{ plan.name }}</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+
+<!-- Payment History -->
+<section class="card">
+  <h2>Lịch sử thanh toán ({{ payments | length }})</h2>
+  {% if payments %}
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã giao dịch</th>
+            <th>Gói</th>
+            <th>Số tiền</th>
+            <th>Trạng thái</th>
+            <th>Cổng</th>
+            <th>Thời gian</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td><a href="/billing/receipt/{{ p.provider_ref }}"><code>{{ p.provider_ref }}</code></a></td>
+              <td>{{ p.plan_code }}</td>
+              <td><strong>{{ p.amount_vnd | vnd }}</strong></td>
+              <td>
+                {% if p.status == 'paid' %}
+                  <span class="badge badge-success">Đã thanh toán</span>
+                {% elif p.status == 'failed' %}
+                  <span class="badge badge-danger">Thất bại</span>
+                {% else %}
+                  <span class="badge badge-warn">Đang chờ</span>
+                {% endif %}
+              </td>
+              <td>{{ p.provider }}</td>
+              <td class="small">{{ (p.paid_at or p.created_at).strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Chưa có giao dịch thanh toán nào.</p>
+  {% endif %}
+</section>
+{% endblock %}
