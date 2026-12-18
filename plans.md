@@ -16,16 +16,16 @@
   - [x] Git repo khởi tạo trên nhánh `main`, `origin` trỏ đúng `https://github.com/shadow191208/BlueKode.git`.
 
 ### Bước 2: M0 — Khung dự án `contestcv/`, cấu hình, DB, script chạy & trang chủ
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Dựng bộ khung chạy được của `contestcv/` (FastAPI + SQLAlchemy 2.x + SQLite `PRAGMA foreign_keys=ON` + Jinja2 + CSS/JS tự viết offline), tạo `requirements.txt`, `.env.example`, `run.bat`, `run.sh`, cài môi trường venv cục bộ và chạy thử trang chủ.
 - **Phạm vi file:** `contestcv/requirements.txt`, `contestcv/.env.example`, `contestcv/run.bat`, `contestcv/run.sh`, `contestcv/app/config.py`, `contestcv/app/db.py`, `contestcv/app/main.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/base.html`, `contestcv/app/templates/home.html`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/tests/conftest.py`, `contestcv/tests/test_smoke.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Không dùng CDN hay gọi tài nguyên từ mạng trong HTML/CSS/JS.
-  - [ ] `PRAGMA foreign_keys=ON` bật cho mọi kết nối SQLite; cấu hình đọc từ `.env` và cho phép đổi `DATABASE_URL` sang PostgreSQL sau này.
-  - [ ] `pytest` smoke test pass và khởi động server thực tế trả HTTP 200 tại `http://127.0.0.1:8000/`.
+  - [x] Không dùng CDN hay gọi tài nguyên từ mạng trong HTML/CSS/JS.
+  - [x] `PRAGMA foreign_keys=ON` bật cho mọi kết nối SQLite; cấu hình đọc từ `.env` và cho phép đổi `DATABASE_URL` sang PostgreSQL sau này.
+  - [x] `pytest` smoke test pass và khởi động server thực tế trả HTTP 200 tại `http://127.0.0.1:8000/`.
 
 ### Bước 3: M1 — Mô hình dữ liệu đầy đủ, `seed.py`, Auth, Phân quyền & CSRF
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Triển khai toàn bộ 17 bảng SQLAlchemy 2.x (`Mapped[]`) kèm index/unique/partial unique index, hệ thống băm mật khẩu Argon2 (>= 8 ký tự), session cookie ký bằng `SECRET_KEY`, CSRF bảo vệ mọi form POST, phân quyền theo 4 vai trò (`candidate`/`organizer`/`recruiter`/`admin`), trang đăng ký/đăng nhập/dashboard và script `scripts/seed.py` chạy lại được.
 - **Phạm vi file:** `contestcv/app/models/*`, `contestcv/app/security.py`, `contestcv/app/routers/auth.py`, `contestcv/scripts/seed.py`, `contestcv/app/templates/auth/*`, `contestcv/app/templates/dashboard.html`, `contestcv/tests/test_auth.py`
 - **Tiêu chí hoàn thành (QA Criteria):**

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="badge badge-info">BlueKode · Hustly Showcase &amp; Talent</span>
+    <h1>Biến thành tích cuộc thi sinh viên thành CV xác thực &amp; cơ hội việc làm</h1>
+    <p class="lead">
+      Mọi kết quả và sản phẩm thi được lưu vào kho thành tích cá nhân, xác thực bởi Ban tổ chức,
+      tổng hợp thành CV từ dữ liệu đã ghim và kết nối trực tiếp với nhà tuyển dụng theo quyền riêng tư opt-in.
+    </p>
+    <div class="actions-row">
+      <a href="/contests" class="btn btn-primary">Khám phá cuộc thi</a>
+      <a href="/register" class="btn btn-outline">Tạo tài khoản ngay</a>
+    </div>
+  </div>
+</section>
+
+<section class="grid-3">
+  <article class="card">
+    <h3>1. Kho thành tích &amp; Ghim chọn lọc</h3>
+    <p class="muted">
+      Sinh viên tự quản lý toàn bộ kết quả cuộc thi và sản phẩm nhóm, chủ động ghim những mục tiêu biểu lên trang cá nhân công khai.
+    </p>
+  </article>
+  <article class="card">
+    <h3>2. SQL tính số liệu, AI chỉ viết lời</h3>
+    <p class="muted">
+      Điểm số, thứ hạng, Top % và mức kỹ năng được tính chính xác từ dữ liệu bài thi. Bộ sinh CV cục bộ hoạt động 100% offline.
+    </p>
+  </article>
+  <article class="card">
+    <h3>3. Tuyển dụng minh bạch &amp; tôn trọng riêng tư</h3>
+    <p class="muted">
+      Doanh nghiệp và BTC đăng ký gói theo tháng để lọc hồ sơ <code>open_to_work</code>, mở khóa trong hạn mức và đăng tin so khớp kỹ năng.
+    </p>
+  </article>
+</section>
+{% endblock %}

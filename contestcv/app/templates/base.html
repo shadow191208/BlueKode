@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title | default("ContestCV — Cuộc thi → CV → Tuyển dụng") }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">CV</span>
+        <span class="brand-name">ContestCV</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link {% if active_nav == 'home' %}active{% endif %}">Trang chủ</a>
+        <a href="/contests" class="nav-link {% if active_nav == 'contests' %}active{% endif %}">Cuộc thi</a>
+        {% if current_user %}
+          <a href="/dashboard" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Bảng điều khiển</a>
+          {% if current_user.role == 'candidate' %}
+            <a href="/me/vault" class="nav-link {% if active_nav == 'vault' %}active{% endif %}">Kho thành tích</a>
+            <a href="/me/cv" class="nav-link {% if active_nav == 'cv' %}active{% endif %}">CV của tôi</a>
+            <a href="/me/jobs" class="nav-link {% if active_nav == 'jobs' %}active{% endif %}">Việc làm</a>
+          {% elif current_user.role == 'organizer' %}
+            <a href="/organizer/contests" class="nav-link {% if active_nav == 'org_contests' %}active{% endif %}">QL Cuộc thi</a>
+            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Tìm hồ sơ</a>
+            <a href="/buyer/jobs" class="nav-link {% if active_nav == 'buyer_jobs' %}active{% endif %}">Tin tuyển dụng</a>
+            <a href="/billing" class="nav-link {% if active_nav == 'billing' %}active{% endif %}">Gói dịch vụ</a>
+          {% elif current_user.role == 'recruiter' %}
+            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Tìm hồ sơ</a>
+            <a href="/buyer/jobs" class="nav-link {% if active_nav == 'buyer_jobs' %}active{% endif %}">Tin tuyển dụng</a>
+            <a href="/billing" class="nav-link {% if active_nav == 'billing' %}active{% endif %}">Gói dịch vụ</a>
+          {% elif current_user.role == 'admin' %}
+            <a href="/admin" class="nav-link {% if active_nav == 'admin' %}active{% endif %}">Quản trị</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <span class="user-pill">{{ current_user.display_name }} ({{ current_user.role }})</span>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token | default('') }}" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a href="/login" class="btn btn-outline btn-sm">Đăng nhập</a>
+          <a href="/register" class="btn btn-primary btn-sm">Đăng ký</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% if flash_messages %}
+      <div class="flash-stack">
+        {% for msg in flash_messages %}
+          <div class="alert alert-{{ msg.level | default('info') }}">
+            <span>{{ msg.text }}</span>
+            <button type="button" class="alert-close" aria-label="Đóng">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>ContestCV — Nền tảng Cuộc thi → CV → Tuyển dụng (Demo chạy local, offline 100%)</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
