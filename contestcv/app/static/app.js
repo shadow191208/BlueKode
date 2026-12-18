@@ -160,6 +160,9 @@
       });
       var closeBtn = document.getElementById("closeDrawer");
       if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      document.querySelectorAll("[data-drawer-close]").forEach(function (btn) {
+        btn.addEventListener("click", closeDrawer);
+      });
       drawerBackdrop.addEventListener("click", function (e) {
         if (e.target === drawerBackdrop) closeDrawer();
       });

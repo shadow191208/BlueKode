@@ -102,7 +102,7 @@
 
 - **Tác vụ:** Sửa lại toàn bộ giao diện web `contestcv/` giống các file HTML trong `hustlyspace-ui/` và tham khảo y hệt giao diện của Ban tổ chức (https://www.hustlyspace.com/), có đủ 2 chế độ **Sáng/Tối** (theo design token thật của hustlyspace.com: `:root` + `.dark`).
 - **Ngày tạo:** 2026-12-18
-- **Trạng thái tổng thể:** Đang thực hiện
+- **Trạng thái tổng thể:** Hoàn thành
 
 ## Danh Sách Các Bước
 
@@ -125,9 +125,9 @@
   - [x] Toàn bộ `pytest` pass; responsive ở màn hình hẹp (≤ 820px) & không chồng lấn navbar ở 1280px/1366px.
 
 ### Bước 3: QA tổng thể giao diện (chụp ảnh sáng/tối các trang) & cập nhật tài liệu
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Chạy server thực, chụp ảnh màn hình các trang chính ở cả 2 chế độ để kiểm tra trực quan, sửa lỗi hiển thị còn sót, cập nhật `contestcv/README.md` (mục giao diện), push bản cuối.
-- **Phạm vi file:** `contestcv/README.md`, `plans.md`, `process.md`, (sửa lỗi nếu có) `contestcv/app/static/style.css`, `contestcv/app/templates/**`
+- **Phạm vi file:** `contestcv/README.md`, `contestcv/app/templates/contests/list.html`, `contestcv/app/static/app.js`, `plans.md`, `process.md`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Ảnh chụp sáng/tối các trang: `/`, `/contests`, `/contests/1`, `/login`, `/u/<id>`, `/dashboard`, `/me/vault`, `/buyer/search`, `/admin` không vỡ bố cục, chữ đủ tương phản.
-  - [ ] `pytest` pass 100%; QA tổng thể `PASS`; đã push lên `https://github.com/shadow191208/BlueKode.git`.
+  - [x] Ảnh chụp sáng/tối các trang: `/`, `/contests`, `/contests/1`, `/login`, `/register`, `/u/<id>`, `/dashboard`, `/me/vault`, `/me/cv`, `/me/jobs`, `/buyer/search`, `/billing`, `/organizer/contests`, `/admin` không vỡ bố cục, chữ đủ tương phản, không overlap navbar, `overflow: 0`.
+  - [x] `pytest` pass 100% (`28 passed`); QA tổng thể `PASS` (Subagent `QA Reviewer` Lần 2); đã push lên `https://github.com/shadow191208/BlueKode.git`.

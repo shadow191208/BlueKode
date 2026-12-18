@@ -85,6 +85,12 @@ Sao chép `.env.example` thành `.env` để tùy chỉnh:
 **Cơ chế kiểm soát AI khi bật `CV_PROVIDER=llm`:**
 Mọi số liệu đều do SQL/Python tính trước và truyền qua `cv_payload`. Sau khi LLM trả về Markdown, hàm `validate_cv_numbers()` kiểm tra mọi con số trong văn bản CV; nếu LLM tự thêm số liệu không có trong payload (hoặc gọi API bị lỗi/timeout), hệ thống tự động hủy kết quả đó và quay về provider `template` cục bộ.
 
+### Giao diện Hustlyspace Sáng/Tối (100% Offline)
+- Hệ thống màu, `--home-wash`, `--hero-wash`, bo góc, bóng đổ, badge trạng thái và bố cục 3 cột tham khảo từ `hustlyspace-ui/` và `https://www.hustlyspace.com/`.
+- Đủ 2 chế độ **Sáng (`:root`)** và **Tối (`html.dark`)** — riêng trang chủ (`/`) dùng thêm `html.dark body.home-surface` cho nền tối sâu giống hustlyspace.com: mặc định theo `prefers-color-scheme` của hệ điều hành, đổi bằng nút mặt trăng/mặt trời trên navbar và lưu vào `localStorage("cv-theme")` (áp dụng trước khi vẽ trang để không nháy nền).
+- Font **Be Vietnam Pro** & **Plus Jakarta Sans** (18 file `.woff2`, 288 KB) cùng logo `logo-icon.svg` & `favicon.ico` được đóng gói cục bộ trong `app/static/` — không gọi CDN bên ngoài.
+- Hỗ trợ thanh tìm kiếm toàn chiều ngang, bộ lọc số lượng thật, badge đếm ngược hạn chót, ngăn kéo xem nhanh (**Quick-View Drawer**), tab **Bảng kết quả / Sản phẩm Showcase** (kèm đổi chế độ xem Lưới / Chi tiết / Thu gọn), thanh tiến độ kỹ năng / độ khớp việc làm và chip điền nhanh tài khoản demo trên `/login`.
+
 ---
 
 ## 5. Tài khoản Demo (Mật khẩu chung: `demo1234`)

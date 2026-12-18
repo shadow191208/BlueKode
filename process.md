@@ -477,3 +477,30 @@
   - [x] Bố cục sáng/tối tương đồng `hustlyspace-ui` và `hustlyspace.com`
   - [x] Không thay đổi logic/quyền/dữ liệu riêng tư; bộ lọc GET `/contests` hoạt động bình thường
   - [x] `pytest`: `28 passed`; Playwright 19 trang: `0` lỗi console/network, `0` overlap navbar, `0` overflow desktop & mobile
+
+---
+
+## [2026-12-18 23:20] Bước 3: QA tổng thể giao diện & cập nhật tài liệu (Lần 1)
+- **Trạng thái thực hiện:** Đã cập nhật `contestcv/README.md` và gửi QA Reviewer độc lập
+- **Kết quả QA — Bước 3 (Lần 1):** `FAIL` (Subagent `QA Reviewer` `692ecd90`)
+  - Đạt: `pytest -v` (`28 passed, 1 warning in 30.47s`, `DB_UNCHANGED: True`), 13 đường dẫn live trả `200`, 0 CDN/external URL, 33/33 form POST có CSRF, 0 rò rỉ dữ liệu riêng tư (`/u/5..12`, `/contests`, `/contests/1`, `/contests/4`).
+  - Lỗi cần sửa:
+    1. `[contestcv/app/templates/contests/list.html:186]` Nút "Đóng" cuối drawer `#compDrawer` dùng `<a href="/contests">`, làm mất bộ lọc đang áp dụng (`?status=...`, `?q=...`, `?field=...`) thay vì đóng drawer → Đã sửa thành `<button type="button" class="btn btn-outline" data-drawer-close>Đóng</button>` và gắn `closeDrawer` cho `[data-drawer-close]` trong `contestcv/app/static/app.js`.
+    2. `[contestcv/README.md:90]` Làm rõ `html.dark` bật chế độ tối toàn site, `html.dark body.home-surface` chỉ áp nền tối sâu cho trang chủ (`/`).
+  - Ghi chú gia cố ngoài phạm vi UI: `[contestcv/app/routers/public.py]` (từ M3) có thể bổ sung lọc `contest.status != "draft"` trong `public_profile()`.
+- **Hành động tiếp theo:** Kiểm thử lại nút `[data-drawer-close]` trên `/contests?status=open` và nộp lại cho `QA Reviewer`.
+
+### Kết Quả QA — Bước 3 & QA Tổng Thể Tác Vụ 2 (Lần 2)
+- **Trạng thái QA:** `PASS` (Subagent `QA Reviewer` `692ecd90`)
+- **File đã tạo/sửa:**
+  - `contestcv/app/templates/contests/list.html` (chỉnh sửa — nút Đóng `[data-drawer-close]` giữ nguyên bộ lọc)
+  - `contestcv/app/static/app.js` (chỉnh sửa — handler `[data-drawer-close]`)
+  - `contestcv/README.md` (chỉnh sửa — bổ sung & làm rõ mục Giao diện Hustlyspace Sáng/Tối offline)
+  - `plans.md`, `process.md` (cập nhật trạng thái & nhật ký)
+- **Chi tiết kiểm chứng thực tế:**
+  - [x] `node --check contestcv/app/static/app.js` → exit code `0`, `JS_BRACES: 59 59`, `JS_PARENS: 205 205`, 0 URL ngoài / fetch / XHR
+  - [x] Playwright kiểm thử `/contests?status=open` → `opened=True, closed=True, navs=[], before==after`
+  - [x] Live HTTP `http://127.0.0.1:8000` trả `200` trên `/`, `/contests`, `/contests?status=open`, `/static/app.js`; xác nhận `HAS_DATA_DRAWER_CLOSE_BTN: True`, `NO_OLD_CLOSE_ANCHOR: True`, `HAS_DRAWER_CLOSE_HANDLER: True`
+  - [x] `pytest -v`: **`28 passed, 1 warning in 31.67s`**, `DB_UNCHANGED: True`
+  - [x] `git status` sạch, không chứa `.env`, secrets, `data/app.db`, `.venv` hay file tạm
+- **Ghi chú gia cố ngoài phạm vi UI:** Kiểm tra `contest.status != "draft"` trong `public_profile()` (`contestcv/app/routers/public.py`, tồn tại từ M3) có thể bổ sung ở tác vụ riêng sau này.
