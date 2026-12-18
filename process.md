@@ -407,3 +407,40 @@
   - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `27 passed, 1 warning in 25.67s`.
   - Lệnh: `cmd /c "d:\BlueKode\contestcv\run.bat"` → Kết quả: Uvicorn khởi động thành công tại `http://127.0.0.1:8000` (đang chạy nền).
   - Kiểm thử HTTP trực tiếp cả 4 vai trò (`sv1`, `org1`, `org2`, `recruiter`, `admin`), trang công khai (`/`, `/contests`, `/contests/1`, `/u/5`, `/login`, `/register`, `/static/*`), phân quyền `403` (`/admin`, `/organizer/contests`), paywall `org2` (`paywall=True`) và tìm hồ sơ `recruiter` (`has_candidates=True`) → Tất cả đạt đúng mã trạng thái mong đợi.
+
+
+---
+
+# Nhật Ký Tiến Trình — Tác vụ 2: Giao diện Hustlyspace Sáng/Tối
+
+## [2026-12-18 23:11] Bước 1: Design system Hustlyspace (token sáng/tối, font offline, logo) & layout chung `base.html` (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất — Đã qua kiểm tra QA
+- **Những gì đã làm:**
+  - Trích xuất bộ token `:root` (sáng) và `.dark` / `body.home-surface` (tối) trực tiếp từ `https://www.hustlyspace.com/` và `hustlyspace-ui/css/styles.css` (`--brand`, `--home-wash`, `--hero-wash`, `--background`, `--card`, `--chip`, `--border`, `--status-*`, `--winner-*`, `--ai-chip-*`).
+  - Đóng gói cục bộ 18 file font `.woff2` (`Be Vietnam Pro` 400–800 & `Plus Jakarta Sans` 500–800, 3 subset `vietnamese`, `latin-ext`, `latin`, tổng 288 KB) kèm `contestcv/app/static/fonts/fonts.css` (100% offline, không gọi Google Fonts CDN).
+  - Sao chép `logo-icon.svg` và `favicon.ico` từ `hustlyspace-ui/imgs/` vào `contestcv/app/static/img/`; cân chỉnh bộ lọc màu logo cho cả nền sáng (`brightness(0.16) contrast(1.08)`) và nền tối (`brightness(1.32)`) sau khi kiểm tra trực quan phát hiện bản gốc màu trắng mờ bị chìm trên nền sáng.
+  - Viết lại `contestcv/app/static/style.css` (hỗ trợ đầy đủ component Hustlyspace: `comp-card`, `search-bar-hero`, `filter-panel`, `deadline-pill`, `meta-row`, `profile-banner`, `avatar-*`, `showcase-grid`, `project-card`, `view-switcher`, `drawer`, `tabs`, `switch`, `skill-bar`, `demo-chip`, `card-nested`, header `data-scrolled` trong suốt trên trang chủ).
+  - Cập nhật `contestcv/app/templates/base.html` và `contestcv/app/static/app.js` với script inline chống nháy theme (no-flash), nút chuyển Sáng/Tối (`#themeToggle`) lưu `localStorage("cv-theme")` và mặc định theo `prefers-color-scheme`, cùng xử lý cuộn navbar, drawer xem nhanh, tabs, view switcher, copy link và chip tài khoản demo.
+  - Sửa lỗi `sort(attribute='entries')` trong `home.html` (tránh lỗi so sánh object `ContestEntry` trong Jinja2).
+  - Cập nhật `contestcv/tests/test_smoke.py` bổ sung kiểm tra font/logo cục bộ, token sáng/tối và script `prefers-color-scheme`/`localStorage`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/static/style.css` (viết lại)
+  - `contestcv/app/static/app.js` (viết lại)
+  - `contestcv/app/templates/base.html` (viết lại)
+  - `contestcv/app/templates/home.html` (bản đầu + sửa lỗi sort)
+  - `contestcv/app/static/fonts/*` (tạo mới — 18 file `.woff2` + `fonts.css`)
+  - `contestcv/app/static/img/logo-icon.svg`, `contestcv/app/static/img/favicon.ico` (sao chép)
+  - `contestcv/tests/test_smoke.py` (chỉnh sửa)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -q` → Kết quả: `28 passed, 1 warning in 46.20s`.
+  - Kiểm tra HTTP thực tế `http://127.0.0.1:8000` cho `/`, `/contests`, `/static/style.css`, `/static/app.js`, `/static/fonts/fonts.css`, `/static/img/logo-icon.svg`, `/static/img/favicon.ico` → tất cả `200`.
+  - Quét URL ngoài trong `style.css`, `fonts.css`, `app.js`, `base.html` → 0 URL ngoài.
+  - Kiểm tra bằng Playwright (Edge headless, 1366×860): `is_dark_initial=False`, click `#themeToggle` → `is_dark_after_click=True`, `saved='dark'`, reload → `is_dark_after_reload=True`, context `color_scheme='dark'` → `os_dark_works=True`, `external_requests=[]`; xem ảnh trực quan `home_light.png`, `home_dark.png`, `contests_os_dark.png` đều rõ nét, logo hiển thị tốt ở cả 2 chế độ.
+
+### Kết Quả QA — Bước 1 (Lần 1)
+- **Trạng thái QA:** `PASS`
+- **Chi tiết kiểm tra:**
+  - [x] Không tải tài nguyên từ mạng, `test_smoke.py` pass
+  - [x] Đủ token sáng (`:root`) & tối (`html.dark` + `body.home-surface`), chuyển theme mượt, lưu `localStorage`, tôn trọng OS
+  - [x] Navbar/footer/brand & logo rõ nét ở cả 2 chế độ; class cũ được giữ tương thích
+- **Ghi chú nhỏ chuyển sang Bước 2:** Thêm `flex: 1; min-width: 280px` cho nội dung `.hero-banner` để cân đối hơn và cập nhật toàn bộ trang `/contests`, `/dashboard`, `/login`, `/register`, các trang chi tiết/hồ sơ/bán hàng/quản trị.

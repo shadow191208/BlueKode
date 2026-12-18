@@ -94,3 +94,40 @@
   - [x] Toàn bộ bộ test `pytest` (đủ 9+ nhóm test bắt buộc mục 10 + admin + e2e) pass 100%, không đụng `data/app.db`.
   - [x] Kiểm thử end-to-end luồng sống trên server thực: tham gia → ghim → tạo CV → đăng ký gói → tìm & lọc → mở khóa → xem CV & liên hệ → ứng tuyển → admin.
   - [x] `contestcv/README.md` và `contestcv/DECISIONS.md` đầy đủ theo yêu cầu; QA tổng thể `PASS`; đẩy bản cuối lên `https://github.com/shadow191208/BlueKode.git`.
+
+
+---
+
+# Kế Hoạch Thực Hiện (Plans) — Tác vụ 2: Giao diện Hustlyspace Sáng/Tối
+
+- **Tác vụ:** Sửa lại toàn bộ giao diện web `contestcv/` giống các file HTML trong `hustlyspace-ui/` và tham khảo y hệt giao diện của Ban tổ chức (https://www.hustlyspace.com/), có đủ 2 chế độ **Sáng/Tối** (theo design token thật của hustlyspace.com: `:root` + `.dark`).
+- **Ngày tạo:** 2026-12-18
+- **Trạng thái tổng thể:** Đang thực hiện
+
+## Danh Sách Các Bước
+
+### Bước 1: Design system Hustlyspace (token sáng/tối, font offline, logo) & layout chung `base.html`
+- **Trạng thái:** [x]
+- **Mục tiêu:** Viết lại `style.css` theo design system của hustlyspace.com (màu `--brand`, `--home-wash`, `--hero-wash`, chip/badge/status, radius, shadow; font `Be Vietnam Pro` + `Plus Jakarta Sans` đóng gói cục bộ), bổ sung bộ token `.dark` lấy từ CSS gốc của hustlyspace.com; navbar/footer giống `hustlyspace-ui` (logo + wordmark, nav-link pill, nút hành động); nút chuyển Sáng/Tối lưu `localStorage`, mặc định theo hệ điều hành, không nháy (no-flash).
+- **Phạm vi file:** `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/app/static/fonts/*`, `contestcv/app/static/img/*`, `contestcv/app/templates/base.html`, `contestcv/tests/test_smoke.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Không có tài nguyên tải từ mạng (font/ảnh/CSS/JS đều ở `/static`), test `test_smoke` vẫn pass.
+  - [x] Có đủ token sáng (`:root`) và tối (`html.dark`), nút chuyển theme hoạt động, ghi nhớ lựa chọn, tôn trọng `prefers-color-scheme` khi chưa chọn.
+  - [x] Navbar/footer/brand giống `hustlyspace-ui`; tất cả class cũ (`card`, `btn-*`, `badge-*`, `chip`, `alert-*`, `form-group`, `table`, `grid-*`, `kpi-*`, `hero`, `section-header`...) được tạo kiểu lại, hiển thị đúng ở cả 2 chế độ.
+
+### Bước 2: Áp bố cục Hustlyspace cho các trang chính
+- **Trạng thái:** [/]
+- **Mục tiêu:** Trang chủ theo `hustlyspace-ui/index.html` (hero-banner, bố cục 3 cột: bộ lọc · danh sách cuộc thi dạng `comp-card` · rail "Đang thịnh hành"/"Hạn chót"), trang Danh sách cuộc thi có sidebar bộ lọc + `comp-card` + ô tìm kiếm có icon, Dashboard dạng KPI/card-hover; mọi trang con có header dạng `hero-banner`.
+- **Phạm vi file:** `contestcv/app/templates/home.html`, `contestcv/app/templates/contests/list.html`, `contestcv/app/templates/dashboard.html`, `contestcv/app/templates/auth/*.html`, `contestcv/app/static/style.css`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Bố cục, khoảng cách, màu sắc tương đồng `hustlyspace-ui` ở chế độ sáng và tương đồng hustlyspace.com ở chế độ tối.
+  - [ ] Không thay đổi route/logic/dữ liệu backend; bộ lọc GET `/contests` vẫn hoạt động (`q`, `field`, `status`).
+  - [ ] Toàn bộ `pytest` pass; responsive ở màn hình hẹp (≤ 820px).
+
+### Bước 3: QA tổng thể giao diện (chụp ảnh sáng/tối các trang) & cập nhật tài liệu
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Chạy server thực, chụp ảnh màn hình các trang chính ở cả 2 chế độ để kiểm tra trực quan, sửa lỗi hiển thị còn sót, cập nhật `contestcv/README.md` (mục giao diện), push bản cuối.
+- **Phạm vi file:** `contestcv/README.md`, `plans.md`, `process.md`, (sửa lỗi nếu có) `contestcv/app/static/style.css`, `contestcv/app/templates/**`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Ảnh chụp sáng/tối các trang: `/`, `/contests`, `/contests/1`, `/login`, `/u/<id>`, `/dashboard`, `/me/vault`, `/buyer/search`, `/admin` không vỡ bố cục, chữ đủ tương phản.
+  - [ ] `pytest` pass 100%; QA tổng thể `PASS`; đã push lên `https://github.com/shadow191208/BlueKode.git`.

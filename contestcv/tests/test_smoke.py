@@ -12,16 +12,36 @@ def test_home_page_renders_offline(client):
     assert "http://cdn" not in resp.text
     assert "https://cdn" not in resp.text
     assert "fonts.googleapis.com" not in resp.text
+    # Light/Dark theme: toggle button + pre-paint script honouring the OS preference
+    assert 'id="themeToggle"' in resp.text
+    assert "prefers-color-scheme: dark" in resp.text
+    assert "/static/fonts/fonts.css" in resp.text
 
 
 def test_static_assets_served(client):
     css_resp = client.get("/static/style.css")
     assert css_resp.status_code == 200
-    assert "prefers-color-scheme" in css_resp.text
+    # Hustlyspace tokens for both themes
+    assert ":root" in css_resp.text
+    assert "html.dark" in css_resp.text
+    assert "--home-wash" in css_resp.text
     assert "fonts.googleapis.com" not in css_resp.text
 
     js_resp = client.get("/static/app.js")
     assert js_resp.status_code == 200
+    assert "prefers-color-scheme" in js_resp.text
+    assert "localStorage" in js_resp.text
+
+
+def test_bundled_fonts_and_logo_are_local(client):
+    fonts_css = client.get("/static/fonts/fonts.css")
+    assert fonts_css.status_code == 200
+    assert "https://" not in fonts_css.text
+    assert "Be Vietnam Pro" in fonts_css.text
+    assert "Plus Jakarta Sans" in fonts_css.text
+    assert client.get("/static/fonts/be-vietnam-pro-vietnamese-400.woff2").status_code == 200
+    assert client.get("/static/img/logo-icon.svg").status_code == 200
+    assert client.get("/static/img/favicon.ico").status_code == 200
 
 
 def test_sqlite_foreign_keys_pragma_enabled(db_session):
