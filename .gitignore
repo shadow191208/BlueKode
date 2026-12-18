@@ -1,0 +1,37 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# SQLite local databases
+contestcv/data/*.db
+contestcv/data/*.db-journal
+contestcv/data/*.db-wal
+contestcv/data/*.db-shm
+*.sqlite3
+
+# Node / Build artifacts
+node_modules/
+dist/
+.next/
+build/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

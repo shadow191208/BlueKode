@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinPulse AI — Chi tiết Showcase — hustlyspace</title>
+  <link rel="icon" href="imgs/favicon.ico" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand-link">
+      <img src="imgs/logo-icon.svg" alt="hustlyspace logo" />
+      <span class="brand-wordmark">hustlyspace</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Cuộc thi</a>
+      <a href="showcase.html" class="nav-link active">Showcase &amp; Dự án <span class="nav-badge">Mới</span></a>
+      <a href="portfolio.html" class="nav-link">Portfolio của tôi</a>
+      <a href="recruiter.html" class="nav-link">Hustly Talent (B2B)</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="portfolio.html" class="btn btn-outline btn-sm">Hồ sơ</a>
+      <a href="recruiter.html" class="btn btn-primary btn-sm">Dành cho Doanh nghiệp</a>
+    </div>
+  </div>
+</header>
+  <main class="container">
+    
+<div style="margin-bottom:16px;font-size:13px;color:var(--muted-foreground);">
+  <a href="showcase.html" style="color:var(--brand);font-weight:600;">← Quay lại Hustly Showcase</a> / FinPulse AI
+</div>
+
+<div class="two-col-right">
+  <div>
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px;">
+      <img src="imgs/cover-fintech.svg" alt="FinPulse AI" style="width:100%;height:240px;object-fit:cover;" />
+      <div style="padding:24px;">
+        <div class="comp-meta">
+          <span class="badge badge-winner">WINNER · Vietnam Fintech Challenge 2026</span>
+          <span class="chip chip-ai">Đã xác thực bởi BTC</span>
+        </div>
+        <h1 style="font-size:26px;color:#111827;margin:8px 0;">FinPulse AI — Chấm điểm tín dụng SME bằng dữ liệu thay thế</h1>
+        <p style="font-size:14px;color:var(--muted-foreground);">Đội thi: <strong>Minh Nhật, Lan Anh, Quang Huy</strong> · Nộp ngày 14/11/2026</p>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Đang mở Video Demo 3 phút...')">
+            <img src="imgs/icon-play.svg" alt="" width="15" height="15" style="filter:brightness(10);" /> Xem Video Demo (3:00)
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Đang mở GitHub Repository...')">
+            <img src="imgs/icon-code.svg" alt="" width="15" height="15" /> GitHub Repo
+          </button>
+          <button class="btn btn-ai btn-sm" onclick="showToast('AI Coach đã phân tích 5 điểm yếu cần cải thiện trước Demo Day!')">
+            <img src="imgs/icon-sparkles.svg" alt="" width="15" height="15" style="filter:brightness(10);" /> AI Coach chấm nháp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Tabs matching hustlyspace /projects/<id> -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-detail">Chi tiết</button>
+        <button class="tab-btn" data-tab="tab-timeline">Dòng thời gian</button>
+        <button class="tab-btn" data-tab="tab-team">Đội nhóm (3)</button>
+      </div>
+
+      <div id="tab-detail" class="tab-panel active">
+        <h3 style="font-size:16px;margin-bottom:8px;">1. Vấn đề</h3>
+        <p style="font-size:14px;color:var(--muted-foreground);margin-bottom:16px;">Hơn 60% hộ kinh doanh nhỏ tại Việt Nam thiếu lịch sử tín dụng ngân hàng chuẩn, khiến thời gian duyệt vay kéo dài 7–14 ngày với tỷ lệ từ chối cao.</p>
+
+        <h3 style="font-size:16px;margin-bottom:8px;">2. Giải pháp &amp; Kiến trúc AI</h3>
+        <p style="font-size:14px;color:var(--muted-foreground);margin-bottom:16px;">FinPulse AI tổng hợp dữ liệu dòng tiền từ máy POS, hóa đơn điện tử và lịch sử giao hàng để chấm điểm rủi ro theo thời gian thực bằng LightGBM + giải thích SHAP cho chuyên viên tín dụng.</p>
+
+        <h3 style="font-size:16px;margin-bottom:10px;">3. Kỹ năng được AI xác thực từ mã nguồn &amp; slide</h3>
+        <div class="tags-row">
+          <span class="chip chip-ai">#Python (XGBoost/LightGBM)</span>
+          <span class="chip chip-ai">#FinancialModeling</span>
+          <span class="chip chip-ai">#MarketSizing</span>
+          <span class="chip chip-ai">#FastAPI</span>
+          <span class="chip chip-ai">#Pitching</span>
+        </div>
+      </div>
+
+      <div id="tab-timeline" class="tab-panel">
+        <div class="rail-item">
+          <div class="rail-item-title">02/11/2026 — Lập đội trên hustlyspace</div>
+          <div class="rail-item-sub">Ghép 3 thành viên qua Team Pool của Vietnam Fintech Challenge.</div>
+        </div>
+        <div class="rail-item">
+          <div class="rail-item-title">14/11/2026 — Nộp bài &amp; AI chuẩn hóa Showcase</div>
+          <div class="rail-item-sub">Tự động đồng bộ GitHub, slide thuyết trình và video demo 3 phút.</div>
+        </div>
+        <div class="rail-item">
+          <div class="rail-item-title">20/11/2026 — Nhận huy hiệu WINNER từ BTC</div>
+          <div class="rail-item-sub">Ruy-băng xác thực tự động gắn vào Portfolio cá nhân của cả 3 thành viên.</div>
+        </div>
+      </div>
+
+      <div id="tab-team" class="tab-panel">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="imgs/avatar-student-1.svg" alt="" width="44" height="44" />
+              <div><strong>Nguyễn Minh Nhật</strong> <span class="badge badge-openwork">Open to Work</span><div style="font-size:12px;color:var(--muted-foreground);">Team Lead · Data &amp; ML Engineer</div></div>
+            </div>
+            <a href="portfolio.html" class="btn btn-outline btn-sm">Xem Portfolio</a>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="imgs/avatar-student-2.svg" alt="" width="44" height="44" />
+              <div><strong>Trần Lan Anh</strong><div style="font-size:12px;color:var(--muted-foreground);">Product &amp; Business Strategy</div></div>
+            </div>
+            <a href="portfolio.html" class="btn btn-outline btn-sm">Xem Portfolio</a>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="imgs/avatar-student-3.svg" alt="" width="44" height="44" />
+              <div><strong>Lê Quang Huy</strong><div style="font-size:12px;color:var(--muted-foreground);">UI/UX &amp; Frontend</div></div>
+            </div>
+            <a href="portfolio.html" class="btn btn-outline btn-sm">Xem Portfolio</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: AI Mentor Review Summary -->
+  <aside>
+    <div class="card rail-widget" style="background:var(--hero-wash);">
+      <div class="rail-title">
+        <img src="imgs/icon-sparkles.svg" alt="" width="18" height="18" />
+        AI Tóm tắt 5 điểm cần chú ý (cho Mentor)
+      </div>
+      <ol style="padding-left:18px;font-size:13px;color:var(--foreground);display:flex;flex-direction:column;gap:8px;">
+        <li>Thiếu phân tích độ nhạy khi dữ liệu POS bị gián đoạn theo mùa.</li>
+        <li>Chưa nêu rõ chi phí hạ tầng inference khi mở rộng lên 10.000 SME.</li>
+        <li>Slide tài chính cần tách rõ CAC kênh ngân hàng và kênh trực tiếp.</li>
+        <li>Video demo nên bổ sung màn hình giải thích SHAP cho người không chuyên.</li>
+        <li>Cần bổ sung cơ chế tuân thủ bảo mật dữ liệu Nghị định 13/2023.</li>
+      </ol>
+      <button class="btn btn-primary btn-sm" style="width:100%;margin-top:14px;" onclick="showToast('Đã đặt lịch review 30 phút với cựu thí sinh đạt giải!')">Đặt lịch Mentor 30 phút</button>
+    </div>
+
+    <div class="card">
+      <div class="rail-title">
+        <img src="imgs/icon-briefcase.svg" alt="" width="18" height="18" />
+        Nhà tuyển dụng quan tâm
+      </div>
+      <p style="font-size:13px;color:var(--muted-foreground);margin-bottom:12px;">Dự án này đang hiển thị trong bộ lọc <code>is:winner #Python</code> của 6 doanh nghiệp B2B.</p>
+      <a href="recruiter.html" class="btn btn-outline btn-sm" style="width:100%;">Mở góc nhìn Nhà tuyển dụng</a>
+    </div>
+  </aside>
+</div>
+
+  </main>
+  <footer class="site-footer">
+  © 2026 hustlyspace · Prototype Hướng 02 (Expand): <strong>Hustly Showcase &amp; Talent</strong> — HACK@HUSTLY 2026
+</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

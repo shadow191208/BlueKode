@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hustly Showcase & Dự án — hustlyspace</title>
+  <link rel="icon" href="imgs/favicon.ico" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand-link">
+      <img src="imgs/logo-icon.svg" alt="hustlyspace logo" />
+      <span class="brand-wordmark">hustlyspace</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Cuộc thi</a>
+      <a href="showcase.html" class="nav-link active">Showcase &amp; Dự án <span class="nav-badge">Mới</span></a>
+      <a href="portfolio.html" class="nav-link">Portfolio của tôi</a>
+      <a href="recruiter.html" class="nav-link">Hustly Talent (B2B)</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="portfolio.html" class="btn btn-outline btn-sm">Hồ sơ</a>
+      <a href="recruiter.html" class="btn btn-primary btn-sm">Dành cho Doanh nghiệp</a>
+    </div>
+  </div>
+</header>
+  <main class="container">
+    
+<section class="hero-banner">
+  <div>
+    <h1>Hustly Showcase — Thư viện sản phẩm &amp; dự án thực chiến</h1>
+    <p>Hợp nhất bài nộp từ 165+ cuộc thi và mục <code>/projects</code>. AI tự động đọc GitHub/PDF/Slide để tạo bản tóm tắt chuẩn hóa và gắn thẻ kỹ năng xác thực.</p>
+  </div>
+  <button id="openSubmitModal" class="btn btn-ai">
+    <img src="imgs/icon-sparkles.svg" alt="" width="16" height="16" style="filter:brightness(10);" />
+    + Nộp bài / Tạo Showcase bằng AI
+  </button>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-value">165+</div><div class="kpi-label">Cuộc thi đã mở Project Gallery</div></div>
+  <div class="kpi-card"><div class="kpi-value">412</div><div class="kpi-label">Sản phẩm có Demo / GitHub</div></div>
+  <div class="kpi-card"><div class="kpi-value">89</div><div class="kpi-label">Dự án đạt ruy-băng WINNER / TOP 8</div></div>
+  <div class="kpi-card"><div class="kpi-value">18</div><div class="kpi-label">Đội đang tuyển thêm thành viên</div></div>
+</div>
+
+<div class="two-col-left">
+  <aside class="card filter-panel">
+    <div class="filter-header"><h3>Bộ lọc Showcase</h3></div>
+    <div class="filter-group">
+      <span class="filter-label">Bộ lọc chuẩn Devpost</span>
+      <div class="filter-option"><label><input id="fWinner" type="checkbox" class="showcase-filter" /> <code>is:winner</code> / Top 8</label></div>
+      <div class="filter-option"><label><input id="fDemo" type="checkbox" class="showcase-filter" /> <code>has:demo</code> (Có video/link)</label></div>
+      <div class="filter-option"><label><input id="fHiring" type="checkbox" class="showcase-filter" /> Đang tuyển thành viên</label></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Thẻ kỹ năng AI phổ biến</span>
+      <div class="tags-row">
+        <span class="chip chip-ai">#Python</span>
+        <span class="chip chip-ai">#MarketSizing</span>
+        <span class="chip chip-ai">#UXAudit</span>
+        <span class="chip chip-ai">#FinancialModeling</span>
+        <span class="chip chip-ai">#GenAI</span>
+      </div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="toolbar">
+      <div class="search-box">
+        <img src="imgs/icon-search.svg" alt="" />
+        <input id="showcaseSearch" type="text" class="search-input" placeholder="Tìm dự án theo tên, cuộc thi, hoặc #tag kỹ năng..." />
+      </div>
+      <div class="view-switcher">
+        <button class="view-btn active" data-view="grid">Lưới</button>
+        <button class="view-btn" data-view="list">Chi tiết</button>
+        <button class="view-btn" data-view="compact">Thu gọn</button>
+      </div>
+    </div>
+
+    <div id="showcaseGrid" class="showcase-grid">
+      <article class="card card-hover project-card" data-search="FinPulse AI Fintech Python FinancialModeling MarketSizing" data-winner="true" data-demo="true" data-hiring="false" onclick="location.href='project-detail.html'">
+        <img src="imgs/cover-fintech.svg" alt="FinPulse AI" class="project-cover" />
+        <div class="project-body">
+          <div class="comp-meta">
+            <span class="badge badge-winner">WINNER · BTC Xác thực</span>
+            <span class="chip">Vietnam Fintech Challenge</span>
+          </div>
+          <h3 class="comp-title">FinPulse AI — Chấm điểm tín dụng SME</h3>
+          <p class="comp-desc project-desc">Mô hình ML đánh giá dòng tiền POS &amp; hóa đơn điện tử giúp giảm 38% thời gian thẩm định khoản vay nhỏ.</p>
+          <div class="tags-row">
+            <span class="chip chip-ai">#Python</span>
+            <span class="chip chip-ai">#FinancialModeling</span>
+            <span class="chip chip-ai">#MarketSizing</span>
+          </div>
+          <div class="comp-footer" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+            <span>3 thành viên · Có GitHub &amp; Video 3p</span>
+            <strong style="color:var(--brand);">Xem chi tiết →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover project-card" data-search="CareFlow UX Designathon Figma UXAudit Research" data-winner="true" data-demo="true" data-hiring="true" onclick="location.href='project-detail.html'">
+        <img src="imgs/cover-design.svg" alt="CareFlow UX" class="project-cover" />
+        <div class="project-body">
+          <div class="comp-meta">
+            <span class="badge badge-top8">TOP 8 · BTC Xác thực</span>
+            <span class="badge badge-open">Đang tuyển 1 Dev</span>
+          </div>
+          <h3 class="comp-title">CareFlow UX — Đặt lịch khám cho người cao tuổi</h3>
+          <p class="comp-desc project-desc">Tối giản quy trình đặt lịch còn 3 chạm kèm hỗ trợ giọng nói tiếng Việt; đã kiểm thử với 24 người dùng thật.</p>
+          <div class="tags-row">
+            <span class="chip chip-ai">#UXAudit</span>
+            <span class="chip chip-ai">#FigmaPrototype</span>
+            <span class="chip chip-ai">#UserResearch</span>
+          </div>
+          <div class="comp-footer" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+            <span>3 thành viên · Có Figma &amp; Video Demo</span>
+            <strong style="color:var(--brand);">Xem chi tiết →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover project-card" data-search="StudyBuddy AI GenAI EdTech React PromptEngineering" data-winner="true" data-demo="true" data-hiring="true" onclick="location.href='project-detail.html'">
+        <img src="imgs/cover-ai-edu.svg" alt="StudyBuddy AI" class="project-cover" />
+        <div class="project-body">
+          <div class="comp-meta">
+            <span class="badge badge-winner">WINNER · BTC Xác thực</span>
+            <span class="badge badge-open">Đang tuyển 1 ML</span>
+          </div>
+          <h3 class="comp-title">StudyBuddy AI — Luyện thi &amp; ghép nhóm học</h3>
+          <p class="comp-desc project-desc">Hệ thống sinh flashcard từ đề cương PDF và ghép cặp bạn học theo nhịp độ ôn tập thực tế.</p>
+          <div class="tags-row">
+            <span class="chip chip-ai">#GenAI</span>
+            <span class="chip chip-ai">#React</span>
+            <span class="chip chip-ai">#ProductStrategy</span>
+          </div>
+          <div class="comp-footer" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+            <span>2 thành viên · Có Live Demo</span>
+            <strong style="color:var(--brand);">Xem chi tiết →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover project-card" data-search="Hustly Showcase Talent Expand B2B SaaS" data-winner="false" data-demo="true" data-hiring="false" onclick="location.href='project-detail.html'">
+        <img src="imgs/cover-hackhustly.svg" alt="Hustly Showcase" class="project-cover" />
+        <div class="project-body">
+          <div class="comp-meta">
+            <span class="badge badge-active">HACK@HUSTLY 2026</span>
+            <span class="chip">Expand Direction</span>
+          </div>
+          <h3 class="comp-title">Hustly Showcase &amp; Talent</h3>
+          <p class="comp-desc project-desc">Biến bài dự thi thành Portfolio xác thực và cổng săn nhân tài B2B kiếm lời trong 3 tháng.</p>
+          <div class="tags-row">
+            <span class="chip chip-ai">#ProductStrategy</span>
+            <span class="chip chip-ai">#B2BSaaS</span>
+            <span class="chip chip-ai">#AISearch</span>
+          </div>
+          <div class="comp-footer" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+            <span>2 thành viên · Có Prototype &amp; Video 3p</span>
+            <strong style="color:var(--brand);">Xem chi tiết →</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- AI Auto-Fill Showcase Modal -->
+<div id="submitModal" class="modal-backdrop">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="font-size:20px;">Nộp bài lên Hustly Showcase bằng AI</h2>
+      <button id="closeSubmitModal" class="btn btn-outline btn-sm">Đóng ✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted-foreground);margin-bottom:16px;">Dán link GitHub, Figma, PDF hoặc Slide — AI sẽ tự động tóm tắt theo schema chuẩn và gắn thẻ kỹ năng xác thực.</p>
+    <div class="form-field">
+      <label>Link Repo / Prototype / Slide</label>
+      <div style="display:flex;gap:8px;">
+        <input id="repoLinkInput" type="text" class="form-control" placeholder="https://github.com/..." />
+        <button id="aiExtractBtn" class="btn btn-ai btn-sm" style="white-space:nowrap;">AI tự điền</button>
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Vấn đề giải quyết</label>
+      <textarea id="aiProblem" class="form-control" placeholder="AI sẽ tóm tắt vấn đề cốt lõi..."></textarea>
+    </div>
+    <div class="form-field">
+      <label>Giải pháp &amp; Kiến trúc</label>
+      <textarea id="aiSolution" class="form-control" placeholder="AI sẽ tóm tắt giải pháp..."></textarea>
+    </div>
+    <div class="form-field">
+      <label>Thẻ kỹ năng xác thực (AI gợi ý)</label>
+      <input id="aiTags" type="text" class="form-control" placeholder="#Python, #MarketSizing, #UXAudit..." />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+      <button id="confirmSubmitBtn" class="btn btn-primary">Xuất bản lên Showcase</button>
+    </div>
+  </div>
+</div>
+
+  </main>
+  <footer class="site-footer">
+  © 2026 hustlyspace · Prototype Hướng 02 (Expand): <strong>Hustly Showcase &amp; Talent</strong> — HACK@HUSTLY 2026
+</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

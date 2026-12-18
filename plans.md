@@ -1,0 +1,96 @@
+# Kế Hoạch Thực Hiện (Plans)
+
+- **Tác vụ:** Đọc toàn bộ `hustlyspace-ui` và `tài liệu tìm hiểu`, tạo `README.md` giới thiệu & tóm tắt dự án BlueKode, đồng thời xây dựng hoàn chỉnh nền tảng local **"Cuộc thi → CV → Tuyển dụng"** (`contestcv/`, Python 3.11+ FastAPI + SQLAlchemy 2.x + SQLite + Jinja2) theo đúng đặc tả M0–M7, kèm QA Gate sau mỗi bước và đồng bộ GitHub (`https://github.com/shadow191208/BlueKode.git`).
+- **Ngày tạo:** 2026-12-18
+- **Trạng thái tổng thể:** Đang thực hiện
+
+## Danh Sách Các Bước
+
+### Bước 1: Khởi tạo Git, `.gitignore` & `README.md` giới thiệu dự án BlueKode
+- **Trạng thái:** [x]
+- **Mục tiêu:** Thiết lập kho Git trỏ đúng `origin` (`https://github.com/shadow191208/BlueKode.git`), tạo `.gitignore` ngăn rò rỉ file nhạy cảm/phụ thuộc nặng, và viết `d:\BlueKode\README.md` tổng hợp đầy đủ từ `hustlyspace-ui`, bộ `tài liệu tìm hiểu` và kiến trúc nền tảng `contestcv/`.
+- **Phạm vi file:** `.gitignore`, `README.md`, `plans.md`, `process.md`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] `README.md` tại gốc workspace giới thiệu rõ bối cảnh Team BlueKode / Hack@Hustly 2026, tóm tắt chính xác nội dung `hustlyspace-ui` và toàn bộ tài liệu trong `tài liệu tìm hiểu` (Phương án 02 Expand, phân tích Devpost, Founder memo, ý tưởng quảng bá, ảnh chụp & video mẫu), cùng tổng quan nền tảng `contestcv/`.
+  - [x] `.gitignore` chặn đầy đủ `.env`, `.venv/`, `__pycache__/`, `.pytest_cache/`, `contestcv/data/*.db*`, `node_modules/`, file log tạm.
+  - [x] Git repo khởi tạo trên nhánh `main`, `origin` trỏ đúng `https://github.com/shadow191208/BlueKode.git`.
+
+### Bước 2: M0 — Khung dự án `contestcv/`, cấu hình, DB, script chạy & trang chủ
+- **Trạng thái:** [/]
+- **Mục tiêu:** Dựng bộ khung chạy được của `contestcv/` (FastAPI + SQLAlchemy 2.x + SQLite `PRAGMA foreign_keys=ON` + Jinja2 + CSS/JS tự viết offline), tạo `requirements.txt`, `.env.example`, `run.bat`, `run.sh`, cài môi trường venv cục bộ và chạy thử trang chủ.
+- **Phạm vi file:** `contestcv/requirements.txt`, `contestcv/.env.example`, `contestcv/run.bat`, `contestcv/run.sh`, `contestcv/app/config.py`, `contestcv/app/db.py`, `contestcv/app/main.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/base.html`, `contestcv/app/templates/home.html`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/tests/conftest.py`, `contestcv/tests/test_smoke.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Không dùng CDN hay gọi tài nguyên từ mạng trong HTML/CSS/JS.
+  - [ ] `PRAGMA foreign_keys=ON` bật cho mọi kết nối SQLite; cấu hình đọc từ `.env` và cho phép đổi `DATABASE_URL` sang PostgreSQL sau này.
+  - [ ] `pytest` smoke test pass và khởi động server thực tế trả HTTP 200 tại `http://127.0.0.1:8000/`.
+
+### Bước 3: M1 — Mô hình dữ liệu đầy đủ, `seed.py`, Auth, Phân quyền & CSRF
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Triển khai toàn bộ 17 bảng SQLAlchemy 2.x (`Mapped[]`) kèm index/unique/partial unique index, hệ thống băm mật khẩu Argon2 (>= 8 ký tự), session cookie ký bằng `SECRET_KEY`, CSRF bảo vệ mọi form POST, phân quyền theo 4 vai trò (`candidate`/`organizer`/`recruiter`/`admin`), trang đăng ký/đăng nhập/dashboard và script `scripts/seed.py` chạy lại được.
+- **Phạm vi file:** `contestcv/app/models/*`, `contestcv/app/security.py`, `contestcv/app/routers/auth.py`, `contestcv/scripts/seed.py`, `contestcv/app/templates/auth/*`, `contestcv/app/templates/dashboard.html`, `contestcv/tests/test_auth.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Đủ 17 bảng đúng mục 5 đặc tả, có index cho khóa ngoại và cột hay lọc, partial unique index cho 1 active subscription/buyer.
+  - [ ] `scripts/seed.py` chạy lại được (xóa & tạo lại DB) với đủ số lượng tài khoản, kỹ năng, cuộc thi (1 cái `allow_public_pin=False`), entry, submission (có bài nhóm), pin, CV, tin tuyển dụng, gói Basic/Pro, subscription và payment mẫu; in bảng tài khoản demo (`demo1234`).
+  - [ ] Test pass: đăng ký (candidate có bio), đăng nhập, mật khẩu < 8 ký tự bị từ chối, CSRF chặn POST thiếu/sai token, phân quyền chặn sai vai trò.
+
+### Bước 4: M2 — Cuộc thi, Entry, Submission, Import CSV & Xác thực (Organizer)
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Xây dựng danh sách & chi tiết cuộc thi công khai, cùng luồng đầy đủ cho Organizer: tạo/sửa cuộc thi, nhập kết quả thủ công kèm kỹ năng (`entry_skills`), thêm sản phẩm thi & thành viên nhóm (`submissions`, `submission_members`, kiểm tra URL `http://`/`https://`), xác thực entry (`verified`), và import CSV kèm báo cáo lỗi từng dòng.
+- **Phạm vi file:** `contestcv/app/routers/organizer.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/contests/*`, `contestcv/app/templates/organizer/*`, `contestcv/tests/test_organizer_csv.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Organizer tạo/sửa cuộc thi, nhập kết quả, xác thực bài thi và thêm submission (có bài nhóm, chặn URL không phải `http://`/`https://`).
+  - [ ] Import CSV hỗ trợ cột `candidate_email, score, rank, award, skills` (`Python:90;SQL:80`), bỏ qua email chưa tồn tại và báo rõ dòng lỗi; chặn nhập vào cuộc thi của organizer khác.
+  - [ ] Toàn bộ test M0–M2 pass và server render trang cuộc thi không lỗi.
+
+### Bước 5: M3 — Kho thành tích, Ghim, Trang cá nhân công khai & `services/access.py`
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Xây dựng nguồn sự thật duy nhất về quyền truy cập (`app/services/access.py`), trang kho thành tích của sinh viên (tự động tổng hợp `contest_entries`, `submissions` qua `submission_members`, và cuộc thi đã tham gia), chức năng ghim/bỏ ghim/sắp xếp lên-xuống, cập nhật hồ sơ (`bio`, `school`, `headline`, `contact_*`, `visibility`, `open_to_work`), đánh dấu `is_stale` cho CV, và trang cá nhân công khai `/u/{id}`.
+- **Phạm vi file:** `contestcv/app/services/access.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/candidate/*`, `contestcv/app/templates/public/profile.html`, `contestcv/tests/test_pins_and_access.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Không ghim được mục không thuộc về mình; không ghim được mục thuộc cuộc thi có `allow_public_pin=False` (báo lỗi tiếng Việt rõ ràng).
+  - [ ] Đổi bio hoặc thay đổi mục ghim đánh dấu mọi `generated_cvs` của sinh viên thành `is_stale=True`.
+  - [ ] `/u/{id}` chỉ hiển thị mục đã ghim theo `position`, huy hiệu "Đã xác thực bởi BTC", không lộ email/SĐT/school khi chưa mở khóa, và trả 404 với người khác khi `visibility=private`.
+  - [ ] Toàn bộ test M0–M3 pass.
+
+### Bước 6: M4 — `skill_stats`, `cv_payload`, `cv_generator` (template + llm + kiểm tra) & Trang CV
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Triển khai thống kê kỹ năng bằng SQL/Python chỉ trên mục đã ghim, dựng JSON payload CV, bộ sinh CV `template` (offline mặc định) + `llm` (tùy chọn `CV_PROVIDER=llm` + `ANTHROPIC_API_KEY` + fallback), trình kiểm tra số liệu đầu ra ngăn LLM bịa số, bộ render Markdown an toàn (chống XSS), và giao diện `/me/cv` kèm lịch sử phiên bản.
+- **Phạm vi file:** `contestcv/app/services/skill_stats.py`, `contestcv/app/services/cv_payload.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/candidate/cv.html`, `contestcv/tests/test_cv_and_stats.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] `skill_stats` tính đúng `top_percent = ceil(rank/total*100)`, `level = MAX`, `evidence_count` chỉ trên mục đã ghim.
+  - [ ] `cv_payload` chỉ chứa mục đã ghim; mục chưa ghim tuyệt đối không xuất hiện.
+  - [ ] `cv_generator`: provider `template` tạo Markdown tiếng Việt đầy đủ; validator phát hiện số lạ từ provider giả lập và fallback về `template`; version tăng dần, lưu `source_snapshot`, đặt `is_stale=False`.
+  - [ ] Render Markdown an toàn (escape HTML); không log nội dung CV đầy đủ.
+  - [ ] Toàn bộ test M0–M4 pass.
+
+### Bước 7: M5 — Gói theo tháng, Thanh toán giả, Paywall, Tìm/Lọc hồ sơ, Mở khóa & "Ai đã mở khóa tôi"
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Triển khai `PaymentProvider`/`FakeProvider` (`FAKE_PAYMENT_FAIL=1`), dịch vụ `billing.py` (đăng ký, gia hạn, lazy expiry, hủy cuối kỳ, đổi gói, idempotent `provider_ref`, mở khóa trong 1 transaction), trang gói & thanh toán, paywall server-side (`access.can_search_candidates`), tìm/lọc/sắp xếp/phân trang hồ sơ `open_to_work`, xem hồ sơ đã mở khóa (kể cả sau khi hết hạn gói), và trang sinh viên `/me/unlocks`.
+- **Phạm vi file:** `contestcv/app/services/payments.py`, `contestcv/app/services/billing.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/billing/*`, `contestcv/app/templates/buyer/*`, `contestcv/app/templates/candidate/unlocks.html`, `contestcv/tests/test_billing_and_unlocks.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Paywall chặn `/buyer/search` (kể cả query string / endpoint khác) khi không có gói còn hạn, không rò dữ liệu hồ sơ nào.
+  - [ ] Mở khóa: từ chối khi không có gói còn hạn / hết hạn mức kỳ hiện tại / candidate không `open_to_work`; gọi lại cùng candidate chỉ tính 1 lượt; hồ sơ đã mở vẫn xem được contact + CV sau khi gói hết hạn; hiển thị cảnh báo nếu CV `is_stale`.
+  - [ ] Thanh toán & đăng ký: đúng kỳ 30 ngày, confirm 2 lần không tạo 2 kỳ, gia hạn nối tiếp đúng ngày, hủy cuối kỳ, nâng cấp hiệu lực ngay, `FAKE_PAYMENT_FAIL=1` không kích hoạt gói.
+  - [ ] Sinh viên xem được danh sách tổ chức & ngày đã mở khóa hồ sơ của mình.
+  - [ ] Toàn bộ test M0–M5 pass.
+
+### Bước 8: M6 — Tin tuyển dụng, So khớp kỹ năng (`matching.py`) & Ứng tuyển
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Triển khai tạo/sửa/đóng tin tuyển dụng cho Organizer & Recruiter kèm kỹ năng yêu cầu và `min_level`, hàm so khớp `matching.py` tính % phù hợp & kỹ năng còn thiếu, trang gợi ý việc làm `/me/jobs` và ứng tuyển (1 lần/tin) cho sinh viên, cùng trang xem danh sách ứng viên & đổi trạng thái (ẩn liên hệ nếu chưa mở khóa).
+- **Phạm vi file:** `contestcv/app/services/matching.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/buyer/jobs*.html`, `contestcv/app/templates/candidate/jobs.html`, `contestcv/tests/test_jobs_and_matching.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] `matching.py` tính chính xác trung bình `min(level / min_level, 1)` theo %, thiếu kỹ năng tính 0, trả danh sách kỹ năng còn thiếu.
+  - [ ] `/me/jobs` xếp theo độ phù hợp giảm dần, ứng tuyển 1 lần/tin (không trùng lặp).
+  - [ ] Bên đăng tin xem ứng viên & đổi trạng thái (`submitted`/`viewed`/`rejected`/`accepted`); không lộ thông tin liên hệ khi chưa mở khóa.
+  - [ ] Toàn bộ test M0–M6 pass.
+
+### Bước 9: M7 — Admin, Hoàn thiện UI, `contestcv/README.md`, `contestcv/DECISIONS.md` & QA Tổng Thể
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Xây dựng khu vực Admin (tổng quan, doanh thu theo tháng, đăng ký đang hoạt động theo gói, đăng ký hết hạn trong 7 ngày tới, quản lý gói giá/hạn mức), rà soát hoàn thiện giao diện tiếng Việt sáng/tối & responsive, hoàn thiện `contestcv/README.md` và `contestcv/DECISIONS.md`, cập nhật `README.md` gốc nếu cần, chạy QA tổng thể end-to-end toàn hệ thống và push bản cuối lên GitHub.
+- **Phạm vi file:** `contestcv/app/routers/admin.py`, `contestcv/app/templates/admin/*`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `contestcv/tests/test_admin_and_e2e.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Admin xem đúng doanh thu theo tháng, số đăng ký active theo gói, đăng ký sắp hết hạn 7 ngày, và sửa được gói Basic/Pro.
+  - [ ] `run.bat` / `run.sh` chạy sạch, tự tạo venv/seed/chạy server tại `http://127.0.0.1:8000`.
+  - [ ] Toàn bộ bộ test `pytest` (đủ 9+ nhóm test bắt buộc mục 10 + admin + e2e) pass 100%, không đụng `data/app.db`.
+  - [ ] Kiểm thử end-to-end luồng sống trên server thực: tham gia → ghim → tạo CV → đăng ký gói → tìm & lọc → mở khóa → xem CV & liên hệ → ứng tuyển → admin.
+  - [ ] `contestcv/README.md` và `contestcv/DECISIONS.md` đầy đủ theo yêu cầu; QA tổng thể `PASS`; đẩy bản cuối lên `https://github.com/shadow191208/BlueKode.git`.

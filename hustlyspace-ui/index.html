@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá cuộc thi — hustlyspace</title>
+  <link rel="icon" href="imgs/favicon.ico" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand-link">
+      <img src="imgs/logo-icon.svg" alt="hustlyspace logo" />
+      <span class="brand-wordmark">hustlyspace</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link active">Cuộc thi</a>
+      <a href="showcase.html" class="nav-link">Showcase &amp; Dự án <span class="nav-badge">Mới</span></a>
+      <a href="portfolio.html" class="nav-link">Portfolio của tôi</a>
+      <a href="recruiter.html" class="nav-link">Hustly Talent (B2B)</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="portfolio.html" class="btn btn-outline btn-sm">Hồ sơ</a>
+      <a href="recruiter.html" class="btn btn-primary btn-sm">Dành cho Doanh nghiệp</a>
+    </div>
+  </div>
+</header>
+  <main class="container">
+    
+<section class="hero-banner">
+  <div>
+    <h1>Khám phá cuộc thi &amp; biến bài dự thi thành Portfolio xác thực</h1>
+    <p>217 cuộc thi ở mọi lĩnh vực công nghệ, kinh doanh, thiết kế, nghiên cứu. Mọi bài nộp sau khi kết thúc được lưu vào <strong>Hustly Showcase</strong> thay vì biến mất.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="showcase.html" class="btn btn-ai">
+      <img src="imgs/icon-sparkles.svg" alt="" width="16" height="16" style="filter:brightness(10);" />
+      Khám phá Showcase
+    </a>
+    <a href="recruiter.html" class="btn btn-outline">Cổng săn nhân tài B2B</a>
+  </div>
+</section>
+
+<div class="three-col">
+  <!-- Left Filter Sidebar -->
+  <aside class="card filter-panel">
+    <div class="filter-header">
+      <h3>Bộ lọc</h3>
+      <button id="clearFilters" class="filter-clear">Xoá tất cả</button>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Trạng thái</span>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="status" value="open" /> Đang mở</label><span class="filter-count">15</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="status" value="active" /> Đang diễn ra</label><span class="filter-count">35</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="status" value="upcoming" /> Sắp diễn ra</label><span class="filter-count">2</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="status" value="closed" /> Đã kết thúc</label><span class="filter-count">165</span></div>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Danh mục</span>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="cat" value="tech" /> Công nghệ &amp; AI</label><span class="filter-count">64</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="cat" value="business" /> Kinh doanh &amp; Case</label><span class="filter-count">78</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="cat" value="design" /> Thiết kế &amp; UI/UX</label><span class="filter-count">41</span></div>
+      <div class="filter-option"><label><input type="checkbox" class="comp-filter" data-group="cat" value="mini" /> Mini-Challenge B2B</label><span class="filter-count">12</span></div>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Đối tượng tham gia</span>
+      <div class="filter-option"><label><input type="checkbox" /> Sinh viên Đại học</label></div>
+      <div class="filter-option"><label><input type="checkbox" /> Đội 2–4 thành viên</label></div>
+      <div class="filter-option"><label><input type="checkbox" /> Cá nhân</label></div>
+    </div>
+  </aside>
+
+  <!-- Center Competition List -->
+  <section>
+    <div class="toolbar">
+      <div class="search-box">
+        <img src="imgs/icon-search.svg" alt="Tìm kiếm" />
+        <input id="compSearch" type="text" class="search-input" placeholder="Tìm cuộc thi theo tên, lĩnh vực, ban tổ chức..." />
+      </div>
+      <span style="font-size:13px;color:var(--muted-foreground);">Hiển thị <strong id="compCount">4</strong> cuộc thi nổi bật</span>
+    </div>
+
+    <div id="compList" class="comp-list">
+      <article class="card card-hover comp-card"
+        data-title="HACK@HUSTLY 2026 — Product & AI Challenge"
+        data-org="Ban tổ chức hustlyspace"
+        data-status="active"
+        data-status-label="Đang diễn ra"
+        data-cat="tech"
+        data-projects="28"
+        data-img="imgs/cover-hackhustly.svg"
+        data-desc="Nếu ngày mai bạn là founder của hustlyspace, bạn sẽ xây gì tiếp theo? Chọn 1 trong 3 hướng Enhance, Expand hoặc Pivot và nộp prototype chạy được flow chính.">
+        <img src="imgs/cover-hackhustly.svg" alt="HACK@HUSTLY 2026" class="comp-thumb" />
+        <div>
+          <div class="comp-meta">
+            <span class="badge badge-active">Đang diễn ra</span>
+            <span class="chip">Công nghệ &amp; AI</span>
+            <span class="chip chip-ai">Có Project Gallery</span>
+          </div>
+          <h2 class="comp-title">HACK@HUSTLY 2026 — Product &amp; AI Challenge</h2>
+          <p class="comp-desc">Đề xuất giải pháp AI theo hướng Enhance, Expand hoặc Pivot cho hustlyspace. Hạn nộp: 21:00 ngày 19/12/2026.</p>
+          <div class="comp-footer">
+            <span>BTC: hustlyspace · Đội 2–3 người</span>
+            <strong style="color:var(--brand);">Xem nhanh &amp; Gallery →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover comp-card"
+        data-title="Vietnam Fintech Challenge 2026"
+        data-org="CLB Tài chính & Công nghệ"
+        data-status="closed"
+        data-status-label="Đã kết thúc · 42 bài Showcase"
+        data-cat="business"
+        data-projects="42"
+        data-img="imgs/cover-fintech.svg"
+        data-desc="Cuộc thi giải pháp công nghệ tài chính cho doanh nghiệp vừa và nhỏ. Toàn bộ 42 bài nộp đã được chuẩn hóa lưu trữ tại Hustly Showcase kèm huy hiệu WINNER.">
+        <img src="imgs/cover-fintech.svg" alt="Vietnam Fintech Challenge" class="comp-thumb" />
+        <div>
+          <div class="comp-meta">
+            <span class="badge badge-closed">Đã kết thúc</span>
+            <span class="chip">Kinh doanh &amp; Fintech</span>
+            <span class="badge badge-winner">42 bài trong Showcase</span>
+          </div>
+          <h2 class="comp-title">Vietnam Fintech Challenge 2026</h2>
+          <p class="comp-desc">Thử thách xây dựng mô hình chấm điểm tín dụng và sản phẩm tài chính số. Xem thư viện bài dự thi đạt giải.</p>
+          <div class="comp-footer">
+            <span>BTC: CLB Fintech · 180+ thí sinh</span>
+            <strong style="color:var(--brand);">Xem 42 dự án →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover comp-card"
+        data-title="Sponsored Mini-Challenge: AI Customer Support (72h)"
+        data-org="TechCorp Vietnam (Nhà tài trợ B2B)"
+        data-status="open"
+        data-status-label="Đang mở · Tuyển Intern/MT"
+        data-cat="mini"
+        data-projects="19"
+        data-img="imgs/cover-ai-edu.svg"
+        data-desc="Thử thách tuyển dụng ngắn 72 giờ do doanh nghiệp tài trợ. AI chấm sơ bộ bài nộp và gửi Top 10 ứng viên thẳng vào vòng phỏng vấn thực tập.">
+        <img src="imgs/cover-ai-edu.svg" alt="Sponsored Mini-Challenge" class="comp-thumb" />
+        <div>
+          <div class="comp-meta">
+            <span class="badge badge-open">Đang mở</span>
+            <span class="chip chip-ai">Sponsored Mini-Challenge</span>
+            <span class="badge badge-openwork">Tuyển dụng trực tiếp</span>
+          </div>
+          <h2 class="comp-title">Sponsored Mini-Challenge: AI Customer Support (72h)</h2>
+          <p class="comp-desc">Thử thách tuyển dụng ngắn ngày (48h–7 ngày) có AI chấm sơ bộ; cơ hội nhận lời mời phỏng vấn trực tiếp từ doanh nghiệp.</p>
+          <div class="comp-footer">
+            <span>Doanh nghiệp: TechCorp · Giải thưởng 20 triệu</span>
+            <strong style="color:var(--brand);">Tham gia ngay →</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-hover comp-card"
+        data-title="Designathon 2026 — Healthcare UX"
+        data-org="Vietnam UX Community"
+        data-status="closed"
+        data-status-label="Đã kết thúc · 31 bài Showcase"
+        data-cat="design"
+        data-projects="31"
+        data-img="imgs/cover-design.svg"
+        data-desc="48 giờ nghiên cứu người dùng và thiết kế sản phẩm y tế số. Xem các prototype Figma và case study được xác thực bởi ban giám khảo.">
+        <img src="imgs/cover-design.svg" alt="Designathon 2026" class="comp-thumb" />
+        <div>
+          <div class="comp-meta">
+            <span class="badge badge-closed">Đã kết thúc</span>
+            <span class="chip">Thiết kế &amp; UI/UX</span>
+            <span class="badge badge-top8">31 bài trong Showcase</span>
+          </div>
+          <h2 class="comp-title">Designathon 2026 — Healthcare UX</h2>
+          <p class="comp-desc">Thiết kế lại trải nghiệm đặt lịch khám cho người cao tuổi. Toàn bộ prototype đã được gắn thẻ kỹ năng UX tự động.</p>
+          <div class="comp-footer">
+            <span>BTC: UX Community · 120 thí sinh</span>
+            <strong style="color:var(--brand);">Xem Showcase →</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Right Rail: Trending & Deadlines -->
+  <aside class="right-rail">
+    <div class="card rail-widget">
+      <div class="rail-title">
+        <img src="imgs/icon-flame.svg" alt="" width="18" height="18" />
+        Đang thịnh hành
+      </div>
+      <div class="rail-item">
+        <div class="rail-item-title">HACK@HUSTLY 2026</div>
+        <div class="rail-item-sub">28 đội thi · Hạn nộp 19/12</div>
+      </div>
+      <div class="rail-item">
+        <div class="rail-item-title">Mini-Challenge TechCorp 72h</div>
+        <div class="rail-item-sub">AI chấm sơ bộ · Tuyển Intern</div>
+      </div>
+      <div class="rail-item">
+        <div class="rail-item-title">Vietnam Fintech Challenge</div>
+        <div class="rail-item-sub">42 bài Showcase · 5 nhà tuyển dụng đang xem</div>
+      </div>
+    </div>
+
+    <div class="card rail-widget">
+      <div class="rail-title">
+        <img src="imgs/icon-calendar.svg" alt="" width="18" height="18" />
+        Hạn nộp sắp tới
+      </div>
+      <div class="rail-item">
+        <div class="rail-item-title">Nộp bài HACK@HUSTLY</div>
+        <div class="rail-item-sub">19/12/2026 · 21:00 (còn 1 ngày)</div>
+      </div>
+      <div class="rail-item">
+        <div class="rail-item-title">Demo Day Top 8</div>
+        <div class="rail-item-sub">20/12/2026 · 15:00</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Slide-over Quick-View Drawer (matching hustlyspace UX) -->
+<div id="compDrawer" class="drawer-backdrop">
+  <div class="drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span id="drawerStatus" class="badge badge-active">Đang diễn ra</span>
+      <button id="closeDrawer" class="btn btn-outline btn-sm">Đóng ✕</button>
+    </div>
+    <img id="drawerImg" src="imgs/cover-hackhustly.svg" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:12px;" />
+    <div>
+      <p id="drawerOrg" style="font-size:13px;color:var(--brand);font-weight:600;margin-bottom:4px;"></p>
+      <h2 id="drawerTitle" style="font-size:22px;color:#111827;margin-bottom:10px;"></h2>
+      <p id="drawerDesc" style="font-size:14px;color:var(--muted-foreground);"></p>
+    </div>
+    <div class="card" style="background:var(--band);padding:14px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#111827;margin-bottom:4px;">
+        <img src="imgs/icon-trophy.svg" alt="" width="16" height="16" />
+        <span id="drawerProjects"></span>
+      </div>
+      <p style="font-size:12px;color:var(--muted-foreground);">Mọi bài nộp sau cuộc thi tự động xuất hiện trong Hustly Showcase và Portfolio cá nhân của thành viên.</p>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:auto;">
+      <a href="showcase.html" class="btn btn-primary" style="flex:1;">Mở Project Gallery</a>
+      <button class="btn btn-outline" onclick="showToast('Đã mở danh sách Tìm đồng đội (Team Pool)!')">Tìm đồng đội</button>
+    </div>
+  </div>
+</div>
+
+  </main>
+  <footer class="site-footer">
+  © 2026 hustlyspace · Prototype Hướng 02 (Expand): <strong>Hustly Showcase &amp; Talent</strong> — HACK@HUSTLY 2026
+</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
