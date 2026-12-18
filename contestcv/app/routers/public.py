@@ -264,7 +264,7 @@ def public_profile(
                     selectinload(ContestEntry.entry_skills).selectinload(EntrySkill.skill),
                 )
             )
-            if entry and entry.contest.allow_public_pin:
+            if entry and entry.contest.allow_public_pin and entry.contest.status != "draft":
                 pinned_items.append({"type": "entry", "pin": p, "item": entry})
         elif p.item_type == "submission":
             sub = db.scalar(
@@ -276,7 +276,7 @@ def public_profile(
                     selectinload(Submission.members).selectinload(SubmissionMember.user),
                 )
             )
-            if sub and sub.entry.contest.allow_public_pin:
+            if sub and sub.entry.contest.allow_public_pin and sub.entry.contest.status != "draft":
                 my_role = next(
                     (m.role_text for m in sub.members if m.user_id == candidate.id), ""
                 )
@@ -289,7 +289,7 @@ def public_profile(
                 )
             )
             contest = db.get(Contest, p.item_id) if entry_exists else None
-            if contest and contest.allow_public_pin:
+            if contest and contest.allow_public_pin and contest.status != "draft":
                 pinned_items.append({"type": "contest", "pin": p, "item": contest})
 
     latest_cv = None
@@ -301,7 +301,7 @@ def public_profile(
             .limit(1)
         )
 
-    is_buyer = bool(current_user and current_user.role in {"organizer", "recruiter"})
+    is_buyer = bool(current_user and current_user.role == "recruiter")
     already_unlocked = bool(
         is_buyer and has_unlocked_candidate(db, current_user.id, candidate.id)
     )

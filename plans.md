@@ -131,3 +131,45 @@
 - **Tiêu chí hoàn thành (QA Criteria):**
   - [x] Ảnh chụp sáng/tối các trang: `/`, `/contests`, `/contests/1`, `/login`, `/register`, `/u/<id>`, `/dashboard`, `/me/vault`, `/me/cv`, `/me/jobs`, `/buyer/search`, `/billing`, `/organizer/contests`, `/admin` không vỡ bố cục, chữ đủ tương phản, không overlap navbar, `overflow: 0`.
   - [x] `pytest` pass 100% (`28 passed`); QA tổng thể `PASS` (Subagent `QA Reviewer` Lần 2); đã push lên `https://github.com/shadow191208/BlueKode.git`.
+
+
+---
+
+# Kế Hoạch Thực Hiện (Plans) — Tác vụ 3: 3 Vai Trò (Sinh viên · Doanh nghiệp · Admin Hustlyspace), Cổng Đăng Nhập Nội Bộ `/admin/login` & Đồng Nhất Giao Diện Theo 3 Ảnh Mẫu
+
+- **Tác vụ:** Bỏ vai trò Ban tổ chức (chỉ còn 3 vai trò: **Sinh viên**, **Doanh nghiệp**, **Admin là Hustlyspace**), xây dựng cổng đăng nhập riêng `/admin/login` dành cho các thành viên Hustlyspace (admin), chuyển quản lý cuộc thi về Admin Hustlyspace (`/admin/contests*`), và làm giao diện web rõ ràng, đồng nhất trực tiếp với 3 ảnh mẫu của người dùng ở cả chế độ Sáng & Tối.
+- **Ngày tạo:** 2026-12-18
+- **Trạng thái tổng thể:** Đang thực hiện
+
+## Danh Sách Các Bước
+
+### Bước 1: Bỏ vai trò Ban tổ chức (chỉ còn 3 vai trò) & Xây dựng cổng đăng nhập riêng `/admin/login` cho thành viên Hustlyspace
+- **Trạng thái:** [x]
+- **Mục tiêu:** Loại bỏ hoàn toàn vai trò `organizer` (Ban tổ chức) khỏi toàn hệ thống (backend, phân quyền, seed, templates, tests); chuyển quản lý cuộc thi/kết quả/CSV/xác thực/sản phẩm sang Admin Hustlyspace (`/admin/contests*`); xây dựng cổng đăng nhập riêng `/admin/login` chỉ cho `role == "admin"` (thành viên Hustlyspace), tách biệt khỏi `/login` (Sinh viên & Doanh nghiệp).
+- **Phạm vi file:** `contestcv/app/security.py`, `contestcv/app/main.py`, `contestcv/app/services/access.py`, `contestcv/app/services/billing.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/routers/auth.py`, `contestcv/app/routers/admin.py`, `contestcv/app/routers/organizer.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/public.py`, `contestcv/app/routers/candidate.py`, `contestcv/scripts/seed.py`, `contestcv/app/templates/auth/*.html`, `contestcv/app/templates/admin/*.html`, `contestcv/tests/*.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Chỉ còn 3 vai trò hợp lệ: `candidate` (Sinh viên), `recruiter` (Doanh nghiệp), `admin` (Admin · Hustlyspace). Đăng ký `organizer` bị từ chối (`400`), đường dẫn cũ `/organizer/contests` trả `404`.
+  - [x] Cổng đăng nhập riêng `/admin/login` hoạt động đầy đủ: chỉ thành viên Hustlyspace (`role == "admin"`) đăng nhập được; tài khoản `candidate`/`recruiter` bị từ chối rõ ràng; tài khoản `admin` thử đăng nhập qua `/login` công khai bị chặn và hướng dẫn sang `/admin/login`; truy cập `/admin*` khi chưa đăng nhập chuyển hướng tới `/admin/login?next=...`.
+  - [x] Admin Hustlyspace quản lý cuộc thi, nhập kết quả, import CSV, xác thực (`Đã xác thực bởi Hustlyspace`), thêm sản phẩm nhóm tại `/admin/contests*`; vai trò khác nhận `403`.
+  - [x] `seed.py` chạy lặp lại sạch (2 admin Hustlyspace, 3 doanh nghiệp thử đủ Pro / Basic sắp hết hạn / Paywall, 8 sinh viên) và toàn bộ `pytest` pass 100%.
+
+### Bước 2: Làm rõ ràng & đồng nhất toàn bộ giao diện web (Sáng & Tối) theo 3 ảnh mẫu
+- **Trạng thái:** [/]
+- **Mục tiêu:** Nâng cấp hệ thống giao diện `style.css`, `app.js`, `base.html` và tất cả templates để đạt độ rõ ràng, tương phản cao và đồng nhất trực tiếp với 3 ảnh mẫu:
+  - **Ảnh 1 (Dark Home / Cuộc thi):** Navbar `hustlyspace` gọn gàng (active underline ở Dark, active blue pill ở Light), thanh tìm kiếm toàn chiều ngang ngay đầu trang, bố cục 3 cột (Bộ lọc trái có checkbox + count pill; giữa là thẻ cuộc thi thumbnail gọn + tiêu đề đậm + badge `Đang mở` góc phải trên + pill đếm ngược + hàng tag sạch; phải là `Đang thịnh hành`, `Hạn nộp sắp tới`, và thẻ hoàn thiện hồ sơ / vai trò).
+  - **Ảnh 2 (Profile `/u/{id}`):** Cover banner rộng + avatar tròn chồng mép có viền xanh lá, tên đậm + badge + nút hành động pill phải, bio ngắn, hàng 4 thẻ chỉ số ngang, và bố cục 2 cột (trái Dự án/Cuộc thi đã ghim + CV nếu mở khóa; phải thẻ `GIỚI THIỆU`).
+  - **Ảnh 3 (Light Talent B2B `/buyer/search`):** Hero pastel tím-xanh kèm badge gói vàng góc phải, thanh tìm kiếm/lọc nhanh + gợi ý kỹ năng, thanh tab gạch chân (`Ứng viên Open to Work` · `Hồ sơ đã mở khóa` · `Tin tuyển dụng`), bộ lọc trái có `TIÊU CHÍ XÁC THỰC`, thẻ ứng viên avatar tròn pastel + badge vàng/xanh + hashtag kỹ năng tím + 2 nút gọn `Xem Portfolio` & `Mở khóa hồ sơ`.
+- **Phạm vi file:** `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/app/templates/**/*.html`, `contestcv/app/routers/public.py`, `contestcv/app/routers/buyer.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Ảnh chụp thực tế (Playwright) ở cả Sáng & Tối cho `/`, `/contests`, `/u/<id>`, `/buyer/search`, `/login`, `/register`, `/admin/login`, `/admin`, `/admin/contests` khớp bố cục, hệ màu, độ rõ ràng và tính đồng nhất với 3 ảnh mẫu.
+  - [ ] Không lỗi console/network, 100% offline không gọi CDN, không overlap navbar, `overflow: 0` ở 1366px, 1280px và 390px.
+  - [ ] Toàn bộ `pytest` pass 100%.
+
+### Bước 3: QA tổng thể (đối chiếu trực quan 3 ảnh mẫu), cập nhật tài liệu & đồng bộ GitHub
+- **Trạng thái:** [ ]
+- **Mục tiêu:** Chạy kiểm định QA độc lập (subagent `QA Reviewer`) rà soát toàn bộ logic 3 vai trò, cổng `/admin/login`, kiểm thử trực quan đối chiếu 3 ảnh mẫu, cập nhật `contestcv/README.md`, `contestcv/DECISIONS.md` và `README.md`, ghi nhật ký đầy đủ và push bản cuối lên GitHub.
+- **Phạm vi file:** `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `plans.md`, `process.md`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [ ] Subagent `QA Reviewer` độc lập kết luận `PASS` cho cả backend (3 vai trò, `/admin/login`, quyền riêng tư, CSRF, paywall, CSV, CV) và giao diện (so sánh trực quan với 3 ảnh mẫu).
+  - [ ] Tài liệu cập nhật khớp 100% với mô hình 3 vai trò và cổng `/admin/login`.
+  - [ ] Toàn bộ thay đổi (kèm `plans.md`, `process.md`) đã được commit & push lên `https://github.com/shadow191208/BlueKode.git`.

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-wrap auth-wrap-admin">
+  <aside class="auth-aside">
+    <div class="auth-aside-card auth-aside-admin">
+      <span class="hero-eyebrow eyebrow-admin">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        Cổng nội bộ · Hustlyspace Team
+      </span>
+      <h1>Đăng nhập thành viên Hustlyspace</h1>
+      <p>Khu vực dành riêng cho đội ngũ quản trị vận hành nền tảng <strong>hustlyspace</strong>. Tài khoản Sinh viên và Doanh nghiệp không thể đăng nhập tại cổng này.</p>
+      <ul class="auth-points">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Điều phối cuộc thi:</strong> tạo/sửa cuộc thi, nhập điểm, import CSV &amp; gắn sản phẩm nhóm</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Xác thực thành tích:</strong> cấp huy hiệu <em>Đã xác thực bởi Hustlyspace</em> cho bài dự thi</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Quản trị doanh thu &amp; gói B2B:</strong> theo dõi doanh thu tháng, gói sắp hết hạn &amp; hạn mức</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="card auth-card auth-card-admin">
+    <div class="flex-between spaced-bottom-sm">
+      <span class="badge badge-member">Hustlyspace Staff Only</span>
+      <a href="/login" class="small" style="font-weight: 600;">← Cổng Sinh viên / Doanh nghiệp</a>
+    </div>
+    <h2>Đăng nhập quản trị</h2>
+    <p class="muted spaced-bottom-sm">Chỉ chấp nhận tài khoản quản trị viên của đội ngũ Hustlyspace.</p>
+
+    {% if current_user and current_user.role != 'admin' %}
+      <div class="alert alert-warning spaced-bottom-sm">
+        <span>Bạn đang đăng nhập với tài khoản <strong>{{ current_user.display_name }}</strong>. Đăng nhập bên dưới sẽ chuyển sang phiên làm việc Quản trị Hustlyspace.</span>
+      </div>
+    {% endif %}
+
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next_url" value="{{ next_url }}" />
+
+      <div class="form-group">
+        <label for="email">Email thành viên Hustlyspace</label>
+        <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" placeholder="admin@hustlyspace.local" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mật khẩu quản trị</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Đăng nhập Hustlyspace Admin</button>
+    </form>
+
+    <div class="demo-hints">
+      <strong>Tài khoản thành viên Hustlyspace demo (mật khẩu: <code>demo1234</code>):</strong>
+      <div class="demo-hints-grid">
+        <button type="button" class="demo-chip" data-demo-email="admin@hustlyspace.local" data-demo-password="demo1234">
+          <strong>Admin Core Team</strong><br />admin@hustlyspace.local
+        </button>
+        <button type="button" class="demo-chip" data-demo-email="ops@hustlyspace.local" data-demo-password="demo1234">
+          <strong>Admin Operations</strong><br />ops@hustlyspace.local
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

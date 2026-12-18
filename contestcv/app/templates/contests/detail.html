@@ -36,7 +36,7 @@
     <div class="meta-row spaced-top">
       <span class="meta-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
-        BTC: <strong>{{ contest.organizer.org_name or contest.organizer.display_name }}</strong>
+        Điều phối: <strong>{{ contest.organizer.org_name or contest.organizer.display_name }}</strong>
       </span>
       <span class="meta-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
@@ -50,9 +50,9 @@
       {% endif %}
     </div>
 
-    {% if current_user and current_user.id == contest.organizer_id %}
+    {% if current_user and current_user.role == 'admin' %}
       <div class="actions-row spaced-top">
-        <a href="/organizer/contests/{{ contest.id }}" class="btn btn-primary btn-sm">Quản lý cuộc thi này</a>
+        <a href="/admin/contests/{{ contest.id }}" class="btn btn-primary btn-sm">Quản lý cuộc thi này (Admin)</a>
       </div>
     {% endif %}
   </div>
@@ -111,7 +111,7 @@
                   {% if e.verified %}
                     <span class="badge badge-active">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
-                      Đã xác thực bởi BTC
+                      Đã xác thực bởi Hustlyspace
                     </span>
                   {% else %}
                     <span class="badge badge-closed">Chưa xác thực</span>

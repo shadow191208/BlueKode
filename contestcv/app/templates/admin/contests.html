@@ -3,16 +3,20 @@
 {% block content %}
 <section class="hero-banner">
   <div>
-    <span class="hero-eyebrow">Ban tổ chức</span>
-    <h1>Quản lý cuộc thi — {{ current_user.org_name or current_user.display_name }}</h1>
-    <p>Tạo cuộc thi mới, nhập kết quả thủ công hoặc import CSV và xác thực bài thi cho thí sinh.</p>
+    <span class="hero-eyebrow">Admin · Hustlyspace</span>
+    <h1>Quản lý cuộc thi Hustlyspace</h1>
+    <p>Tạo và điều phối cuộc thi trên toàn hệ thống, nhập kết quả thủ công hoặc import CSV và cấp xác thực Hustlyspace cho thí sinh.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/admin" class="btn btn-outline btn-sm">Tổng quan doanh thu &amp; Gói</a>
+    <a href="/contests" class="btn btn-outline btn-sm">Xem danh sách công khai</a>
   </div>
 </section>
 
 <div class="two-col-left">
   <aside class="card filter-panel">
     <h2 style="font-size: 17px;">Tạo cuộc thi mới</h2>
-    <form method="post" action="/organizer/contests">
+    <form method="post" action="/admin/contests">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
       <div class="form-group">
@@ -64,33 +68,40 @@
   <section class="stack">
     {% if contests %}
       {% for c in contests %}
-        <article class="card card-hover comp-card" data-href="/organizer/contests/{{ c.id }}">
+        <article class="card card-hover comp-card" data-href="/admin/contests/{{ c.id }}">
           <div class="comp-thumb g{{ loop.index0 % 4 + 1 }}">
             <span class="comp-thumb-tag">{{ c.field }}</span>
             <span class="comp-thumb-title">{{ c.title }}</span>
           </div>
-          <div>
-            <div class="comp-meta">
-              <span class="badge {% if c.status == 'open' %}badge-active{% elif c.status == 'draft' %}badge-pending{% else %}badge-closed{% endif %}">{{ c.status }}</span>
-              <span class="chip">{{ c.field }}</span>
-              {% if not c.allow_public_pin %}
-                <span class="badge badge-pending">Không cho ghim công khai</span>
-              {% endif %}
+          <div class="comp-body">
+            <div class="comp-head">
+              <div>
+                <h3 class="comp-title"><a href="/admin/contests/{{ c.id }}">{{ c.title }}</a></h3>
+                <div class="comp-org">Điều phối: {{ c.organizer.org_name or c.organizer.display_name }}</div>
+              </div>
+              <span class="badge {% if c.status == 'open' %}badge-active{% elif c.status == 'draft' %}badge-pending{% else %}badge-closed{% endif %}">
+                {{ 'Đang mở' if c.status == 'open' else ('Bản nháp' if c.status == 'draft' else 'Đã kết thúc') }}
+              </span>
             </div>
-            <h3 class="comp-title"><a href="/organizer/contests/{{ c.id }}">{{ c.title }}</a></h3>
             <p class="comp-desc">{{ c.description }}</p>
             <div class="comp-footer">
-              <span>Số kết quả đã nhập: <strong>{{ c.entries | length }}</strong></span>
+              <div class="tags-row" style="margin-top: 0;">
+                <span class="chip">{{ c.field }}</span>
+                <span class="chip">{{ c.entries | length }} kết quả</span>
+                {% if not c.allow_public_pin %}
+                  <span class="badge badge-pending">Không cho ghim công khai</span>
+                {% endif %}
+              </div>
               <span class="actions-row">
                 <a href="/contests/{{ c.id }}" class="btn btn-outline btn-sm">Xem công khai</a>
-                <a href="/organizer/contests/{{ c.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+                <a href="/admin/contests/{{ c.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
               </span>
             </div>
           </div>
         </article>
       {% endfor %}
     {% else %}
-      <div class="card empty-state"><p>Bạn chưa tạo cuộc thi nào.</p></div>
+      <div class="card empty-state"><p>Chưa có cuộc thi nào trên hệ thống.</p></div>
     {% endif %}
   </section>
 </div>

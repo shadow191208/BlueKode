@@ -10,7 +10,7 @@
     <h1>Khám phá cuộc thi &amp; biến bài dự thi thành CV xác thực</h1>
     <p>
       <strong>{{ stats.contests }}</strong> cuộc thi · <strong>{{ stats.entries }}</strong> kết quả · <strong>{{ stats.submissions }}</strong> sản phẩm Showcase · <strong>{{ stats.candidates }}</strong> sinh viên.
-      Mọi thành tích được xác thực bởi Ban tổ chức, tổng hợp thành CV từ mục đã ghim và kết nối nhà tuyển dụng theo quyền riêng tư opt-in.
+      Mọi thành tích được xác thực bởi Hustlyspace, tổng hợp thành CV từ mục đã ghim và kết nối doanh nghiệp theo quyền riêng tư opt-in.
     </p>
   </div>
   <div class="hero-actions">
@@ -30,7 +30,7 @@
 <form method="get" action="/contests" class="search-bar-hero">
   <div class="search-box">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" name="q" class="search-input" placeholder="Tìm cuộc thi theo tên, lĩnh vực, ban tổ chức..." aria-label="Tìm cuộc thi" />
+    <input type="text" name="q" class="search-input" placeholder="Tìm theo tên cuộc thi, lĩnh vực hoặc từ khóa..." aria-label="Tìm cuộc thi" />
   </div>
   <button type="submit" class="btn btn-search">Tìm kiếm</button>
 </form>
@@ -72,11 +72,11 @@
       <a class="filter-option" href="{{ '/me/vault' if current_user and current_user.role == 'candidate' else '/register' }}">
         <span>Sinh viên · Kho thành tích</span>
       </a>
-      <a class="filter-option" href="{{ '/organizer/contests' if current_user and current_user.role == 'organizer' else '/register' }}">
-        <span>Ban tổ chức · Nhập kết quả</span>
-      </a>
-      <a class="filter-option" href="{{ '/buyer/search' if current_user and current_user.role in ['organizer', 'recruiter'] else '/register' }}">
+      <a class="filter-option" href="{{ '/buyer/search' if current_user and current_user.role == 'recruiter' else '/register' }}">
         <span>Doanh nghiệp · Tìm hồ sơ</span>
+      </a>
+      <a class="filter-option" href="{{ '/admin/contests' if current_user and current_user.role == 'admin' else '/admin/login' }}">
+        <span>Hustlyspace · Quản trị</span>
       </a>
     </div>
 
@@ -108,7 +108,7 @@
             class="card card-hover comp-card"
             data-href="/contests/{{ c.id }}"
             data-title="{{ c.title }}"
-            data-org="BTC: {{ c.organizer.org_name or c.organizer.display_name }}"
+            data-org="Điều phối: {{ c.organizer.org_name or c.organizer.display_name }}"
             data-status="{{ c.status }}"
             data-status-label="{{ 'Đang mở' if c.status == 'open' else 'Đã kết thúc' }}"
             data-field="{{ c.field }}"
@@ -157,7 +157,7 @@
                 {% endif %}
               </div>
               <div class="comp-footer">
-                <span>BTC: {{ c.organizer.org_name or c.organizer.display_name }}</span>
+                <span>Điều phối: {{ c.organizer.org_name or c.organizer.display_name }}</span>
                 <span class="comp-footer-actions">
                   <button type="button" class="btn-link-subtle" data-drawer-open>Xem nhanh</button>
                   <a href="/contests/{{ c.id }}" class="comp-cta">Xem kết quả →</a>
@@ -220,7 +220,7 @@
       </div>
       <div class="rail-item">
         <div class="rail-item-title">1. Kho thành tích &amp; Ghim</div>
-        <div class="rail-item-sub">Kết quả được BTC xác thực, sinh viên chọn mục tiêu biểu để ghim.</div>
+        <div class="rail-item-sub">Kết quả được Hustlyspace xác thực, sinh viên chọn mục tiêu biểu để ghim.</div>
       </div>
       <div class="rail-item">
         <div class="rail-item-title">2. SQL tính số, AI chỉ viết lời</div>

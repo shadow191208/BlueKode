@@ -51,8 +51,8 @@ def admin_dashboard(
 
     overview = {
         "candidates": role_counts.get("candidate", 0),
-        "organizers": role_counts.get("organizer", 0),
         "recruiters": role_counts.get("recruiter", 0),
+        "admins": role_counts.get("admin", 0),
         "contests": int(db.scalar(select(func.count(Contest.id))) or 0),
         "entries": int(db.scalar(select(func.count(ContestEntry.id))) or 0),
         "cvs": int(db.scalar(select(func.count(GeneratedCV.id))) or 0),
@@ -126,7 +126,7 @@ def admin_dashboard(
         request,
         "admin/index.html",
         {
-            "page_title": "Quản trị hệ thống — ContestCV",
+            "page_title": "Quản trị hệ thống — hustlyspace",
             "active_nav": "admin",
             "overview": overview,
             "total_revenue_vnd": total_revenue_vnd,

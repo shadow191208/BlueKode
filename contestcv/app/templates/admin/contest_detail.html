@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="breadcrumb">
-  <a href="/organizer/contests">← Danh sách cuộc thi của tôi</a>
+  <a href="/admin/contests">← Quản lý cuộc thi Hustlyspace</a>
   <span>/</span>
   <span>{{ contest.title }}</span>
 </div>
@@ -10,12 +10,14 @@
 <section class="hero-banner">
   <div>
     <div class="comp-meta" style="margin-bottom: 6px;">
-      <span class="badge {% if contest.status == 'open' %}badge-active{% elif contest.status == 'draft' %}badge-pending{% else %}badge-closed{% endif %}">{{ contest.status }}</span>
+      <span class="badge {% if contest.status == 'open' %}badge-active{% elif contest.status == 'draft' %}badge-pending{% else %}badge-closed{% endif %}">
+        {{ 'Đang mở' if contest.status == 'open' else ('Bản nháp' if contest.status == 'draft' else 'Đã kết thúc') }}
+      </span>
       <span class="chip">{{ contest.field }}</span>
       {% if contest.allow_public_pin %}
         <span class="chip chip-ai">Cho phép ghim công khai</span>
       {% else %}
-        <span class="badge badge-pending">Không cho ghim công khai</span>
+        <span class="badge badge-pending">Không cho phép ghim công khai</span>
       {% endif %}
     </div>
     <h1>Quản lý: {{ contest.title }}</h1>
@@ -47,12 +49,12 @@
   <!-- Manual Entry Form -->
   <div class="card">
     <h2>Nhập / Cập nhật kết quả thủ công</h2>
-    <form method="post" action="/organizer/contests/{{ contest.id }}/entries">
+    <form method="post" action="/admin/contests/{{ contest.id }}/entries">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
       <div class="form-group">
         <label for="candidate_email">Email sinh viên</label>
-        <input id="candidate_email" type="email" name="candidate_email" required placeholder="sv1@contestcv.local" />
+        <input id="candidate_email" type="email" name="candidate_email" required placeholder="sv1@hustlyspace.local" />
       </div>
 
       <div class="grid-2">
@@ -87,7 +89,7 @@
       Các cột chuẩn: <code>candidate_email,score,rank,award,skills</code> (ví dụ <code>skills</code>: <code>Python:90;SQL:80</code>).
       Email chưa có tài khoản sẽ được bỏ qua và báo lỗi chi tiết theo từng dòng.
     </p>
-    <form method="post" action="/organizer/contests/{{ contest.id }}/import-csv" enctype="multipart/form-data">
+    <form method="post" action="/admin/contests/{{ contest.id }}/import-csv" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
       <div class="form-group">
@@ -97,7 +99,7 @@
 
       <div class="form-group">
         <label for="csv_text">Hoặc dán trực tiếp nội dung CSV</label>
-        <textarea id="csv_text" name="csv_text" placeholder="candidate_email,score,rank,award,skills&#10;sv1@contestcv.local,95,1,Giải Nhất,Python:92;SQL:85"></textarea>
+        <textarea id="csv_text" name="csv_text" placeholder="candidate_email,score,rank,award,skills&#10;sv1@hustlyspace.local,95,1,Giải Nhất,Python:92;SQL:85"></textarea>
       </div>
 
       <button type="submit" class="btn btn-primary btn-sm">Import CSV</button>
@@ -140,16 +142,16 @@
               </td>
               <td>
                 {% if e.verified %}
-                  <span class="badge badge-active">Đã xác thực</span>
+                  <span class="badge badge-active">Đã xác thực Hustlyspace</span>
                 {% else %}
                   <span class="badge badge-closed">Chưa xác thực</span>
                 {% endif %}
               </td>
               <td>
-                <form method="post" action="/organizer/contests/{{ contest.id }}/entries/{{ e.id }}/verify" class="inline-form">
+                <form method="post" action="/admin/contests/{{ contest.id }}/entries/{{ e.id }}/verify" class="inline-form">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                   <button type="submit" class="btn btn-outline btn-sm">
-                    {{ "Bỏ xác thực" if e.verified else "Xác thực BTC" }}
+                    {{ "Bỏ xác thực" if e.verified else "Xác thực Hustlyspace" }}
                   </button>
                 </form>
               </td>
@@ -168,7 +170,7 @@
   <section class="card">
     <h2>Thêm sản phẩm thi (Hỗ trợ bài nhóm)</h2>
     {% if entries %}
-      <form method="post" action="/organizer/contests/{{ contest.id }}/submissions">
+      <form method="post" action="/admin/contests/{{ contest.id }}/submissions">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
         <div class="form-group">
@@ -213,7 +215,7 @@
 
         <div class="form-group">
           <label for="member_emails">Email đồng đội (tùy chọn, ngăn cách bởi dấu phẩy — mỗi thành viên đều ghim được)</label>
-          <input id="member_emails" type="text" name="member_emails" placeholder="sv2@contestcv.local, sv3@contestcv.local" />
+          <input id="member_emails" type="text" name="member_emails" placeholder="sv2@hustlyspace.local, sv3@hustlyspace.local" />
         </div>
 
         <button type="submit" class="btn btn-primary btn-sm">Thêm sản phẩm</button>
@@ -244,7 +246,7 @@
 
   <section class="card">
     <h2>Cập nhật cấu hình cuộc thi</h2>
-    <form method="post" action="/organizer/contests/{{ contest.id }}/edit">
+    <form method="post" action="/admin/contests/{{ contest.id }}/edit">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
       <div class="form-group">

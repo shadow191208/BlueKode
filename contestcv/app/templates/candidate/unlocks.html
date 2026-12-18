@@ -5,7 +5,7 @@
   <div>
     <span class="hero-eyebrow">Minh bạch quyền riêng tư</span>
     <h1>Ai đã mở khóa hồ sơ của tôi</h1>
-    <p>Danh sách các doanh nghiệp và Ban tổ chức đã mở khóa thông tin liên hệ và CV đầy đủ của bạn.</p>
+    <p>Danh sách các doanh nghiệp đã mở khóa thông tin liên hệ và CV đầy đủ của bạn.</p>
   </div>
   <div class="hero-actions">
     <a href="/me/vault" class="btn btn-outline btn-sm">Quay lại Kho thành tích</a>
@@ -29,7 +29,7 @@
             <tr>
               <td><strong>{{ u.buyer.org_name or u.buyer.display_name }}</strong></td>
               <td>{{ u.buyer.display_name }}</td>
-              <td><span class="badge badge-open">{{ u.buyer.role }}</span></td>
+              <td><span class="badge badge-open">Doanh nghiệp</span></td>
               <td class="small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
             </tr>
           {% endfor %}

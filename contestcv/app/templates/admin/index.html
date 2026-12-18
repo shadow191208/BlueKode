@@ -3,11 +3,12 @@
 {% block content %}
 <section class="hero-banner">
   <div>
-    <span class="hero-eyebrow">Quản trị hệ thống</span>
-    <h1>Quản trị hệ thống ContestCV</h1>
-    <p>Tổng quan hoạt động, doanh thu theo tháng, số đăng ký đang hoạt động và cấu hình gói dịch vụ.</p>
+    <span class="hero-eyebrow">Admin · Hustlyspace Team</span>
+    <h1>Quản trị hệ thống hustlyspace</h1>
+    <p>Tổng quan người dùng (Sinh viên · Doanh nghiệp · Admin Hustlyspace), doanh thu theo tháng, đăng ký sắp hết hạn và cấu hình gói B2B.</p>
   </div>
   <div class="hero-actions">
+    <a href="/admin/contests" class="btn btn-primary btn-sm">Quản lý cuộc thi &amp; Xác thực</a>
     <a href="/contests" class="btn btn-outline btn-sm">Xem cuộc thi công khai</a>
   </div>
 </section>
@@ -20,7 +21,7 @@
   </div>
   <div class="kpi-card">
     <div class="kpi-value">{{ overview.candidates }}</div>
-    <div class="kpi-label">Sinh viên ({{ overview.organizers }} BTC · {{ overview.recruiters }} NTD)</div>
+    <div class="kpi-label">Sinh viên ({{ overview.recruiters }} Doanh nghiệp · {{ overview.admins }} Admin Hustly)</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-value">{{ overview.contests }} / {{ overview.entries }}</div>
@@ -105,7 +106,7 @@
           {% for sub in expiring_soon %}
             <tr>
               <td><strong>{{ sub.buyer.org_name or sub.buyer.display_name }}</strong> ({{ sub.buyer.email }})</td>
-              <td><span class="chip">{{ sub.buyer.role }}</span></td>
+              <td><span class="chip">Doanh nghiệp</span></td>
               <td><span class="badge badge-open">{{ sub.plan.name }}</span></td>
               <td><strong>{{ sub.current_period_end.strftime('%Y-%m-%d %H:%M') }}</strong></td>
               <td>

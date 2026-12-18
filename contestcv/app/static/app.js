@@ -77,7 +77,7 @@
         var role = roleSelect.value;
         candidateFields.style.display = role === "candidate" ? "" : "none";
         if (orgFields) {
-          orgFields.style.display = role === "organizer" || role === "recruiter" ? "" : "none";
+          orgFields.style.display = role === "recruiter" ? "" : "none";
         }
       };
       roleSelect.addEventListener("change", syncRoleFields);
@@ -153,7 +153,7 @@
           if (pinNote) {
             pinNote.textContent = card.dataset.allowPin === "1"
               ? "Thí sinh có thể ghim kết quả và sản phẩm của cuộc thi này lên hồ sơ công khai & CV."
-              : "Cuộc thi nội bộ: Ban tổ chức tạm tắt quyền ghim công khai lên hồ sơ.";
+              : "Cuộc thi nội bộ: Hustlyspace tạm tắt quyền ghim công khai lên hồ sơ.";
           }
           drawerBackdrop.classList.add("open");
         });

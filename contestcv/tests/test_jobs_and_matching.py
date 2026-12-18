@@ -60,11 +60,11 @@ def test_job_posting_apply_once_status_update_and_contact_privacy(client, db_eng
     seed_database(db_engine, verbose=False)
     py = db_session.scalar(select(Skill).where(Skill.name == "Python"))
     sql = db_session.scalar(select(Skill).where(Skill.name == "SQL"))
-    sv2 = db_session.scalar(select(User).where(User.email == "sv2@contestcv.local"))
+    sv2 = db_session.scalar(select(User).where(User.email == "sv2@hustlyspace.local"))
     assert py and sql and sv2
 
     # 1. Recruiter creates a new job posting
-    csrf_rec = _login(client, "recruiter@contestcv.local")
+    csrf_rec = _login(client, "recruiter@hustlyspace.local")
     r_create = client.post(
         "/buyer/jobs",
         data={
@@ -84,7 +84,7 @@ def test_job_posting_apply_once_status_update_and_contact_privacy(client, db_eng
 
     # 2. Candidate sv2 (NOT unlocked by recruiter) sees ranked jobs and applies once
     client.post("/logout", data={"csrf_token": csrf_rec})
-    csrf_sv2 = _login(client, "sv2@contestcv.local")
+    csrf_sv2 = _login(client, "sv2@hustlyspace.local")
 
     jobs_page = client.get("/me/jobs")
     assert jobs_page.status_code == 200
@@ -111,13 +111,13 @@ def test_job_posting_apply_once_status_update_and_contact_privacy(client, db_eng
 
     # 3. Recruiter views applicants: sees sv2, updates status, but CANNOT see sv2's contact before unlock!
     client.post("/logout", data={"csrf_token": csrf_sv2})
-    csrf_rec2 = _login(client, "recruiter@contestcv.local")
+    csrf_rec2 = _login(client, "recruiter@hustlyspace.local")
 
     job_detail = client.get(f"/buyer/jobs/{posting_id}")
     assert job_detail.status_code == 200
     assert "Trần Lan Anh" in job_detail.text
     assert "Chưa mở khóa liên hệ" in job_detail.text
-    assert "sv2@contestcv.local" not in job_detail.text
+    assert "sv2@hustlyspace.local" not in job_detail.text
     assert "0901000102" not in job_detail.text
 
     app_row = db_session.scalar(
@@ -134,7 +134,7 @@ def test_job_posting_apply_once_status_update_and_contact_privacy(client, db_eng
     db_session.refresh(app_row)
     assert app_row.status == "accepted"
 
-    # 4. Another buyer (org2) cannot edit or view recruiter's job posting -> 403
+    # 4. Another enterprise buyer (NexGen) cannot edit or view recruiter's job posting -> 403
     client.post("/logout", data={"csrf_token": csrf_rec2})
-    _login(client, "org2@contestcv.local")
+    _login(client, "talent@nexgen.local")
     assert client.get(f"/buyer/jobs/{posting_id}").status_code == 403

@@ -1,4 +1,4 @@
-"""Buyer routes (organizer + recruiter): paywalled candidate search, unlocks, unlocked profiles."""
+"""Enterprise buyer routes (recruiter): paywalled candidate search, unlocks, unlocked profiles, jobs."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ VALID_APPLICATION_STATUSES = {"submitted", "viewed", "rejected", "accepted"}
 def search_candidates(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     skill_mode: str = "and",
     field: str = "",
     min_contests: str = "",
@@ -247,7 +247,7 @@ def unlock_candidate_route(
     candidate_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
@@ -278,7 +278,7 @@ def unlock_candidate_route(
 def unlocked_list(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     unlocks = db.scalars(
         select(Unlock)
@@ -305,7 +305,7 @@ def unlocked_detail(
     candidate_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     candidate = db.get(User, candidate_id)
     if not candidate or candidate.role != "candidate":
@@ -387,7 +387,7 @@ def _get_owned_job(db: Session, posting_id: int, buyer: User) -> JobPosting:
 def buyer_jobs_page(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     postings = db.scalars(
         select(JobPosting)
@@ -416,7 +416,7 @@ def buyer_jobs_page(
 async def create_job_posting(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     form = await request.form()
     verify_csrf(request, str(form.get("csrf_token", "")))
@@ -457,7 +457,7 @@ def buyer_job_detail(
     posting_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     posting = _get_owned_job(db, posting_id, current_user)
     all_skills = db.scalars(select(Skill).order_by(Skill.name.asc())).all()
@@ -499,7 +499,7 @@ async def edit_job_posting(
     posting_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     form = await request.form()
     verify_csrf(request, str(form.get("csrf_token", "")))
@@ -537,7 +537,7 @@ def update_application_status(
     app_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
     status: str = Form("viewed"),
 ):

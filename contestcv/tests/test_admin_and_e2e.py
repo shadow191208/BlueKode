@@ -28,6 +28,17 @@ def _login(client, email: str, password: str = DEMO_PASSWORD) -> str:
     return _csrf(client.get("/dashboard").text)
 
 
+def _login_admin(client, email: str = "admin@hustlyspace.local", password: str = DEMO_PASSWORD) -> str:
+    token = _csrf(client.get("/admin/login").text)
+    resp = client.post(
+        "/admin/login",
+        data={"csrf_token": token, "email": email, "password": password},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    return _csrf(client.get("/admin").text)
+
+
 def _logout(client, csrf: str) -> None:
     resp = client.post("/logout", data={"csrf_token": csrf}, follow_redirects=False)
     assert resp.status_code == 303
@@ -37,16 +48,16 @@ def test_admin_rbac_revenue_expiring_and_plan_update(client, db_engine, db_sessi
     seed_database(db_engine, verbose=False)
 
     # Non-admin roles are blocked from /admin (403)
-    for email in ["sv1@contestcv.local", "org1@contestcv.local", "recruiter@contestcv.local"]:
+    for email in ["sv1@hustlyspace.local", "recruiter@hustlyspace.local", "hr@finnova.local"]:
         csrf = _login(client, email)
         assert client.get("/admin").status_code == 403
         _logout(client, csrf)
 
     # Add a failed payment -> must NOT be counted in revenue
-    org2 = db_session.scalar(select(User).where(User.email == "org2@contestcv.local"))
+    free_buyer = db_session.scalar(select(User).where(User.email == "talent@nexgen.local"))
     db_session.add(
         Payment(
-            buyer_id=org2.id,
+            buyer_id=free_buyer.id,
             plan_code="pro",
             amount_vnd=799_000,
             status="failed",
@@ -56,14 +67,14 @@ def test_admin_rbac_revenue_expiring_and_plan_update(client, db_engine, db_sessi
     )
     db_session.commit()
 
-    # Login as admin
-    csrf_admin = _login(client, "admin@contestcv.local")
+    # Login as Hustlyspace admin via dedicated /admin/login
+    csrf_admin = _login_admin(client, "admin@hustlyspace.local")
     page = client.get("/admin")
     assert page.status_code == 200
     # Seed paid payments: 799k + 799k + 299k = 1.897.000 VND (failed 799k excluded!)
     assert "1.897.000 VND" in page.text
-    # org1 Basic expires in 3 days -> appears in 7-day expiring list
-    assert "CLB Fintech &amp; AI HUST" in page.text or "CLB Fintech & AI HUST" in page.text
+    # FinNova Labs Basic expires in 3 days -> appears in 7-day expiring list
+    assert "FinNova Labs" in page.text
 
     # Update Basic plan price & unlock quota
     basic = db_session.scalar(select(Plan).where(Plan.code == "basic"))
@@ -127,12 +138,12 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     assert e2e_sv is not None
     _logout(client, csrf_sv)
 
-    # 2. Organizer org1 creates contest, imports CSV result for e2esv, verifies it
-    csrf_org1 = _login(client, "org1@contestcv.local")
+    # 2. Hustlyspace Admin creates contest, imports CSV result for e2esv, verifies it
+    csrf_admin = _login_admin(client, "admin@hustlyspace.local")
     r_c = client.post(
-        "/organizer/contests",
+        "/admin/contests",
         data={
-            "csrf_token": csrf_org1,
+            "csrf_token": csrf_admin,
             "title": "E2E National Hackathon 2026",
             "field": "AI",
             "description": "Cuộc thi kiểm thử E2E.",
@@ -144,8 +155,8 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     contest_id = int(r_c.headers["location"].rsplit("/", 1)[-1])
     csv_body = "candidate_email,score,rank,award,skills\ne2esv@contestcv.local,96,1,Quán quân E2E,Python:95;SQL:88\n"
     r_imp = client.post(
-        f"/organizer/contests/{contest_id}/import-csv",
-        data={"csrf_token": csrf_org1, "csv_text": csv_body},
+        f"/admin/contests/{contest_id}/import-csv",
+        data={"csrf_token": csrf_admin, "csv_text": csv_body},
     )
     assert r_imp.status_code == 200
     from app.models import ContestEntry
@@ -157,10 +168,10 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     )
     assert entry is not None
     client.post(
-        f"/organizer/contests/{contest_id}/entries/{entry.id}/verify",
-        data={"csrf_token": csrf_org1},
+        f"/admin/contests/{contest_id}/entries/{entry.id}/verify",
+        data={"csrf_token": csrf_admin},
     )
-    _logout(client, csrf_org1)
+    _logout(client, csrf_admin)
 
     # 3. Candidate pins the entry & generates CV v1
     csrf_sv = _login(client, "e2esv@contestcv.local", "password123")
@@ -184,15 +195,15 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     client.post(f"/me/jobs/{applied_job_id}/apply", data={"csrf_token": csrf_sv})
     _logout(client, csrf_sv)
 
-    # 4. Buyer org2 (no plan) hits paywall -> subscribes to Basic -> searches -> unlocks e2esv -> views CV & contact
-    csrf_org2 = _login(client, "org2@contestcv.local")
+    # 4. Enterprise buyer NexGen (no plan) hits paywall -> subscribes to Basic -> searches -> unlocks e2esv -> views CV & contact
+    csrf_buyer = _login(client, "talent@nexgen.local")
     blocked = client.get("/buyer/search")
     assert "Nâng cấp để tìm" in blocked.text
     assert "E2E Sinh Viên" not in blocked.text
 
     client.post(
         "/billing/subscribe",
-        data={"csrf_token": csrf_org2, "plan_code": "basic"},
+        data={"csrf_token": csrf_buyer, "plan_code": "basic"},
         follow_redirects=False,
     )
     search_ok = client.get("/buyer/search", params={"field": "AI", "verified_only": "1"})
@@ -200,7 +211,7 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     assert "0988777666" not in search_ok.text  # still hidden before unlock!
 
     r_unlock = client.post(
-        f"/buyer/unlock/{e2e_sv.id}", data={"csrf_token": csrf_org2}, follow_redirects=False
+        f"/buyer/unlock/{e2e_sv.id}", data={"csrf_token": csrf_buyer}, follow_redirects=False
     )
     assert r_unlock.status_code == 303
     unlocked_page = client.get(f"/buyer/unlocked/{e2e_sv.id}")
@@ -209,10 +220,10 @@ def test_full_end_to_end_journey(client, db_engine, db_session):
     assert "0988777666" in unlocked_page.text
     assert "ĐH Bách khoa E2E" in unlocked_page.text
     assert "Quán quân E2E" in unlocked_page.text
-    _logout(client, csrf_org2)
+    _logout(client, csrf_buyer)
 
-    # 5. Admin sees updated revenue (1.897.000 + 299.000 = 2.196.000 VND)
-    _login(client, "admin@contestcv.local")
+    # 5. Hustlyspace Admin sees updated revenue (1.897.000 + 299.000 = 2.196.000 VND)
+    _login_admin(client, "admin@hustlyspace.local")
     admin_page = client.get("/admin")
     assert admin_page.status_code == 200
     assert "2.196.000 VND" in admin_page.text

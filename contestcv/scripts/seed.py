@@ -1,4 +1,4 @@
-"""Idempotent demo seed script (drops and recreates all tables with rich sample data)."""
+"""Idempotent demo seed script (drops and recreates all tables with 3-role Hustlyspace demo data)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from datetime import date, timedelta
 os.environ.setdefault("SQLALCHEMY_DISABLE_CYEXTENSION", "1")
 
 from sqlalchemy import Engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from app.db import Base, engine as default_engine
 from app.models import (
@@ -37,7 +37,7 @@ DEMO_PASSWORD = "demo1234"
 
 
 def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) -> dict[str, int]:
-    """Reset the database and populate complete demo data."""
+    """Reset the database and populate complete 3-role Hustlyspace demo data."""
     eng = target_engine or default_engine
     Base.metadata.drop_all(bind=eng)
     Base.metadata.create_all(bind=eng)
@@ -47,39 +47,49 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
     pw_hash = hash_password(DEMO_PASSWORD)
 
     with SessionMaker() as db:
-        # 1. Users: 1 admin, 2 organizers, 1 recruiter, 8 candidates
-        admin = User(
-            email="admin@contestcv.local",
+        # 1. Users (3 roles ONLY):
+        #    - 2 Hustlyspace Admin members (role="admin")
+        #    - 3 Enterprises / Doanh nghiệp (role="recruiter")
+        #    - 8 Students / Sinh viên (role="candidate")
+        admin_core = User(
+            email="admin@hustlyspace.local",
             password_hash=pw_hash,
             role="admin",
-            display_name="Quản trị ContestCV",
-            org_name="ContestCV Ops",
+            display_name="Hustlyspace Admin",
+            org_name="Hustlyspace Core Team",
         )
-        org1 = User(
-            email="org1@contestcv.local",
+        admin_ops = User(
+            email="ops@hustlyspace.local",
             password_hash=pw_hash,
-            role="organizer",
-            display_name="Nguyễn Hoàng Nam",
-            org_name="CLB Fintech & AI HUST",
+            role="admin",
+            display_name="Hustlyspace Operations",
+            org_name="Hustlyspace Contest Ops",
         )
-        org2 = User(
-            email="org2@contestcv.local",
-            password_hash=pw_hash,
-            role="organizer",
-            display_name="Trần Thu Hà",
-            org_name="Vietnam UX Community",
-        )
-        recruiter = User(
-            email="recruiter@contestcv.local",
+        recruiter_pro = User(
+            email="recruiter@hustlyspace.local",
             password_hash=pw_hash,
             role="recruiter",
             display_name="Lê Minh Tuấn",
             org_name="TechCorp Vietnam",
         )
+        recruiter_basic = User(
+            email="hr@finnova.local",
+            password_hash=pw_hash,
+            role="recruiter",
+            display_name="Nguyễn Hoàng Nam",
+            org_name="FinNova Labs",
+        )
+        recruiter_free = User(
+            email="talent@nexgen.local",
+            password_hash=pw_hash,
+            role="recruiter",
+            display_name="Trần Thu Hà",
+            org_name="NexGen Studio",
+        )
 
         candidate_specs = [
             (
-                "sv1@contestcv.local",
+                "sv1@hustlyspace.local",
                 "Nguyễn Minh Nhật",
                 "ĐH Bách khoa Hà Nội",
                 "Sinh viên Khoa học Máy tính · Backend & AI",
@@ -88,7 +98,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 True,
             ),
             (
-                "sv2@contestcv.local",
+                "sv2@hustlyspace.local",
                 "Trần Lan Anh",
                 "ĐH Ngoại thương",
                 "Product & UI/UX Designer · Nghiên cứu người dùng",
@@ -97,7 +107,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 True,
             ),
             (
-                "sv3@contestcv.local",
+                "sv3@hustlyspace.local",
                 "Lê Quang Huy",
                 "ĐH Công nghệ — ĐHQGHN",
                 "Full-stack & Data Engineering",
@@ -106,7 +116,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 True,
             ),
             (
-                "sv4@contestcv.local",
+                "sv4@hustlyspace.local",
                 "Phạm Thảo Vy",
                 "ĐH Kinh tế Quốc dân",
                 "Business Analyst & Financial Modeling",
@@ -115,7 +125,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 True,
             ),
             (
-                "sv5@contestcv.local",
+                "sv5@hustlyspace.local",
                 "Đỗ Đức Anh",
                 "Học viện Công nghệ Bưu chính Viễn thông",
                 "Machine Learning & NLP Enthusiast",
@@ -124,7 +134,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 True,
             ),
             (
-                "sv6@contestcv.local",
+                "sv6@hustlyspace.local",
                 "Vũ Khánh Linh",
                 "ĐH Khoa học Tự nhiên",
                 "Sinh viên Khoa học Dữ liệu",
@@ -133,7 +143,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 False,
             ),
             (
-                "sv7@contestcv.local",
+                "sv7@hustlyspace.local",
                 "Bùi Gia Bảo",
                 "ĐH Bách khoa TP.HCM",
                 "Web & Systems Developer",
@@ -142,7 +152,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 False,
             ),
             (
-                "sv8@contestcv.local",
+                "sv8@hustlyspace.local",
                 "Hoàng Mai Chi",
                 "ĐH FPT Hà Nội",
                 "UX Researcher & Content Strategist",
@@ -153,7 +163,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
         ]
 
         candidates: list[User] = []
-        db.add_all([admin, org1, org2, recruiter])
+        db.add_all([admin_core, admin_ops, recruiter_pro, recruiter_basic, recruiter_free])
         db.flush()
 
         for email, name, school, headline, bio, phone, open_to_work in candidate_specs:
@@ -203,19 +213,19 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
             skills[s_name] = sk
         db.flush()
 
-        # 3. 4 Contests (1 with allow_public_pin=False)
+        # 3. 4 Contests managed by Hustlyspace Admin (1 with allow_public_pin=False)
         c1 = Contest(
-            organizer_id=org1.id,
+            organizer_id=admin_core.id,
             title="HACK@HUSTLY 2026 — Product & AI Challenge",
             field="Công nghệ & AI",
-            description="Thử thách xây dựng sản phẩm AI giải quyết bài toán giáo dục và tuyển dụng sinh viên trong 48 giờ.",
+            description="Thử thách xây dựng sản phẩm AI giải quyết bài toán giáo dục và tuyển dụng sinh viên trong 48 giờ do Hustlyspace điều phối.",
             start_date=date(2026, 11, 1),
             end_date=date(2026, 12, 20),
             status="open",
             allow_public_pin=True,
         )
         c2 = Contest(
-            organizer_id=org1.id,
+            organizer_id=admin_core.id,
             title="Vietnam Fintech Challenge 2026",
             field="Fintech",
             description="Cuộc thi xây dựng mô hình chấm điểm tín dụng và giải pháp tài chính số cho hộ kinh doanh nhỏ.",
@@ -225,7 +235,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
             allow_public_pin=True,
         )
         c3 = Contest(
-            organizer_id=org2.id,
+            organizer_id=admin_ops.id,
             title="Designathon 2026 — Healthcare UX",
             field="Thiết kế & UI/UX",
             description="48 giờ nghiên cứu người dùng và thiết kế lại trải nghiệm đặt lịch khám y tế cho người cao tuổi.",
@@ -235,10 +245,10 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
             allow_public_pin=True,
         )
         c4 = Contest(
-            organizer_id=org2.id,
+            organizer_id=admin_ops.id,
             title="Internal AI Security Cup 2026 (Nội bộ)",
             field="An ninh mạng & AI",
-            description="Cuộc thi đánh giá bảo mật mô hình nội bộ. Không cho phép ghim kết quả công khai theo quy định BTC.",
+            description="Cuộc thi đánh giá bảo mật mô hình nội bộ. Hustlyspace tạm tắt quyền ghim kết quả công khai theo quy định bảo mật.",
             start_date=date(2026, 7, 1),
             end_date=date(2026, 7, 15),
             status="closed",
@@ -334,7 +344,6 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
         db.add_all([sub1, sub2, sub3, sub4])
         db.flush()
 
-        # Team members: sub1 shared by sv1, sv3, sv4; sub2 shared by sv1, sv2; sub3 shared by sv2, sv8; sub4 solo sv5
         db.add_all(
             [
                 SubmissionMember(submission_id=sub1.id, user_id=candidates[0].id, role_text="Team Lead & ML Engineer"),
@@ -351,26 +360,21 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
 
         # 5. Pinned items (only from allow_public_pin=True contests)
         pins = [
-            # sv1 pins: c1 entry, c2 entry, sub1, sub2, c1 contest
             PinnedItem(user_id=candidates[0].id, item_type="entry", item_id=e_c1_0.id, position=1),
             PinnedItem(user_id=candidates[0].id, item_type="entry", item_id=e_c2_0.id, position=2),
             PinnedItem(user_id=candidates[0].id, item_type="submission", item_id=sub1.id, position=3),
             PinnedItem(user_id=candidates[0].id, item_type="submission", item_id=sub2.id, position=4),
             PinnedItem(user_id=candidates[0].id, item_type="contest", item_id=c1.id, position=5),
-            # sv2 pins: c3 entry, c1 entry, sub3, sub2
             PinnedItem(user_id=candidates[1].id, item_type="entry", item_id=e_c3_0.id, position=1),
             PinnedItem(user_id=candidates[1].id, item_type="entry", item_id=e_c1_1.id, position=2),
             PinnedItem(user_id=candidates[1].id, item_type="submission", item_id=sub3.id, position=3),
             PinnedItem(user_id=candidates[1].id, item_type="submission", item_id=sub2.id, position=4),
-            # sv3 pins: c1 entry, c2 entry, sub1
             PinnedItem(user_id=candidates[2].id, item_type="entry", item_id=e_c1_2.id, position=1),
             PinnedItem(user_id=candidates[2].id, item_type="entry", item_id=e_c2_2.id, position=2),
             PinnedItem(user_id=candidates[2].id, item_type="submission", item_id=sub1.id, position=3),
-            # sv4 pins: c2 entry, c1 entry, sub1
             PinnedItem(user_id=candidates[3].id, item_type="entry", item_id=e_c2_1.id, position=1),
             PinnedItem(user_id=candidates[3].id, item_type="entry", item_id=e_c1_3.id, position=2),
             PinnedItem(user_id=candidates[3].id, item_type="submission", item_id=sub1.id, position=3),
-            # sv5 pins: c1 entry, c2 entry, sub4
             PinnedItem(user_id=candidates[4].id, item_type="entry", item_id=e_c1_4.id, position=1),
             PinnedItem(user_id=candidates[4].id, item_type="entry", item_id=e_c2_3.id, position=2),
             PinnedItem(user_id=candidates[4].id, item_type="submission", item_id=sub4.id, position=3),
@@ -395,15 +399,15 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                         "- Machine Learning: 85/100 (1 minh chứng)\n"
                         "- Financial Modeling: 80/100 (1 minh chứng)\n\n"
                         "## Thành tích cuộc thi\n\n"
-                        "- HACK@HUSTLY 2026 — Product & AI Challenge (Công nghệ & AI): Điểm 94.5, Hạng 1/7 (Top 15%), Giải Nhất [Đã xác thực bởi BTC]\n"
-                        "- Vietnam Fintech Challenge 2026 (Fintech): Điểm 93.0, Hạng 1/6 (Top 17%), Quán quân Fintech [Đã xác thực bởi BTC]\n\n"
+                        "- HACK@HUSTLY 2026 — Product & AI Challenge (Công nghệ & AI): Điểm 94.5, Hạng 1/7 (Top 15%), Giải Nhất [Đã xác thực bởi Hustlyspace]\n"
+                        "- Vietnam Fintech Challenge 2026 (Fintech): Điểm 93.0, Hạng 1/6 (Top 17%), Quán quân Fintech [Đã xác thực bởi Hustlyspace]\n\n"
                         "## Sản phẩm\n\n"
                         "- FinPulse AI — Chấm điểm tín dụng SME (code) — Vai trò: Team Lead & ML Engineer\n"
                         "- Hustly Showcase & Talent Prototype (code) — Vai trò: Backend Architect\n\n"
                         "## Tổng quan\n\n"
                         "- Số cuộc thi đã ghim: 2\n"
                         "- Số giải thưởng: 2\n"
-                        "- Số bài thi đã xác thực: 2\n"
+                        "- Số bài thi đã xác thực bởi Hustlyspace: 2\n"
                     ),
                     source_snapshot={"seed": True, "candidate_id": candidates[0].id},
                     provider="template",
@@ -425,7 +429,7 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                         "## Tổng quan\n\n"
                         "- Số cuộc thi đã ghim: 2\n"
                         "- Số giải thưởng: 2\n"
-                        "- Số bài thi đã xác thực: 2\n"
+                        "- Số bài thi đã xác thực bởi Hustlyspace: 2\n"
                     ),
                     source_snapshot={"seed": True, "candidate_id": candidates[1].id},
                     provider="template",
@@ -453,30 +457,30 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
             ]
         )
 
-        # 7. 4 Job Postings
+        # 7. 4 Job Postings posted by Enterprises (recruiter)
         j1 = JobPosting(
-            poster_id=recruiter.id,
+            poster_id=recruiter_pro.id,
             title="Thực tập sinh Backend Python & FastAPI",
             description="Tham gia phát triển API hiệu năng cao và pipeline xử lý dữ liệu tuyển dụng.",
             location="Hà Nội (Hybrid)",
             status="open",
         )
         j2 = JobPosting(
-            poster_id=recruiter.id,
+            poster_id=recruiter_pro.id,
             title="Product Designer Intern (UI/UX & Figma)",
             description="Thiết kế giao diện ứng dụng B2B SaaS và thực hiện kiểm thử người dùng định kỳ.",
             location="Hà Nội / Remote",
             status="open",
         )
         j3 = JobPosting(
-            poster_id=org1.id,
+            poster_id=recruiter_basic.id,
             title="Fintech Data & Financial Analyst Intern",
             description="Phân tích dòng tiền SME, xây dựng mô hình chấm điểm tín dụng và báo cáo thị trường.",
             location="Hà Nội",
             status="open",
         )
         j4 = JobPosting(
-            poster_id=org1.id,
+            poster_id=recruiter_basic.id,
             title="AI / Machine Learning Research Intern",
             description="Nghiên cứu và triển khai mô hình phân loại văn bản và chấm điểm thông minh.",
             location="TP.HCM / Remote",
@@ -525,34 +529,33 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
         db.add_all([plan_basic, plan_pro])
         db.flush()
 
-        # 9. Subscriptions & Payments
-        # Recruiter: active Pro (25 days remaining)
-        sub_recruiter = Subscription(
-            buyer_id=recruiter.id,
+        # 9. Subscriptions & Payments (Enterprises only)
+        sub_pro = Subscription(
+            buyer_id=recruiter_pro.id,
             plan_id=plan_pro.id,
             status="active",
             current_period_start=now - timedelta(days=5),
             current_period_end=now + timedelta(days=25),
             cancel_at_period_end=False,
         )
-        # Org1: active Basic expiring soon (3 days remaining -> appears in 7-day expiring admin list)
-        sub_org1 = Subscription(
-            buyer_id=org1.id,
+        # FinNova Labs: active Basic expiring in 3 days (appears in 7-day expiring admin list)
+        sub_basic = Subscription(
+            buyer_id=recruiter_basic.id,
             plan_id=plan_basic.id,
             status="active",
             current_period_start=now - timedelta(days=27),
             current_period_end=now + timedelta(days=3),
             cancel_at_period_end=False,
         )
-        # Org2: NO subscription (to demo upgrade paywall)
-        db.add_all([sub_recruiter, sub_org1])
+        # NexGen Studio: NO subscription (to demo upgrade paywall)
+        db.add_all([sub_pro, sub_basic])
         db.flush()
 
         db.add_all(
             [
                 Payment(
-                    buyer_id=recruiter.id,
-                    subscription_id=sub_recruiter.id,
+                    buyer_id=recruiter_pro.id,
+                    subscription_id=sub_pro.id,
                     plan_code="pro",
                     amount_vnd=799_000,
                     status="paid",
@@ -562,8 +565,8 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                     paid_at=now - timedelta(days=35),
                 ),
                 Payment(
-                    buyer_id=recruiter.id,
-                    subscription_id=sub_recruiter.id,
+                    buyer_id=recruiter_pro.id,
+                    subscription_id=sub_pro.id,
                     plan_code="pro",
                     amount_vnd=799_000,
                     status="paid",
@@ -573,25 +576,25 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                     paid_at=now - timedelta(days=5),
                 ),
                 Payment(
-                    buyer_id=org1.id,
-                    subscription_id=sub_org1.id,
+                    buyer_id=recruiter_basic.id,
+                    subscription_id=sub_basic.id,
                     plan_code="basic",
                     amount_vnd=299_000,
                     status="paid",
                     provider="fake",
-                    provider_ref="seed-pay-org1-curr",
+                    provider_ref="seed-pay-finnova-curr",
                     created_at=now - timedelta(days=27),
                     paid_at=now - timedelta(days=27),
                 ),
             ]
         )
 
-        # Sample unlock: recruiter unlocked sv1
+        # Sample unlock: TechCorp Vietnam unlocked sv1
         db.add(
             Unlock(
-                buyer_id=recruiter.id,
+                buyer_id=recruiter_pro.id,
                 candidate_id=candidates[0].id,
-                subscription_id=sub_recruiter.id,
+                subscription_id=sub_pro.id,
                 created_at=now - timedelta(days=2),
             )
         )
@@ -599,7 +602,9 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
         db.commit()
 
         summary = {
-            "users": 12,
+            "users": 13,
+            "admins": 2,
+            "recruiters": 3,
             "candidates": len(candidates),
             "skills": len(skills),
             "contests": 4,
@@ -608,25 +613,26 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
         }
 
     if verbose:
-        print("\n=== DANH SACH TAI KHOAN DEMO (Mat khau chung: demo1234) ===")
-        print(f"{'Email':<28} {'Vai tro':<12} {'Ghi chu'}")
-        print("-" * 78)
+        print("\n=== DANH SACH TAI KHOAN DEMO HUSTLYSPACE (Mat khau chung: demo1234) ===")
+        print(f"{'Email':<30} {'Vai tro':<12} {'Cong dang nhap':<14} {'Ghi chu'}")
+        print("-" * 96)
         rows = [
-            ("admin@contestcv.local", "admin", "Quan tri doanh thu & goi dich vu"),
-            ("recruiter@contestcv.local", "recruiter", "TechCorp Vietnam — Goi Pro dang hoat dong"),
-            ("org1@contestcv.local", "organizer", "CLB Fintech & AI — Goi Basic sap het han (con 3 ngay)"),
-            ("org2@contestcv.local", "organizer", "UX Community — Chua mua goi (thu man hinh paywall)"),
-            ("sv1@contestcv.local", "candidate", "Nguyen Minh Nhat — open_to_work, da ghim & co CV"),
-            ("sv2@contestcv.local", "candidate", "Tran Lan Anh — open_to_work, da ghim & co CV"),
-            ("sv3@contestcv.local", "candidate", "Le Quang Huy — open_to_work, da ghim & co CV"),
-            ("sv4@contestcv.local", "candidate", "Pham Thao Vy — open_to_work, da ghim"),
-            ("sv5@contestcv.local", "candidate", "Do Duc Anh — open_to_work, da ghim"),
-            ("sv6@contestcv.local", "candidate", "Vu Khanh Linh — khong open_to_work"),
-            ("sv7@contestcv.local", "candidate", "Bui Gia Bao — khong open_to_work"),
-            ("sv8@contestcv.local", "candidate", "Hoang Mai Chi — khong open_to_work"),
+            ("admin@hustlyspace.local", "admin", "/admin/login", "Thanh vien Hustlyspace — Quan tri he thong & cuoc thi"),
+            ("ops@hustlyspace.local", "admin", "/admin/login", "Thanh vien Hustlyspace — Dieu phoi & xac thuc cuoc thi"),
+            ("recruiter@hustlyspace.local", "recruiter", "/login", "TechCorp Vietnam — Doanh nghiep goi Pro"),
+            ("hr@finnova.local", "recruiter", "/login", "FinNova Labs — Doanh nghiep goi Basic (sap het han 3 ngay)"),
+            ("talent@nexgen.local", "recruiter", "/login", "NexGen Studio — Doanh nghiep chua mua goi (Paywall)"),
+            ("sv1@hustlyspace.local", "candidate", "/login", "Nguyen Minh Nhat — open_to_work, da ghim & co CV"),
+            ("sv2@hustlyspace.local", "candidate", "/login", "Tran Lan Anh — open_to_work, da ghim & co CV"),
+            ("sv3@hustlyspace.local", "candidate", "/login", "Le Quang Huy — open_to_work, da ghim & co CV"),
+            ("sv4@hustlyspace.local", "candidate", "/login", "Pham Thao Vy — open_to_work, da ghim"),
+            ("sv5@hustlyspace.local", "candidate", "/login", "Do Duc Anh — open_to_work, da ghim"),
+            ("sv6@hustlyspace.local", "candidate", "/login", "Vu Khanh Linh — khong open_to_work"),
+            ("sv7@hustlyspace.local", "candidate", "/login", "Bui Gia Bao — khong open_to_work"),
+            ("sv8@hustlyspace.local", "candidate", "/login", "Hoang Mai Chi — khong open_to_work"),
         ]
-        for email, role, note in rows:
-            print(f"{email:<28} {role:<12} {note}")
+        for email, role, portal, note in rows:
+            print(f"{email:<30} {role:<12} {portal:<14} {note}")
         print()
 
     return summary

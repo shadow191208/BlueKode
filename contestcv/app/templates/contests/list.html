@@ -5,11 +5,11 @@
   <div>
     <span class="hero-eyebrow">Khám phá · {{ status_counts.all }} cuộc thi</span>
     <h1>Danh sách cuộc thi</h1>
-    <p>Khám phá các cuộc thi sinh viên, lọc theo lĩnh vực/trạng thái và xem bảng kết quả xác thực bởi Ban tổ chức.</p>
+    <p>Khám phá các cuộc thi sinh viên, lọc theo lĩnh vực/trạng thái và xem bảng kết quả xác thực bởi Hustlyspace.</p>
   </div>
-  {% if current_user and current_user.role == 'organizer' %}
+  {% if current_user and current_user.role == 'admin' %}
     <div class="hero-actions">
-      <a href="/organizer/contests" class="btn btn-primary btn-sm">+ Quản lý cuộc thi của tôi</a>
+      <a href="/admin/contests" class="btn btn-primary btn-sm">+ Quản lý cuộc thi Hustlyspace</a>
     </div>
   {% endif %}
 </section>
@@ -89,7 +89,7 @@
             class="card card-hover comp-card"
             data-href="/contests/{{ c.id }}"
             data-title="{{ c.title }}"
-            data-org="BTC: {{ c.organizer.org_name or c.organizer.display_name }}"
+            data-org="Điều phối: {{ c.organizer.org_name or c.organizer.display_name }}"
             data-status="{{ c.status }}"
             data-status-label="{{ 'Đang mở' if c.status == 'open' else 'Đã kết thúc' }}"
             data-field="{{ c.field }}"
@@ -138,7 +138,7 @@
                 {% endif %}
               </div>
               <div class="comp-footer">
-                <span>BTC: <strong>{{ c.organizer.org_name or c.organizer.display_name }}</strong></span>
+                <span>Điều phối: <strong>{{ c.organizer.org_name or c.organizer.display_name }}</strong></span>
                 <span class="comp-footer-actions">
                   <button type="button" class="btn-link-subtle" data-drawer-open>Xem nhanh</button>
                   <a href="/contests/{{ c.id }}" class="comp-cta">Xem kết quả →</a>

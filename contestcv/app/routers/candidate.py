@@ -240,7 +240,7 @@ def pin_item(
     if not allow_pin:
         flash(
             request,
-            "Không thể ghim mục này vì Ban tổ chức cuộc thi đã tắt quyền ghim công khai.",
+            "Không thể ghim mục này vì Hustlyspace đã tắt quyền ghim công khai cho cuộc thi này.",
             "error",
         )
         ctx = _load_vault_context(db, current_user)

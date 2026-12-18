@@ -143,7 +143,7 @@ def render_template_cv(payload: dict) -> str:
             if e.get("award"):
                 parts.append(f"Giải thưởng: {e['award']}")
             if e.get("verified"):
-                parts.append("Đã xác thực bởi BTC")
+                parts.append("Đã xác thực bởi Hustlyspace")
             skills_str = f" — Kỹ năng: {', '.join(e['skills'])}" if e.get("skills") else ""
             lines.append(f"- **{e['contest']}** ({e['field']}): {', '.join(parts)}{skills_str}")
     else:
@@ -168,7 +168,7 @@ def render_template_cv(payload: dict) -> str:
     lines.append("## Tổng quan")
     lines.append(f"- Số cuộc thi đã ghim: {totals.get('contests', 0)}")
     lines.append(f"- Số giải thưởng: {totals.get('awards', 0)}")
-    lines.append(f"- Số bài thi đã xác thực bởi BTC: {totals.get('verified_entries', 0)}")
+    lines.append(f"- Số bài thi đã xác thực bởi Hustlyspace: {totals.get('verified_entries', 0)}")
 
     return "\n".join(lines).strip() + "\n"
 

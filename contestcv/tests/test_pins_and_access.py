@@ -30,8 +30,8 @@ def _login(client, email: str) -> str:
 
 def test_pin_ownership_disallow_public_pin_and_stale_cv(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
-    sv2 = db_session.scalar(select(User).where(User.email == "sv2@contestcv.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
+    sv2 = db_session.scalar(select(User).where(User.email == "sv2@hustlyspace.local"))
     disallowed_contest = db_session.scalar(select(Contest).where(Contest.allow_public_pin == False))  # noqa: E712
     assert sv1 and sv2 and disallowed_contest
 
@@ -63,7 +63,7 @@ def test_pin_ownership_disallow_public_pin_and_stale_cv(client, db_engine, db_se
     cv = db_session.scalar(select(GeneratedCV).where(GeneratedCV.candidate_id == sv1.id))
     assert cv is not None and cv.is_stale is False
 
-    csrf = _login(client, "sv1@contestcv.local")
+    csrf = _login(client, "sv1@hustlyspace.local")
 
     # 1. Cannot pin another student's entry
     r_other = client.post(
@@ -101,7 +101,7 @@ def test_pin_ownership_disallow_public_pin_and_stale_cv(client, db_engine, db_se
             "bio": "Bio mới đã cập nhật sau cuộc thi.",
             "school": "ĐH Bách khoa Hà Nội",
             "headline": "Backend & AI",
-            "contact_email": "sv1@contestcv.local",
+            "contact_email": "sv1@hustlyspace.local",
             "contact_phone": "0901000101",
             "visibility": "public",
             "open_to_work": "1",
@@ -115,26 +115,26 @@ def test_pin_ownership_disallow_public_pin_and_stale_cv(client, db_engine, db_se
 
 def test_public_profile_hides_contact_and_private_returns_404(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
-    sv2 = db_session.scalar(select(User).where(User.email == "sv2@contestcv.local"))
-    recruiter = db_session.scalar(select(User).where(User.email == "recruiter@contestcv.local"))
-    org2 = db_session.scalar(select(User).where(User.email == "org2@contestcv.local"))
-    assert sv1 and sv2 and recruiter and org2
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
+    sv2 = db_session.scalar(select(User).where(User.email == "sv2@hustlyspace.local"))
+    recruiter = db_session.scalar(select(User).where(User.email == "recruiter@hustlyspace.local"))
+    nexgen = db_session.scalar(select(User).where(User.email == "talent@nexgen.local"))
+    assert sv1 and sv2 and recruiter and nexgen
 
     # Anonymous viewer on /u/sv1: sees display name, bio, verified badge, pinned items — NO email/phone/school
     anon = client.get(f"/u/{sv1.id}")
     assert anon.status_code == 200
     assert sv1.display_name in anon.text
-    assert "Đã xác thực bởi BTC" in anon.text
-    assert "sv1@contestcv.local" not in anon.text
+    assert "Đã xác thực bởi Hustlyspace" in anon.text
+    assert "sv1@hustlyspace.local" not in anon.text
     assert "0901000101" not in anon.text
     assert "ĐH Bách khoa Hà Nội" not in anon.text
     # Disallowed/unpinned contest should not leak
     assert "Internal AI Security Cup" not in anon.text
 
-    # Access helper checks: recruiter unlocked sv1 in seed, NOT sv2; org2 unlocked nobody
+    # Access helper checks: recruiter unlocked sv1 in seed, NOT sv2; nexgen unlocked nobody
     assert can_view_contact(db_session, None, sv1) is False
-    assert can_view_contact(db_session, org2, sv1) is False
+    assert can_view_contact(db_session, nexgen, sv1) is False
     assert can_view_contact(db_session, recruiter, sv1) is True
     assert can_view_cv(db_session, recruiter, sv1) is True
     assert can_view_contact(db_session, recruiter, sv2) is False
@@ -147,13 +147,13 @@ def test_public_profile_hides_contact_and_private_returns_404(client, db_engine,
     assert can_view_public_profile(db_session, None, sv2) is False
     assert client.get(f"/u/{sv2.id}").status_code == 404
 
-    _login(client, "sv2@contestcv.local")
+    _login(client, "sv2@hustlyspace.local")
     assert client.get(f"/u/{sv2.id}").status_code == 200
 
 
 def test_bio_html_is_escaped_not_rendered(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
     p1 = db_session.get(Profile, sv1.id)
     p1.bio = "<script>alert('xss')</script>Xin chào"
     db_session.commit()

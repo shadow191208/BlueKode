@@ -4,21 +4,17 @@
 <div class="auth-wrap">
   <aside class="auth-aside">
     <div class="auth-aside-card">
-      <span class="hero-eyebrow">Hustly Showcase &amp; Talent</span>
-      <h1>Chào mừng trở lại ContestCV</h1>
-      <p>Đăng nhập để quản lý kho thành tích, tổng hợp CV từ dữ liệu đã xác thực hoặc tìm kiếm nhân tài sinh viên theo kỹ năng thật.</p>
+      <span class="hero-eyebrow">Hustlyspace · Sinh viên &amp; Doanh nghiệp</span>
+      <h1>Chào mừng trở lại hustlyspace</h1>
+      <p>Đăng nhập để quản lý kho thành tích xác thực, tổng hợp CV tự động từ dữ liệu thật hoặc săn tìm nhân tài sinh viên cho doanh nghiệp.</p>
       <ul class="auth-points">
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>Sinh viên miễn phí:</strong> ghim bài thi &amp; tạo CV tự động từ SQL</span>
+          <span><strong>Sinh viên (Miễn phí):</strong> ghim thành tích xác thực, tạo CV từ SQL &amp; ứng tuyển 1 chạm</span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>Ban tổ chức:</strong> import CSV, xác thực kết quả &amp; sản phẩm nhóm</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>Doanh nghiệp B2B:</strong> lọc kỹ năng thật, mở khóa theo hạn mức opt-in</span>
+          <span><strong>Doanh nghiệp (B2B):</strong> lọc ứng viên theo kỹ năng thực chiến, mở khóa hồ sơ &amp; đăng tin tuyển dụng</span>
         </li>
       </ul>
     </div>
@@ -26,7 +22,13 @@
 
   <section class="card auth-card">
     <h2>Đăng nhập</h2>
-    <p class="muted spaced-bottom-sm">Nhập email &amp; mật khẩu hoặc chọn nhanh tài khoản demo (<code>demo1234</code>).</p>
+    <p class="muted spaced-bottom-sm">Dành cho <strong>Sinh viên</strong> và <strong>Doanh nghiệp</strong>.</p>
+
+    {% if admin_portal_hint %}
+      <div class="alert alert-info spaced-bottom-sm">
+        <span>Bạn đang dùng tài khoản thành viên Hustlyspace? <a href="/admin/login" style="font-weight: 700; text-decoration: underline;">Chuyển sang cổng đăng nhập Admin Hustlyspace →</a></span>
+      </div>
+    {% endif %}
 
     <form method="post" action="/login">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -34,7 +36,7 @@
 
       <div class="form-group">
         <label for="email">Email</label>
-        <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" placeholder="sv1@contestcv.local" />
+        <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" placeholder="sv1@hustlyspace.local" />
       </div>
 
       <div class="form-group">
@@ -52,22 +54,24 @@
     <div class="demo-hints">
       <strong>Điền nhanh tài khoản demo (mật khẩu: <code>demo1234</code>):</strong>
       <div class="demo-hints-grid">
-        <button type="button" class="demo-chip" data-demo-email="sv1@contestcv.local" data-demo-password="demo1234">
-          <strong>Sinh viên</strong><br />sv1@contestcv.local
+        <button type="button" class="demo-chip" data-demo-email="sv1@hustlyspace.local" data-demo-password="demo1234">
+          <strong>Sinh viên</strong><br />sv1@hustlyspace.local
         </button>
-        <button type="button" class="demo-chip" data-demo-email="recruiter@contestcv.local" data-demo-password="demo1234">
-          <strong>NTD (Gói Pro)</strong><br />recruiter@contestcv.local
+        <button type="button" class="demo-chip" data-demo-email="recruiter@hustlyspace.local" data-demo-password="demo1234">
+          <strong>Doanh nghiệp (Pro)</strong><br />recruiter@hustlyspace.local
         </button>
-        <button type="button" class="demo-chip" data-demo-email="org1@contestcv.local" data-demo-password="demo1234">
-          <strong>BTC (Basic)</strong><br />org1@contestcv.local
+        <button type="button" class="demo-chip" data-demo-email="hr@finnova.local" data-demo-password="demo1234">
+          <strong>Doanh nghiệp (Basic)</strong><br />hr@finnova.local
         </button>
-        <button type="button" class="demo-chip" data-demo-email="org2@contestcv.local" data-demo-password="demo1234">
-          <strong>BTC (Paywall)</strong><br />org2@contestcv.local
-        </button>
-        <button type="button" class="demo-chip" data-demo-email="admin@contestcv.local" data-demo-password="demo1234" style="grid-column: 1 / -1;">
-          <strong>Quản trị viên (Admin)</strong> · admin@contestcv.local
+        <button type="button" class="demo-chip" data-demo-email="talent@nexgen.local" data-demo-password="demo1234">
+          <strong>Doanh nghiệp (Paywall)</strong><br />talent@nexgen.local
         </button>
       </div>
+    </div>
+
+    <div class="staff-portal-link">
+      <span>Thành viên đội ngũ quản trị <strong>hustlyspace</strong>?</span>
+      <a href="/admin/login">Đăng nhập cổng nội bộ →</a>
     </div>
   </section>
 </div>

@@ -17,7 +17,7 @@
         <div class="flex-row" style="gap: 8px; margin-bottom: 6px;">
           <h1 style="margin: 0;">{{ candidate.display_name }}</h1>
           {% if has_verified %}
-            <span class="verified-badge" title="Có thành tích đã xác thực bởi BTC">
+            <span class="verified-badge" title="Có thành tích đã xác thực bởi Hustlyspace">
               <svg viewBox="0 0 24 24" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
           {% endif %}
@@ -127,7 +127,7 @@
                   <span class="badge badge-open">Kết quả cuộc thi</span>
                 {% endif %}
                 {% if p.item.verified %}
-                  <span class="badge badge-active">Đã xác thực bởi BTC</span>
+                  <span class="badge badge-active">Đã xác thực bởi Hustlyspace</span>
                 {% endif %}
               </div>
               <h3 style="margin: 0;"><a href="/contests/{{ p.item.contest_id }}">{{ p.item.contest.title }}</a></h3>

@@ -510,3 +510,57 @@
   - Commit Bước 2: `c123179` — `feat(ui-step-2): apply Hustlyspace light/dark layout across all 22 templates, drawer, tabs & fix navbar/responsive QA issues`
   - Commit Bước 3 (bản cuối): `79ff622` — `fix(qa): preserve filters on drawer close, document Hustlyspace light/dark UI & record final QA PASS`
   - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`).
+
+
+---
+
+# Nhật Ký Tiến Trình — Tác vụ 3: 3 Vai Trò, Cổng `/admin/login` & Đồng Nhất Giao Diện Theo 3 Ảnh Mẫu
+
+## [2026-12-18 23:44] Bước 1: Bỏ vai trò Ban tổ chức & Cổng đăng nhập riêng `/admin/login` cho thành viên Hustlyspace (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Loại bỏ hoàn toàn vai trò `organizer` (Ban tổ chức) khỏi `VALID_ROLES`, `REGISTERABLE_ROLES`, `BUYER_ROLES`, form `/register`, `base.html`, `dashboard.html`, `seed.py` và toàn bộ chuỗi `Ban tổ chức` / `BTC` trên giao diện & CV. Hệ thống chỉ còn đúng **3 vai trò**: **Sinh viên** (`candidate`), **Doanh nghiệp** (`recruiter`), **Admin · Hustlyspace** (`admin`).
+  - Xóa `app/routers/organizer.py` và `app/templates/organizer/*`; tạo `app/routers/admin_contests.py` cùng `app/templates/admin/contests.html`, `app/templates/admin/contest_detail.html` để Admin Hustlyspace quản lý toàn bộ cuộc thi, nhập điểm, import CSV, xác thực (`Đã xác thực bởi Hustlyspace`) và thêm sản phẩm nhóm tại `/admin/contests*`.
+  - Xây dựng cổng đăng nhập nội bộ riêng cho thành viên Hustlyspace tại `/admin/login` (kèm alias `/hustly/login`) và template `app/templates/auth/admin_login.html`: chỉ tài khoản `role == "admin"` đăng nhập được; tài khoản Sinh viên/Doanh nghiệp bị chặn `403`; tài khoản `admin` thử đăng nhập qua `/login` công khai bị chặn `403` và hướng dẫn sang `/admin/login`; mọi truy cập `/admin*` khi chưa đăng nhập tự động chuyển hướng tới `/admin/login?next=...`.
+  - Cập nhật `scripts/seed.py` (2 thành viên Admin Hustlyspace, 3 Doanh nghiệp gồm Pro / Basic sắp hết hạn 3 ngày / chưa mua gói để test paywall, 8 Sinh viên) và toàn bộ bộ test `tests/*.py` (bổ sung test `/admin/login`, chặn `organizer`, và kiểm tra `/organizer/contests` trả `404`).
+  - Gia cố thêm `public_profile()` lọc `contest.status != "draft"` để không bao giờ lộ cuộc thi bản nháp.
+- **File đã tạo/sửa/xóa:**
+  - `contestcv/app/security.py`, `contestcv/app/main.py`, `contestcv/app/services/access.py`, `contestcv/app/services/billing.py`, `contestcv/app/services/cv_generator.py` (chỉnh sửa)
+  - `contestcv/app/routers/admin_contests.py` (tạo mới), `contestcv/app/routers/organizer.py` (xóa)
+  - `contestcv/app/routers/auth.py`, `contestcv/app/routers/admin.py`, `contestcv/app/routers/buyer.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/public.py`, `contestcv/app/routers/candidate.py` (chỉnh sửa)
+  - `contestcv/app/templates/auth/admin_login.html`, `contestcv/app/templates/admin/contests.html`, `contestcv/app/templates/admin/contest_detail.html` (tạo mới)
+  - `contestcv/app/templates/organizer/*` (xóa)
+  - `contestcv/app/templates/auth/login.html`, `contestcv/app/templates/auth/register.html`, `contestcv/app/templates/base.html`, `contestcv/app/templates/dashboard.html`, `contestcv/app/templates/admin/index.html`, `contestcv/app/templates/home.html`, `contestcv/app/templates/contests/*.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/templates/candidate/*.html`, `contestcv/app/templates/buyer/*.html`, `contestcv/app/static/app.js` (chỉnh sửa)
+  - `contestcv/scripts/seed.py`, `contestcv/tests/*.py` (chỉnh sửa; xóa `test_organizer_csv.py`, tạo `test_admin_contests_csv.py`)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.venv\Scripts\python.exe -m pytest -v` → Kết quả: `29 passed, 1 warning in 32.01s`
+  - Lệnh: `.venv\Scripts\python.exe -m scripts.seed` → Kết quả: seed thành công 13 tài khoản (2 admin Hustlyspace, 3 doanh nghiệp, 8 sinh viên), 0 lỗi.
+  - Rà soát chuỗi `Ban tổ chức`, `BTC`, `/organizer`: 0 tồn dư trong giao diện/router/service.
+
+### Kết Quả QA — Bước 1 (Lần 1)
+- **Trạng thái QA:** `FAIL` (Subagent `QA Reviewer Step 1` `6cbc17f7`)
+- **Chi tiết kiểm tra:**
+  - [x] Đúng mô hình 3 vai trò (`candidate`/`recruiter`/`admin`), 0 tồn dư `organizer`/`Ban tổ chức`/`BTC`, `/organizer/contests` trả 404
+  - [x] Cổng `/admin/login` tách biệt, CSRF 34/34 form & 25/25 POST route, `pytest` 29/29 pass, `data/app.db` không bị chạm
+  - [ ] Edge cases & bảo mật chuyển hướng trong `app/routers/auth.py`
+- **Lỗi cần sửa (QA báo):**
+  1. `[contestcv/app/routers/auth.py:210-213]` `/hustly/login` không URL-encode tham số `next` (`quote(safe, safe='/')`), làm mất phần query `&b=2` hoặc fragment.
+  2. `[contestcv/app/routers/auth.py:237-281]` `admin_login_submit` (và `login_submit`) không truyền `current_user` khi trả lỗi 400/403, khiến người dùng không phải admin đang đăng nhập nhìn thấy navbar bị đăng xuất giả và mất cảnh báo chuyển phiên.
+  3. `[contestcv/app/routers/auth.py:26-34]` `_safe_next_url` cần chặn toàn bộ ký tự điều khiển ASCII (`ord < 32` hoặc `127`) và xác minh `urlparse(next_url)` có `scheme == ""` và `netloc == ""`; đồng thời chuyển admin đã đăng nhập về `_safe_next_url(next, "/admin")` và xoay vòng `csrf_token` khi đăng nhập/chuyển tài khoản.
+- **Hành động tiếp theo:** Khắc phục triệt để cả 3 lỗi + bổ sung test hồi quy vào `tests/test_auth.py` và nộp lại QA.
+
+## [2026-12-18 23:49] Bước 1: Bỏ vai trò Ban tổ chức & Cổng đăng nhập riêng `/admin/login` (Lần 2 — Sửa lỗi QA)
+- **Trạng thái thực hiện:** Đã sửa đủ 3 lỗi QA + 2 điểm gia cố — Nộp lại QA kiểm tra
+- **Những gì đã làm:**
+  - `contestcv/app/routers/auth.py`: URL-encode `next` tại `/hustly/login` bằng `quote(safe, safe='/')`; truyền `current_user` trong các nhánh trả về lỗi 400/403 của `admin_login_submit` và `login_submit`; siết `_safe_next_url` chặn toàn bộ ký tự điều khiển ASCII (`ord < 32` hoặc `127`) và kiểm tra `urlparse(next_url)` có `scheme == ""`, `netloc == ""`; điều hướng admin đã đăng nhập về `_safe_next_url(next, "/admin")`; xoay vòng `csrf_token` mỗi khi đăng nhập/đăng ký (`_establish_session`).
+  - `contestcv/tests/test_auth.py`: bổ sung kiểm thử hồi quy cho `/hustly/login?next=/admin/contests?a=1&b=2`, `next_url` chứa ký tự điều khiển `/\t/evil.com`, giữ nguyên `current_user` khi non-admin đang đăng nhập POST lỗi vào `/admin/login`, xoay vòng CSRF token và redirect `GET /admin/login?next=/admin/contests`.
+- **Kiểm chứng kỹ thuật:**
+  - `pytest -v tests/test_auth.py` → `6 passed in 6.28s`.
+
+### Kết Quả QA — Bước 1 (Lần 2)
+- **Trạng thái QA:** `PASS` (Subagent `QA Reviewer Step 1` `6cbc17f7`)
+- **Chi tiết kiểm tra:**
+  - [x] Đúng mô hình 3 vai trò (`Sinh viên`, `Doanh nghiệp`, `Admin · Hustlyspace`), không còn `organizer`/`Ban tổ chức`/`BTC`
+  - [x] Cổng `/admin/login` tách biệt, URL-encode `/hustly/login?next=...`, `_safe_next_url` chặn ký tự điều khiển & scheme/netloc, giữ `current_user` trên lỗi 400/403, xoay vòng CSRF token
+  - [x] `pytest -v`: **`29 passed, 1 warning in 36.04s`**, `data/app.db` không đổi (`UNCHANGED=True`), 34/34 form POST có CSRF
+- **Hành động tiếp theo:** Commit & push Bước 1 lên GitHub, sau đó chuyển sang Bước 2 (đồng nhất và làm rõ ràng giao diện theo 3 ảnh mẫu).

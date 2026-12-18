@@ -34,27 +34,27 @@ def test_subscription_lifecycle_idempotency_renew_cancel_upgrade_and_failure(
     db_engine, db_session, monkeypatch
 ):
     seed_database(db_engine, verbose=False)
-    org2 = db_session.scalar(select(User).where(User.email == "org2@contestcv.local"))
-    assert org2 is not None
+    buyer_free = db_session.scalar(select(User).where(User.email == "talent@nexgen.local"))
+    assert buyer_free is not None
 
     t0 = utcnow()
 
     # 1. Failed payment does NOT activate subscription
     p_fail, sub_fail, _ = billing_service.subscribe_or_upgrade(
-        db_session, org2, "basic", provider=FakeProvider(force_fail=True), now=t0
+        db_session, buyer_free, "basic", provider=FakeProvider(force_fail=True), now=t0
     )
     assert p_fail.status == "failed"
     assert sub_fail is None
     assert (
         db_session.scalar(
-            select(Subscription).where(Subscription.buyer_id == org2.id, Subscription.status == "active")
+            select(Subscription).where(Subscription.buyer_id == buyer_free.id, Subscription.status == "active")
         )
         is None
     )
 
     # 2. Successful subscribe creates exact 30-day period
     p1 = billing_service.create_pending_payment(
-        db_session, org2, "basic", provider=FakeProvider(force_fail=False), provider_ref="idem-ref-1"
+        db_session, buyer_free, "basic", provider=FakeProvider(force_fail=False), provider_ref="idem-ref-1"
     )
     p1_conf, sub1, _ = billing_service.confirm_payment(
         db_session, "idem-ref-1", provider=FakeProvider(force_fail=False), now=t0
@@ -74,7 +74,7 @@ def test_subscription_lifecycle_idempotency_renew_cancel_upgrade_and_failure(
 
     # 4. Manual renewal while active extends seamlessly from current_period_end (+30 days -> +60 days)
     p_ren, sub_ren, _ = billing_service.renew_subscription(
-        db_session, org2, provider=FakeProvider(force_fail=False), now=t0 + timedelta(days=10)
+        db_session, buyer_free, provider=FakeProvider(force_fail=False), now=t0 + timedelta(days=10)
     )
     assert p_ren.status == "paid"
     assert sub_ren is not None
@@ -83,7 +83,7 @@ def test_subscription_lifecycle_idempotency_renew_cancel_upgrade_and_failure(
     # 5. Immediate upgrade to Pro starts new 30-day period at now
     t_up = t0 + timedelta(days=15)
     p_up, sub_pro, _ = billing_service.subscribe_or_upgrade(
-        db_session, org2, "pro", provider=FakeProvider(force_fail=False), now=t_up
+        db_session, buyer_free, "pro", provider=FakeProvider(force_fail=False), now=t_up
     )
     assert p_up.status == "paid"
     assert sub_pro is not None
@@ -92,14 +92,14 @@ def test_subscription_lifecycle_idempotency_renew_cancel_upgrade_and_failure(
     assert sub_pro.current_period_end == t_up + timedelta(days=30)
 
     # 6. Cancel at period end keeps subscription active until end of period
-    sub_canceled = billing_service.cancel_subscription(db_session, org2, now=t_up + timedelta(days=1))
+    sub_canceled = billing_service.cancel_subscription(db_session, buyer_free, now=t_up + timedelta(days=1))
     assert sub_canceled.cancel_at_period_end is True
     assert sub_canceled.status == "active"
 
     # 7. FAKE_PAYMENT_FAIL=1 env var makes default FakeProvider fail
     monkeypatch.setenv("FAKE_PAYMENT_FAIL", "1")
     p_env_fail, sub_env_fail, _ = billing_service.subscribe_or_upgrade(
-        db_session, org2, "pro", now=t_up + timedelta(days=2)
+        db_session, buyer_free, "pro", now=t_up + timedelta(days=2)
     )
     assert p_env_fail.status == "failed"
     assert sub_env_fail is None
@@ -114,7 +114,7 @@ def test_downgrade_applies_next_period_only_and_search_pagination_preserves_ampe
     from app.security import hash_password
 
     seed_database(db_engine, verbose=False)
-    recruiter = db_session.scalar(select(User).where(User.email == "recruiter@contestcv.local"))
+    recruiter = db_session.scalar(select(User).where(User.email == "recruiter@hustlyspace.local"))
     assert recruiter is not None
 
     # 1. Schedule downgrade Pro -> Basic: Pro remains active until period_end
@@ -132,7 +132,7 @@ def test_downgrade_applies_next_period_only_and_search_pagination_preserves_ampe
     sub.current_period_end = utcnow() - timedelta(minutes=10)
     db_session.commit()
 
-    csrf = _login(client, "recruiter@contestcv.local")
+    csrf = _login(client, "recruiter@hustlyspace.local")
     billing_page = client.get("/billing")
     assert billing_page.status_code == 200
     assert "Gia hạn lại gói Basic" in billing_page.text
@@ -220,52 +220,52 @@ def test_paywall_blocks_search_without_active_subscription_or_when_expired(
 ):
     seed_database(db_engine, verbose=False)
 
-    # org2 has NO subscription -> /buyer/search shows upgrade page and ZERO candidate data
-    _login(client, "org2@contestcv.local")
+    # talent@nexgen.local has NO subscription -> /buyer/search shows upgrade page and ZERO candidate data
+    _login(client, "talent@nexgen.local")
     r_no_sub = client.get("/buyer/search?skill_mode=or&page=1")
     assert r_no_sub.status_code == 200
     assert "Nâng cấp để tìm" in r_no_sub.text
     assert "Nguyễn Minh Nhật" not in r_no_sub.text
     assert "Trần Lan Anh" not in r_no_sub.text
 
-    # Expire org1's subscription -> lazy expiry blocks /buyer/search with zero candidate leak
-    org1 = db_session.scalar(select(User).where(User.email == "org1@contestcv.local"))
-    sub_org1 = db_session.scalar(
-        select(Subscription).where(Subscription.buyer_id == org1.id, Subscription.status == "active")
+    # Expire hr@finnova.local's subscription -> lazy expiry blocks /buyer/search with zero candidate leak
+    finnova = db_session.scalar(select(User).where(User.email == "hr@finnova.local"))
+    sub_finnova = db_session.scalar(
+        select(Subscription).where(Subscription.buyer_id == finnova.id, Subscription.status == "active")
     )
-    sub_org1.current_period_end = utcnow() - timedelta(hours=1)
+    sub_finnova.current_period_end = utcnow() - timedelta(hours=1)
     db_session.commit()
 
     csrf = _csrf(client.get("/dashboard").text)
     client.post("/logout", data={"csrf_token": csrf})
-    _login(client, "org1@contestcv.local")
+    _login(client, "hr@finnova.local")
 
     r_exp = client.get("/buyer/search?sort=skill_level")
     assert r_exp.status_code == 200
     assert "Nâng cấp để tìm" in r_exp.text
     assert "Nguyễn Minh Nhật" not in r_exp.text
-    db_session.refresh(sub_org1)
-    assert sub_org1.status == "expired"
+    db_session.refresh(sub_finnova)
+    assert sub_finnova.status == "expired"
 
 
 def test_unlock_rules_quota_idempotency_open_to_work_and_post_expiry_access(
     client, db_engine, db_session
 ):
     seed_database(db_engine, verbose=False)
-    org2 = db_session.scalar(select(User).where(User.email == "org2@contestcv.local"))
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
-    sv2 = db_session.scalar(select(User).where(User.email == "sv2@contestcv.local"))
-    sv3 = db_session.scalar(select(User).where(User.email == "sv3@contestcv.local"))
-    sv6 = db_session.scalar(select(User).where(User.email == "sv6@contestcv.local"))  # open_to_work=False
-    assert org2 and sv1 and sv2 and sv3 and sv6
+    nexgen = db_session.scalar(select(User).where(User.email == "talent@nexgen.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
+    sv2 = db_session.scalar(select(User).where(User.email == "sv2@hustlyspace.local"))
+    sv3 = db_session.scalar(select(User).where(User.email == "sv3@hustlyspace.local"))
+    sv6 = db_session.scalar(select(User).where(User.email == "sv6@hustlyspace.local"))  # open_to_work=False
+    assert nexgen and sv1 and sv2 and sv3 and sv6
 
     # 1. Unlock without active subscription is rejected
-    csrf = _login(client, "org2@contestcv.local")
+    csrf = _login(client, "talent@nexgen.local")
     r_denied = client.post(f"/buyer/unlock/{sv1.id}", data={"csrf_token": csrf})
     assert r_denied.status_code == 403
     assert client.get(f"/buyer/unlocked/{sv1.id}").status_code == 403
 
-    # 2. Reduce Basic plan quota to 1 for quota limit test, then org2 subscribes to Basic
+    # 2. Reduce Basic plan quota to 1 for quota limit test, then nexgen subscribes to Basic
     basic = db_session.scalar(select(Plan).where(Plan.code == "basic"))
     basic.unlock_quota = 1
     db_session.commit()
@@ -282,7 +282,7 @@ def test_unlock_rules_quota_idempotency_open_to_work_and_post_expiry_access(
     assert r_search.status_code == 200
     assert "Nguyễn Minh Nhật" in r_search.text
     assert "Vũ Khánh Linh" not in r_search.text  # sv6 not open_to_work
-    assert "sv1@contestcv.local" not in r_search.text
+    assert "sv1@hustlyspace.local" not in r_search.text
     assert "0901000101" not in r_search.text
 
     # 4. Cannot unlock candidate who is NOT open_to_work (sv6)
@@ -299,7 +299,7 @@ def test_unlock_rules_quota_idempotency_open_to_work_and_post_expiry_access(
         f"/buyer/unlock/{sv1.id}", data={"csrf_token": csrf}, follow_redirects=False
     )
     assert r_u1_again.status_code == 303
-    cnt = db_session.scalar(select(func.count(Unlock.id)).where(Unlock.buyer_id == org2.id))
+    cnt = db_session.scalar(select(func.count(Unlock.id)).where(Unlock.buyer_id == nexgen.id))
     assert cnt == 1
 
     # 6. Unlock sv2 fails because quota (1/1) is exhausted
@@ -314,29 +314,29 @@ def test_unlock_rules_quota_idempotency_open_to_work_and_post_expiry_access(
 
     r_detail = client.get(f"/buyer/unlocked/{sv1.id}")
     assert r_detail.status_code == 200
-    assert "sv1@contestcv.local" in r_detail.text
+    assert "sv1@hustlyspace.local" in r_detail.text
     assert "0901000101" in r_detail.text
     assert "ĐH Bách khoa Hà Nội" in r_detail.text
     assert "Hồ sơ đã thay đổi sau lần tạo CV này" in r_detail.text
 
-    # 8. Expire org2's subscription -> previously unlocked sv1 STILL viewable, new unlock (sv3) blocked!
-    sub_org2 = db_session.scalar(
-        select(Subscription).where(Subscription.buyer_id == org2.id, Subscription.status == "active")
+    # 8. Expire nexgen's subscription -> previously unlocked sv1 STILL viewable, new unlock (sv3) blocked!
+    sub_nexgen = db_session.scalar(
+        select(Subscription).where(Subscription.buyer_id == nexgen.id, Subscription.status == "active")
     )
-    sub_org2.current_period_end = utcnow() - timedelta(minutes=5)
+    sub_nexgen.current_period_end = utcnow() - timedelta(minutes=5)
     db_session.commit()
 
     r_still_viewable = client.get(f"/buyer/unlocked/{sv1.id}")
     assert r_still_viewable.status_code == 200
-    assert "sv1@contestcv.local" in r_still_viewable.text
+    assert "sv1@hustlyspace.local" in r_still_viewable.text
 
     r_new_blocked = client.post(f"/buyer/unlock/{sv3.id}", data={"csrf_token": csrf})
     assert r_new_blocked.status_code == 403
 
     # 9. Candidate sees who unlocked them at /me/unlocks
     client.post("/logout", data={"csrf_token": csrf})
-    _login(client, "sv1@contestcv.local")
+    _login(client, "sv1@hustlyspace.local")
     r_who = client.get("/me/unlocks")
     assert r_who.status_code == 200
-    assert "Vietnam UX Community" in r_who.text
+    assert "NexGen Studio" in r_who.text
     assert "TechCorp Vietnam" in r_who.text

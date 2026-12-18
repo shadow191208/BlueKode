@@ -79,7 +79,7 @@
       <div class="form-group">
         <label class="checkbox-row">
           <input type="checkbox" name="verified_only" value="1" {% if verified_only %}checked{% endif %} />
-          <span>Chỉ hiển thị bài đã xác thực BTC</span>
+          <span>Chỉ hiển thị bài đã xác thực Hustlyspace</span>
         </label>
       </div>
 
@@ -128,7 +128,7 @@
                   <strong style="font-size: 16px;"><a href="/u/{{ r.id }}">{{ r.display_name }}</a></strong>
                   <span class="badge badge-openwork">Open to Work</span>
                   {% if r.totals.verified_entries > 0 %}
-                    <span class="badge badge-active">Đã xác thực bởi BTC ({{ r.totals.verified_entries }})</span>
+                    <span class="badge badge-active">Đã xác thực Hustlyspace ({{ r.totals.verified_entries }})</span>
                   {% endif %}
                   {% if r.totals.awards > 0 %}
                     <span class="badge badge-winner">{{ r.totals.awards }} giải thưởng</span>

@@ -8,7 +8,7 @@ from sqlalchemy import text
 def test_home_page_renders_offline(client):
     resp = client.get("/")
     assert resp.status_code == 200
-    assert "ContestCV" in resp.text
+    assert "hustlyspace" in resp.text.lower()
     assert "http://cdn" not in resp.text
     assert "https://cdn" not in resp.text
     assert "fonts.googleapis.com" not in resp.text

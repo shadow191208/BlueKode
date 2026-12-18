@@ -42,11 +42,11 @@ def _login(client, email: str) -> str:
 
 def test_skill_stats_exact_calculations_on_pinned_only(db_session):
     pw = hash_password("password123")
-    org = User(email="o@t.local", password_hash=pw, role="organizer", display_name="Org", org_name="Org")
+    admin_user = User(email="a@t.local", password_hash=pw, role="admin", display_name="Hustly Admin", org_name="Hustlyspace")
     u1 = User(email="u1@t.local", password_hash=pw, role="candidate", display_name="SV A")
     u2 = User(email="u2@t.local", password_hash=pw, role="candidate", display_name="SV B")
     u3 = User(email="u3@t.local", password_hash=pw, role="candidate", display_name="SV C")
-    db_session.add_all([org, u1, u2, u3])
+    db_session.add_all([admin_user, u1, u2, u3])
     db_session.flush()
     db_session.add(Profile(user_id=u1.id, bio="Bio A", school="HUST", headline="Dev"))
 
@@ -56,9 +56,9 @@ def test_skill_stats_exact_calculations_on_pinned_only(db_session):
     db_session.add_all([py, sql, rust])
     db_session.flush()
 
-    c1 = Contest(organizer_id=org.id, title="Contest 1", field="AI", status="closed", allow_public_pin=True)
-    c2 = Contest(organizer_id=org.id, title="Contest 2", field="Data", status="closed", allow_public_pin=True)
-    c3 = Contest(organizer_id=org.id, title="Unpinned Contest", field="Web", status="closed", allow_public_pin=True)
+    c1 = Contest(organizer_id=admin_user.id, title="Contest 1", field="AI", status="closed", allow_public_pin=True)
+    c2 = Contest(organizer_id=admin_user.id, title="Contest 2", field="Data", status="closed", allow_public_pin=True)
+    c3 = Contest(organizer_id=admin_user.id, title="Unpinned Contest", field="Web", status="closed", allow_public_pin=True)
     db_session.add_all([c1, c2, c3])
     db_session.flush()
 
@@ -112,7 +112,7 @@ def test_skill_stats_exact_calculations_on_pinned_only(db_session):
 
 def test_cv_payload_contains_only_pinned_items(db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
     assert sv1 is not None
 
     # sv1 participated in Designathon (not pinned) and Internal AI Security Cup (disallowed & not pinned)
@@ -128,7 +128,7 @@ def test_cv_payload_contains_only_pinned_items(db_engine, db_session):
 
 def test_cv_generator_template_and_hallucinated_number_rejected(db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
     payload = cv_payload.build(db_session, sv1.id)
 
     # 1. Default template provider works offline and passes numeric grounding
@@ -172,12 +172,12 @@ def test_cv_generator_template_and_hallucinated_number_rejected(db_engine, db_se
 
 def test_cv_route_generates_incrementing_versions_and_safe_markdown(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    sv1 = db_session.scalar(select(User).where(User.email == "sv1@contestcv.local"))
+    sv1 = db_session.scalar(select(User).where(User.email == "sv1@hustlyspace.local"))
     p1 = db_session.get(Profile, sv1.id)
     p1.bio = "Tôi là sinh viên <script>alert(1)</script> yêu thích Python."
     db_session.commit()
 
-    csrf = _login(client, "sv1@contestcv.local")
+    csrf = _login(client, "sv1@hustlyspace.local")
     r_gen = client.post("/me/cv/generate", data={"csrf_token": csrf}, follow_redirects=False)
     assert r_gen.status_code == 303
     assert "version=2" in r_gen.headers["location"]

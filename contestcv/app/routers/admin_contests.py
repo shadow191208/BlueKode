@@ -1,4 +1,4 @@
-"""Organizer routes: create/edit contests, manual entries, submissions, verify, CSV import."""
+"""Hustlyspace Admin contest management: create/edit contests, entries, submissions, verify, CSV."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from app.models import (
 )
 from app.security import flash, is_safe_http_url, render_template, require_roles, verify_csrf
 
-router = APIRouter(prefix="/organizer")
+router = APIRouter(prefix="/admin")
 
 VALID_CONTEST_STATUSES = {"draft", "open", "closed"}
 VALID_SUBMISSION_KINDS = {"code", "design", "report", "other"}
@@ -81,7 +81,6 @@ def parse_skills_string(skills_str: str) -> tuple[list[tuple[str, int]], list[st
         seen[skill_name.lower()] = len(items)
         items.append((skill_name, level))
 
-    # Deduplicate case-insensitively keeping the latest specified level
     deduped: list[tuple[str, int]] = []
     for idx, pair in enumerate(items):
         if seen[pair[0].lower()] == idx:
@@ -127,12 +126,14 @@ def _upsert_entry(
     return entry
 
 
-def _get_owned_contest(db: Session, contest_id: int, organizer: User) -> Contest:
-    contest = db.get(Contest, contest_id)
+def _get_contest_or_404(db: Session, contest_id: int) -> Contest:
+    contest = db.scalar(
+        select(Contest)
+        .where(Contest.id == contest_id)
+        .options(selectinload(Contest.organizer))
+    )
     if not contest:
         raise HTTPException(status_code=404, detail="Không tìm thấy cuộc thi.")
-    if contest.organizer_id != organizer.id:
-        raise HTTPException(status_code=403, detail="Bạn chỉ có thể quản lý cuộc thi của chính mình.")
     return contest
 
 
@@ -166,10 +167,10 @@ def _render_contest_manage(
 
     return render_template(
         request,
-        "organizer/contest_detail.html",
+        "admin/contest_detail.html",
         {
-            "page_title": f"Quản lý: {contest.title} — ContestCV",
-            "active_nav": "org_contests",
+            "page_title": f"Quản lý: {contest.title} — Hustlyspace Admin",
+            "active_nav": "admin_contests",
             "contest": contest,
             "entries": entries,
             "submissions": submissions,
@@ -181,24 +182,23 @@ def _render_contest_manage(
 
 
 @router.get("/contests", response_class=HTMLResponse)
-def organizer_contests_page(
+def admin_contests_page(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
 ):
     contests = db.scalars(
         select(Contest)
-        .where(Contest.organizer_id == current_user.id)
-        .options(selectinload(Contest.entries))
+        .options(selectinload(Contest.entries), selectinload(Contest.organizer))
         .order_by(Contest.created_at.desc())
     ).all()
 
     return render_template(
         request,
-        "organizer/contests.html",
+        "admin/contests.html",
         {
-            "page_title": "Quản lý cuộc thi — ContestCV",
-            "active_nav": "org_contests",
+            "page_title": "Quản lý cuộc thi — Hustlyspace Admin",
+            "active_nav": "admin_contests",
             "contests": contests,
         },
         current_user=current_user,
@@ -209,7 +209,7 @@ def organizer_contests_page(
 def create_contest(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
     title: str = Form(""),
     field: str = Form(""),
@@ -226,17 +226,17 @@ def create_contest(
 
     if not title_clean or not field_clean:
         flash(request, "Vui lòng nhập đầy đủ tên cuộc thi và lĩnh vực.", "error")
-        return RedirectResponse("/organizer/contests", status_code=303)
+        return RedirectResponse("/admin/contests", status_code=303)
     if status_clean not in VALID_CONTEST_STATUSES:
         flash(request, "Trạng thái cuộc thi không hợp lệ.", "error")
-        return RedirectResponse("/organizer/contests", status_code=303)
+        return RedirectResponse("/admin/contests", status_code=303)
 
     try:
         sd = _parse_date(start_date)
         ed = _parse_date(end_date)
     except ValueError:
         flash(request, "Định dạng ngày không hợp lệ (cần YYYY-MM-DD).", "error")
-        return RedirectResponse("/organizer/contests", status_code=303)
+        return RedirectResponse("/admin/contests", status_code=303)
 
     contest = Contest(
         organizer_id=current_user.id,
@@ -252,17 +252,17 @@ def create_contest(
     db.commit()
 
     flash(request, f"Đã tạo cuộc thi '{contest.title}'.", "success")
-    return RedirectResponse(f"/organizer/contests/{contest.id}", status_code=303)
+    return RedirectResponse(f"/admin/contests/{contest.id}", status_code=303)
 
 
 @router.get("/contests/{contest_id}", response_class=HTMLResponse)
-def organizer_contest_detail(
+def admin_contest_detail(
     contest_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
 ):
-    contest = _get_owned_contest(db, contest_id, current_user)
+    contest = _get_contest_or_404(db, contest_id)
     return _render_contest_manage(request, db, contest, current_user)
 
 
@@ -271,7 +271,7 @@ def edit_contest(
     contest_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
     title: str = Form(""),
     field: str = Form(""),
@@ -282,21 +282,21 @@ def edit_contest(
     allow_public_pin: str | None = Form(None),
 ):
     verify_csrf(request, csrf_token)
-    contest = _get_owned_contest(db, contest_id, current_user)
+    contest = _get_contest_or_404(db, contest_id)
 
     title_clean = title.strip()
     field_clean = field.strip()
     status_clean = status.strip().lower()
     if not title_clean or not field_clean or status_clean not in VALID_CONTEST_STATUSES:
         flash(request, "Thông tin cập nhật cuộc thi không hợp lệ.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     try:
         contest.start_date = _parse_date(start_date)
         contest.end_date = _parse_date(end_date)
     except ValueError:
         flash(request, "Định dạng ngày không hợp lệ.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     contest.title = title_clean
     contest.field = field_clean
@@ -306,7 +306,7 @@ def edit_contest(
     db.commit()
 
     flash(request, "Đã cập nhật thông tin cuộc thi.", "success")
-    return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+    return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
 
 @router.post("/contests/{contest_id}/entries")
@@ -314,7 +314,7 @@ def add_or_update_entry(
     contest_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
     candidate_email: str = Form(""),
     score: str = Form("0"),
@@ -323,7 +323,7 @@ def add_or_update_entry(
     skills_text: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
-    contest = _get_owned_contest(db, contest_id, current_user)
+    contest = _get_contest_or_404(db, contest_id)
 
     email_clean = candidate_email.strip().lower()
     candidate = db.scalar(
@@ -331,7 +331,7 @@ def add_or_update_entry(
     )
     if not candidate:
         flash(request, f"Không tìm thấy tài khoản sinh viên với email '{email_clean}'.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     try:
         score_val = float(score.strip())
@@ -339,7 +339,7 @@ def add_or_update_entry(
             raise ValueError
     except ValueError:
         flash(request, "Điểm số phải là số hợp lệ.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     rank_val: int | None = None
     if rank.strip():
@@ -349,17 +349,17 @@ def add_or_update_entry(
                 raise ValueError
         except ValueError:
             flash(request, "Thứ hạng phải là số nguyên dương.", "error")
-            return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+            return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     skill_pairs, skill_errors = parse_skills_string(skills_text)
     if skill_errors:
         flash(request, " ".join(skill_errors), "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     _upsert_entry(db, contest, candidate, score_val, rank_val, award.strip() or None, skill_pairs)
     db.commit()
     flash(request, f"Đã lưu kết quả cho thí sinh {candidate.display_name}.", "success")
-    return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+    return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
 
 @router.post("/contests/{contest_id}/entries/{entry_id}/verify")
@@ -368,11 +368,11 @@ def toggle_verify_entry(
     entry_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
-    _get_owned_contest(db, contest_id, current_user)
+    _get_contest_or_404(db, contest_id)
 
     entry = db.scalar(
         select(ContestEntry).where(
@@ -386,9 +386,9 @@ def toggle_verify_entry(
     entry.verified_at = utcnow() if entry.verified else None
     db.commit()
 
-    msg = "Đã xác thực kết quả bài thi." if entry.verified else "Đã hủy trạng thái xác thực bài thi."
+    msg = "Đã xác thực kết quả bài thi bởi Hustlyspace." if entry.verified else "Đã hủy trạng thái xác thực bài thi."
     flash(request, msg, "success")
-    return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+    return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
 
 @router.post("/contests/{contest_id}/submissions")
@@ -396,7 +396,7 @@ def create_submission(
     contest_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
     entry_id: int = Form(...),
     title: str = Form(""),
@@ -407,7 +407,7 @@ def create_submission(
     member_emails: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
-    _get_owned_contest(db, contest_id, current_user)
+    _get_contest_or_404(db, contest_id)
 
     entry = db.scalar(
         select(ContestEntry).where(
@@ -416,20 +416,20 @@ def create_submission(
     )
     if not entry:
         flash(request, "Kết quả bài thi không thuộc cuộc thi này.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     title_clean = title.strip()
     url_clean = url.strip()
     kind_clean = kind.strip().lower()
     if not title_clean:
         flash(request, "Vui lòng nhập tên sản phẩm thi.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
     if kind_clean not in VALID_SUBMISSION_KINDS:
         flash(request, "Loại sản phẩm không hợp lệ.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
     if not is_safe_http_url(url_clean):
         flash(request, "Đường dẫn sản phẩm chỉ chấp nhận giao thức http:// hoặc https://.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     sub = Submission(
         entry_id=entry.id,
@@ -442,7 +442,6 @@ def create_submission(
     db.flush()
 
     member_ids_added: set[int] = set()
-    # Always attach the primary candidate of the entry
     db.add(
         SubmissionMember(
             submission_id=sub.id,
@@ -483,7 +482,7 @@ def create_submission(
         )
     else:
         flash(request, f"Đã thêm sản phẩm '{sub.title}'.", "success")
-    return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+    return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
 
 @router.post("/contests/{contest_id}/import-csv", response_class=HTMLResponse)
@@ -491,13 +490,13 @@ async def import_csv_entries(
     contest_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer")),
+    current_user: User = Depends(require_roles("admin")),
     csrf_token: str = Form(""),
     csv_file: UploadFile | None = File(None),
     csv_text: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
-    contest = _get_owned_contest(db, contest_id, current_user)
+    contest = _get_contest_or_404(db, contest_id)
 
     raw_content = ""
     if csv_file is not None and csv_file.filename:
@@ -508,14 +507,13 @@ async def import_csv_entries(
 
     if not raw_content.strip():
         flash(request, "Vui lòng chọn file CSV hoặc dán nội dung CSV.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     reader = csv.DictReader(io.StringIO(raw_content))
     if not reader.fieldnames:
         flash(request, "File CSV trống hoặc không có dòng tiêu đề.", "error")
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
-    # Normalize fieldnames to strip whitespace
     reader.fieldnames = [f.strip().lower() for f in reader.fieldnames]
     required_cols = {"candidate_email", "score"}
     if not required_cols.issubset(set(reader.fieldnames)):
@@ -524,7 +522,7 @@ async def import_csv_entries(
             "CSV cần có tối thiểu các cột: candidate_email, score (tùy chọn: rank, award, skills).",
             "error",
         )
-        return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
+        return RedirectResponse(f"/admin/contests/{contest_id}", status_code=303)
 
     success_count = 0
     errors: list[str] = []

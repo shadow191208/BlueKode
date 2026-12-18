@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body class="{% if active_nav == 'home' %}home-surface{% endif %}">
-  {% set role_labels = {'candidate': 'Sinh viên', 'organizer': 'Ban tổ chức', 'recruiter': 'Nhà tuyển dụng', 'admin': 'Quản trị viên'} %}
+  {% set role_labels = {'candidate': 'Sinh viên', 'recruiter': 'Doanh nghiệp', 'admin': 'Admin · Hustlyspace'} %}
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="/" class="brand-link" aria-label="ContestCV — Trang chủ">
@@ -41,17 +41,13 @@
             <a href="/me/vault" class="nav-link {% if active_nav == 'vault' %}active{% endif %}">Kho thành tích</a>
             <a href="/me/cv" class="nav-link {% if active_nav == 'cv' %}active{% endif %}">CV của tôi <span class="nav-badge">AI</span></a>
             <a href="/me/jobs" class="nav-link {% if active_nav == 'jobs' %}active{% endif %}">Việc làm</a>
-          {% elif current_user.role == 'organizer' %}
-            <a href="/organizer/contests" class="nav-link {% if active_nav == 'org_contests' %}active{% endif %}">QL Cuộc thi</a>
-            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Tìm hồ sơ</a>
-            <a href="/buyer/jobs" class="nav-link {% if active_nav == 'buyer_jobs' %}active{% endif %}">Tin tuyển dụng</a>
-            <a href="/billing" class="nav-link {% if active_nav == 'billing' %}active{% endif %}">Gói dịch vụ</a>
           {% elif current_user.role == 'recruiter' %}
-            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Tìm hồ sơ</a>
+            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Hustly Talent (B2B)</a>
             <a href="/buyer/jobs" class="nav-link {% if active_nav == 'buyer_jobs' %}active{% endif %}">Tin tuyển dụng</a>
             <a href="/billing" class="nav-link {% if active_nav == 'billing' %}active{% endif %}">Gói dịch vụ</a>
           {% elif current_user.role == 'admin' %}
-            <a href="/admin" class="nav-link {% if active_nav == 'admin' %}active{% endif %}">Quản trị</a>
+            <a href="/admin/contests" class="nav-link {% if active_nav == 'admin_contests' %}active{% endif %}">QL Cuộc thi</a>
+            <a href="/admin" class="nav-link {% if active_nav == 'admin' %}active{% endif %}">Quản trị Hustlyspace</a>
           {% endif %}
         {% endif %}
       </nav>
@@ -99,9 +95,14 @@
     <div class="container footer-inner">
       <span class="footer-brand">
         <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
-        ContestCV
+        hustlyspace
       </span>
-      <span>© 2026 ContestCV · Cuộc thi → CV → Tuyển dụng — Hướng 02 (Expand) cho <strong>hustlyspace</strong> · HACK@HUSTLY 2026 (chạy local, offline 100%)</span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → CV → Tuyển dụng (chạy local, offline 100%)
+        {% if not current_user or current_user.role != 'admin' %}
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        {% endif %}
+      </span>
     </div>
   </footer>
 

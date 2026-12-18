@@ -19,7 +19,7 @@ router = APIRouter(prefix="/billing")
 def billing_page(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     quota = billing_service.get_buyer_quota_summary(db, current_user)
     plans = db.scalars(
@@ -57,7 +57,7 @@ def billing_page(
 def subscribe_plan(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
     plan_code: str = Form(""),
 ):
@@ -80,7 +80,7 @@ def payment_receipt(
     provider_ref: str,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
 ):
     payment = db.scalar(
         select(Payment)
@@ -106,7 +106,7 @@ def payment_receipt(
 def renew_plan(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
@@ -125,7 +125,7 @@ def renew_plan(
 def cancel_plan(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
 ):
     verify_csrf(request, csrf_token)
@@ -147,7 +147,7 @@ def cancel_plan(
 def downgrade_plan(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles("organizer", "recruiter")),
+    current_user: User = Depends(require_roles("recruiter")),
     csrf_token: str = Form(""),
     plan_code: str = Form(""),
 ):

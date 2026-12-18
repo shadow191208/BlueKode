@@ -1,4 +1,4 @@
-"""Tests for M2: organizer contests, manual entries, verify, submissions, and CSV import."""
+"""Tests for Hustlyspace Admin contest management: contests, entries, verify, submissions, CSV."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def _csrf(html: str) -> str:
     return m.group(1)
 
 
-def _login(client, email: str, password: str = DEMO_PASSWORD) -> str:
+def _login_user(client, email: str, password: str = DEMO_PASSWORD) -> str:
     page = client.get("/login")
     token = _csrf(page.text)
     resp = client.post(
@@ -29,13 +29,26 @@ def _login(client, email: str, password: str = DEMO_PASSWORD) -> str:
     return _csrf(dash.text)
 
 
-def test_organizer_create_contest_entry_verify_and_submission(client, db_engine, db_session):
+def _login_admin(client, email: str = "admin@hustlyspace.local", password: str = DEMO_PASSWORD) -> str:
+    page = client.get("/admin/login")
+    token = _csrf(page.text)
+    resp = client.post(
+        "/admin/login",
+        data={"csrf_token": token, "email": email, "password": password},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    admin_page = client.get("/admin")
+    return _csrf(admin_page.text)
+
+
+def test_admin_create_contest_entry_verify_and_submission(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
-    csrf = _login(client, "org1@contestcv.local")
+    csrf = _login_admin(client, "admin@hustlyspace.local")
 
     # Create contest
     r_create = client.post(
-        "/organizer/contests",
+        "/admin/contests",
         data={
             "csrf_token": csrf,
             "title": "AI Builder Cup 2026",
@@ -52,10 +65,10 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
 
     # Add manual entry with skills
     r_entry = client.post(
-        f"/organizer/contests/{contest_id}/entries",
+        f"/admin/contests/{contest_id}/entries",
         data={
             "csrf_token": csrf,
-            "candidate_email": "sv1@contestcv.local",
+            "candidate_email": "sv1@hustlyspace.local",
             "score": "91.5",
             "rank": "1",
             "award": "Quán quân",
@@ -77,7 +90,7 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
 
     # Verify entry
     r_ver = client.post(
-        f"/organizer/contests/{contest_id}/entries/{entry.id}/verify",
+        f"/admin/contests/{contest_id}/entries/{entry.id}/verify",
         data={"csrf_token": csrf},
         follow_redirects=False,
     )
@@ -88,7 +101,7 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
 
     # Reject unsafe javascript: URL on submission
     r_bad_sub = client.post(
-        f"/organizer/contests/{contest_id}/submissions",
+        f"/admin/contests/{contest_id}/submissions",
         data={
             "csrf_token": csrf,
             "entry_id": str(entry.id),
@@ -103,7 +116,7 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
 
     # Create valid team submission
     r_good_sub = client.post(
-        f"/organizer/contests/{contest_id}/submissions",
+        f"/admin/contests/{contest_id}/submissions",
         data={
             "csrf_token": csrf,
             "entry_id": str(entry.id),
@@ -112,7 +125,7 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
             "url": "https://github.com/demo/smartgrader",
             "kind": "code",
             "role_text": "Leader",
-            "member_emails": "sv2@contestcv.local, sv3@contestcv.local",
+            "member_emails": "sv2@hustlyspace.local, sv3@hustlyspace.local",
         },
         follow_redirects=False,
     )
@@ -128,32 +141,29 @@ def test_organizer_create_contest_entry_verify_and_submission(client, db_engine,
     pub = client.get(f"/contests/{contest_id}")
     assert pub.status_code == 200
     assert "AI Builder Cup 2026" in pub.text
-    assert "Đã xác thực bởi BTC" in pub.text
-    assert "sv1@contestcv.local" not in pub.text
+    assert "Đã xác thực bởi Hustlyspace" in pub.text
+    assert "sv1@hustlyspace.local" not in pub.text
 
 
-def test_csv_import_valid_invalid_rows_and_cross_organizer_blocked(client, db_engine, db_session):
+def test_csv_import_valid_invalid_rows_and_non_admin_blocked(client, db_engine, db_session):
     seed_database(db_engine, verbose=False)
 
-    org1 = db_session.scalar(select(User).where(User.email == "org1@contestcv.local"))
-    org2 = db_session.scalar(select(User).where(User.email == "org2@contestcv.local"))
-    org1_contest = db_session.scalar(select(Contest).where(Contest.organizer_id == org1.id))
-    org2_contest = db_session.scalar(select(Contest).where(Contest.organizer_id == org2.id))
-    assert org1_contest is not None and org2_contest is not None
+    contest = db_session.scalar(select(Contest).order_by(Contest.id.asc()))
+    assert contest is not None
 
-    csrf = _login(client, "org1@contestcv.local")
+    csrf = _login_admin(client, "ops@hustlyspace.local")
 
     csv_payload = (
         "candidate_email,score,rank,award,skills\n"
-        "sv7@contestcv.local,89.5,2,Giải Nhì,Python:90;SQL:80\n"
-        "sv8@contestcv.local,82.0,3,,UI/UX:85\n"
+        "sv7@hustlyspace.local,89.5,2,Giải Nhì,Python:90;SQL:80\n"
+        "sv8@hustlyspace.local,82.0,3,,UI/UX:85\n"
         "unknown@example.com,99,1,Fake,Python:99\n"
-        "sv6@contestcv.local,not-a-number,4,,Python:80\n"
-        "sv5@contestcv.local,70,5,,Python:150\n"
+        "sv6@hustlyspace.local,not-a-number,4,,Python:80\n"
+        "sv5@hustlyspace.local,70,5,,Python:150\n"
     )
 
     resp = client.post(
-        f"/organizer/contests/{org1_contest.id}/import-csv",
+        f"/admin/contests/{contest.id}/import-csv",
         data={"csrf_token": csrf},
         files={"csv_file": ("results.csv", csv_payload.encode("utf-8"), "text/csv")},
     )
@@ -163,30 +173,37 @@ def test_csv_import_valid_invalid_rows_and_cross_organizer_blocked(client, db_en
     assert "not-a-number" in resp.text
     assert "0–100" in resp.text
 
-    sv7 = db_session.scalar(select(User).where(User.email == "sv7@contestcv.local"))
-    sv8 = db_session.scalar(select(User).where(User.email == "sv8@contestcv.local"))
+    sv7 = db_session.scalar(select(User).where(User.email == "sv7@hustlyspace.local"))
+    sv8 = db_session.scalar(select(User).where(User.email == "sv8@hustlyspace.local"))
     e7 = db_session.scalar(
         select(ContestEntry).where(
-            ContestEntry.contest_id == org1_contest.id, ContestEntry.candidate_id == sv7.id
+            ContestEntry.contest_id == contest.id, ContestEntry.candidate_id == sv7.id
         )
     )
     e8 = db_session.scalar(
         select(ContestEntry).where(
-            ContestEntry.contest_id == org1_contest.id, ContestEntry.candidate_id == sv8.id
+            ContestEntry.contest_id == contest.id, ContestEntry.candidate_id == sv8.id
         )
     )
     assert e7 is not None and e7.score == 89.5 and e7.award == "Giải Nhì"
     assert e8 is not None and e8.score == 82.0
 
-    # Cross-organizer import MUST be blocked with 403
-    cross = client.post(
-        f"/organizer/contests/{org2_contest.id}/import-csv",
-        data={"csrf_token": csrf, "csv_text": "candidate_email,score\nsv1@contestcv.local,90\n"},
-    )
-    assert cross.status_code == 403
 
-
-def test_candidate_blocked_from_organizer_routes(client, db_engine):
+def test_non_admin_blocked_and_old_organizer_routes_removed(client, db_engine):
     seed_database(db_engine, verbose=False)
-    _login(client, "sv1@contestcv.local")
-    assert client.get("/organizer/contests").status_code == 403
+
+    # Legacy organizer route must no longer exist
+    assert client.get("/organizer/contests").status_code == 404
+
+    # Unauthenticated access to /admin/contests redirects to dedicated /admin/login
+    r_anon = client.get("/admin/contests", follow_redirects=False)
+    assert r_anon.status_code == 303
+    assert r_anon.headers["location"].startswith("/admin/login")
+
+    # Candidate & Recruiter are blocked with 403
+    csrf_sv = _login_user(client, "sv1@hustlyspace.local")
+    assert client.get("/admin/contests").status_code == 403
+    client.post("/logout", data={"csrf_token": csrf_sv})
+
+    _login_user(client, "recruiter@hustlyspace.local")
+    assert client.get("/admin/contests").status_code == 403

@@ -29,7 +29,7 @@ def create_pending_payment(
 ) -> Payment:
     """Create a pending Payment row snapshotting plan code and price."""
     if buyer.role not in BUYER_ROLES:
-        raise ValueError("Chỉ Ban tổ chức hoặc Nhà tuyển dụng mới được đăng ký gói.")
+        raise ValueError("Chỉ Doanh nghiệp mới được đăng ký gói.")
 
     plan = db.scalar(select(Plan).where(Plan.code == plan_code, Plan.is_active == True))  # noqa: E712
     if not plan:
@@ -265,7 +265,7 @@ def unlock_candidate(
 ) -> tuple[bool, str, Unlock | None]:
     """Validate subscription/quota/open_to_work and record unlock in one transaction (idempotent)."""
     if buyer.role not in BUYER_ROLES:
-        return False, "Chỉ Ban tổ chức hoặc Nhà tuyển dụng mới được mở khóa hồ sơ.", None
+        return False, "Chỉ Doanh nghiệp mới được mở khóa hồ sơ.", None
 
     candidate = db.get(User, candidate_id)
     if not candidate or candidate.role != "candidate":

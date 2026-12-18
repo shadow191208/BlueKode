@@ -63,7 +63,7 @@
       <div class="form-group">
         <label class="checkbox-row">
           <input type="checkbox" name="open_to_work" value="1" {% if profile.open_to_work %}checked{% endif %} />
-          <span>Bật <strong>Open to Work</strong> (cho phép NTD tìm &amp; mở khóa)</span>
+          <span>Bật <strong>Open to Work</strong> (cho phép Doanh nghiệp tìm &amp; mở khóa)</span>
         </label>
       </div>
 
@@ -135,10 +135,10 @@
                   <strong>{{ e.contest.title }}</strong>
                   <span class="chip">{{ e.contest.field }}</span>
                   {% if e.verified %}
-                    <span class="badge badge-active">Đã xác thực bởi BTC</span>
+                    <span class="badge badge-active">Đã xác thực bởi Hustlyspace</span>
                   {% endif %}
                   {% if not e.contest.allow_public_pin %}
-                    <span class="badge badge-pending">BTC cấm ghim công khai</span>
+                    <span class="badge badge-pending">Hustlyspace tắt ghim công khai</span>
                   {% endif %}
                 </div>
                 <div>
@@ -239,7 +239,7 @@
                       <button type="submit" class="btn btn-outline btn-sm">Ghim cuộc thi</button>
                     </form>
                   {% else %}
-                    <span class="muted small">BTC cấm ghim</span>
+                    <span class="muted small">Hustlyspace tắt ghim</span>
                   {% endif %}
                 </div>
               </div>

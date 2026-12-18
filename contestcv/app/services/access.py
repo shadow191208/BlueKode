@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import GeneratedCV, Profile, Subscription, Unlock, User, utcnow
 
-BUYER_ROLES = {"organizer", "recruiter"}
+BUYER_ROLES = {"recruiter"}
 
 
 def get_active_subscription(
@@ -123,7 +123,7 @@ def can_unlock_candidate(
 ) -> tuple[bool, str]:
     """Check whether buyer can unlock candidate; returns (allowed, vietnamese_reason)."""
     if not buyer or buyer.role not in BUYER_ROLES:
-        return False, "Chỉ Ban tổ chức hoặc Nhà tuyển dụng mới có thể mở khóa hồ sơ."
+        return False, "Chỉ Doanh nghiệp mới có thể mở khóa hồ sơ."
     if not candidate or candidate.role != "candidate":
         return False, "Không tìm thấy hồ sơ sinh viên."
 

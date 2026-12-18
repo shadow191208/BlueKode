@@ -17,15 +17,16 @@ from app.models.users import User
 
 _ph = PasswordHasher()
 
-VALID_ROLES = {"candidate", "organizer", "recruiter", "admin"}
-REGISTERABLE_ROLES = {"candidate", "organizer", "recruiter"}
+VALID_ROLES = {"candidate", "recruiter", "admin"}
+REGISTERABLE_ROLES = {"candidate", "recruiter"}
 
 
 class AuthRequiredError(Exception):
     """Raised when an unauthenticated user accesses a protected route."""
 
-    def __init__(self, next_url: str = "/dashboard") -> None:
+    def __init__(self, next_url: str = "/dashboard", login_path: str = "/login") -> None:
         self.next_url = next_url
+        self.login_path = login_path
 
 
 def hash_password(password: str) -> str:
@@ -100,9 +101,11 @@ def get_current_user_optional(
 def get_current_user(
     request: Request, user: User | None = Depends(get_current_user_optional)
 ) -> User:
-    """Require an authenticated user; redirect to /login otherwise."""
+    """Require an authenticated user; redirect /admin* to /admin/login and others to /login."""
     if not user:
-        raise AuthRequiredError(next_url=str(request.url.path))
+        path = str(request.url.path)
+        login_path = "/admin/login" if path == "/admin" or path.startswith("/admin/") else "/login"
+        raise AuthRequiredError(next_url=path, login_path=login_path)
     return user
 
 

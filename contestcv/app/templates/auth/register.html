@@ -5,20 +5,20 @@
   <aside class="auth-aside">
     <div class="auth-aside-card">
       <span class="hero-eyebrow">Bắt đầu trong 1 phút</span>
-      <h1>Tạo tài khoản ContestCV</h1>
-      <p>Kết nối hệ sinh thái cuộc thi, Portfolio xác thực và tuyển dụng dựa trên bằng chứng năng lực thật.</p>
+      <h1>Tạo tài khoản hustlyspace</h1>
+      <p>Kết nối hệ sinh thái cuộc thi, Portfolio xác thực và tuyển dụng B2B dựa trên năng lực thực tế.</p>
       <ul class="auth-points">
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>Sinh viên luôn sử dụng <strong>miễn phí 100%</strong></span>
+          <span><strong>Sinh viên</strong> sử dụng miễn phí 100% — tự chủ chọn mục ghim &amp; tạo CV</span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>Tự chủ quyền riêng tư: chỉ hiện mục đã ghim &amp; liên hệ khi opt-in</span>
+          <span><strong>Doanh nghiệp</strong> tìm ứng viên Open to Work theo kỹ năng đã được Hustlyspace xác thực</span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>Sẵn sàng chế độ Sáng &amp; Tối đồng bộ hustlyspace</span>
+          <span>Bảo vệ quyền riêng tư: thông tin liên hệ chỉ mở khi sinh viên bật Open to Work</span>
         </li>
       </ul>
     </div>
@@ -26,7 +26,7 @@
 
   <section class="card auth-card">
     <h2>Đăng ký tài khoản</h2>
-    <p class="muted spaced-bottom-sm">Chọn vai trò phù hợp. Sinh viên luôn được sử dụng miễn phí.</p>
+    <p class="muted spaced-bottom-sm">Chọn vai trò của bạn: <strong>Sinh viên</strong> hoặc <strong>Doanh nghiệp</strong>.</p>
 
     <form method="post" action="/register">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -34,9 +34,8 @@
       <div class="form-group">
         <label for="registerRole">Vai trò</label>
         <select id="registerRole" name="role">
-          <option value="candidate" {% if form.role == 'candidate' or not form.role %}selected{% endif %}>Sinh viên (Candidate)</option>
-          <option value="organizer" {% if form.role == 'organizer' %}selected{% endif %}>Ban tổ chức cuộc thi (Organizer)</option>
-          <option value="recruiter" {% if form.role == 'recruiter' %}selected{% endif %}>Nhà tuyển dụng (Recruiter)</option>
+          <option value="candidate" {% if form.role == 'candidate' or not form.role %}selected{% endif %}>Sinh viên (Miễn phí)</option>
+          <option value="recruiter" {% if form.role == 'recruiter' %}selected{% endif %}>Doanh nghiệp (Tuyển dụng B2B)</option>
         </select>
       </div>
 
@@ -58,8 +57,8 @@
 
       <div id="orgFields" style="display: none;">
         <div class="form-group">
-          <label for="org_name">Tên tổ chức / Doanh nghiệp</label>
-          <input id="org_name" type="text" name="org_name" value="{{ form.org_name | default('') }}" />
+          <label for="org_name">Tên doanh nghiệp / Công ty</label>
+          <input id="org_name" type="text" name="org_name" value="{{ form.org_name | default('') }}" placeholder="VD: TechCorp Vietnam" />
         </div>
       </div>
 

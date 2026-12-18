@@ -15,7 +15,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.db import init_db
-from app.routers import admin, auth, billing, buyer, candidate, organizer, public
+from app.routers import admin, admin_contests, auth, billing, buyer, candidate, public
 from app.security import AuthRequiredError, flash
 from app.services.cv_generator import render_safe_markdown
 
@@ -37,7 +37,7 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
         yield
 
     application = FastAPI(
-        title="ContestCV — Cuộc thi → CV → Tuyển dụng",
+        title="hustlyspace — Cuộc thi · Portfolio · Tuyển dụng",
         lifespan=lifespan,
     )
 
@@ -51,9 +51,14 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
 
     @application.exception_handler(AuthRequiredError)
     async def _auth_required_handler(request: Request, exc: AuthRequiredError):
-        flash(request, "Vui lòng đăng nhập để tiếp tục.", "warning")
-        next_q = quote(exc.next_url or "/dashboard", safe="/")
-        return RedirectResponse(f"/login?next={next_q}", status_code=303)
+        if exc.login_path == "/admin/login":
+            flash(request, "Vui lòng đăng nhập bằng tài khoản thành viên Hustlyspace để tiếp tục.", "warning")
+            default_next = "/admin"
+        else:
+            flash(request, "Vui lòng đăng nhập để tiếp tục.", "warning")
+            default_next = "/dashboard"
+        next_q = quote(exc.next_url or default_next, safe="/")
+        return RedirectResponse(f"{exc.login_path}?next={next_q}", status_code=303)
 
     application.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 
@@ -65,11 +70,11 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
 
     application.include_router(public.router)
     application.include_router(auth.router)
-    application.include_router(organizer.router)
     application.include_router(candidate.router)
     application.include_router(billing.router)
     application.include_router(buyer.router)
     application.include_router(admin.router)
+    application.include_router(admin_contests.router)
     return application
 
 
