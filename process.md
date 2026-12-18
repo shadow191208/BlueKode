@@ -504,3 +504,9 @@
   - [x] `pytest -v`: **`28 passed, 1 warning in 31.67s`**, `DB_UNCHANGED: True`
   - [x] `git status` sạch, không chứa `.env`, secrets, `data/app.db`, `.venv` hay file tạm
 - **Ghi chú gia cố ngoài phạm vi UI:** Kiểm tra `contest.status != "draft"` trong `public_profile()` (`contestcv/app/routers/public.py`, tồn tại từ M3) có thể bổ sung ở tác vụ riêng sau này.
+- **Cập nhật GitHub (Tác vụ 2 — Bản hoàn chỉnh):**
+  - Branch: `main`
+  - Commit Bước 1: `7fd7f1e` — `feat(ui-step-1): hustlyspace light/dark design system, offline fonts, logo & theme toggle`
+  - Commit Bước 2: `c123179` — `feat(ui-step-2): apply Hustlyspace light/dark layout across all 22 templates, drawer, tabs & fix navbar/responsive QA issues`
+  - Commit Bước 3 (bản cuối): `79ff622` — `fix(qa): preserve filters on drawer close, document Hustlyspace light/dark UI & record final QA PASS`
+  - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`).
