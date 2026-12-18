@@ -8,8 +8,24 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
-from app.models import Contest, ContestEntry, EntrySkill, Submission, SubmissionMember, User
+from app.models import (
+    Contest,
+    ContestEntry,
+    EntrySkill,
+    GeneratedCV,
+    PinnedItem,
+    Profile,
+    Submission,
+    SubmissionMember,
+    User,
+)
 from app.security import get_current_user_optional, render_template
+from app.services.access import (
+    can_view_contact,
+    can_view_cv,
+    can_view_public_profile,
+    has_unlocked_candidate,
+)
 
 router = APIRouter()
 
@@ -145,6 +161,99 @@ def contest_detail(
             "contest": contest,
             "entries": entries,
             "submissions": submissions,
+        },
+        current_user=current_user,
+    )
+
+
+@router.get("/u/{candidate_id}", response_class=HTMLResponse)
+def public_profile(
+    candidate_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+):
+    candidate = db.get(User, candidate_id)
+    if not can_view_public_profile(db, current_user, candidate):
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang cá nhân.")
+
+    profile = db.get(Profile, candidate.id)
+    show_contact = can_view_contact(db, current_user, candidate)
+    show_cv = can_view_cv(db, current_user, candidate)
+
+    pins = db.scalars(
+        select(PinnedItem)
+        .where(PinnedItem.user_id == candidate.id)
+        .order_by(PinnedItem.position.asc(), PinnedItem.id.asc())
+    ).all()
+
+    pinned_items: list[dict] = []
+    for p in pins:
+        if p.item_type == "entry":
+            entry = db.scalar(
+                select(ContestEntry)
+                .where(ContestEntry.id == p.item_id, ContestEntry.candidate_id == candidate.id)
+                .options(
+                    selectinload(ContestEntry.contest),
+                    selectinload(ContestEntry.entry_skills).selectinload(EntrySkill.skill),
+                )
+            )
+            if entry and entry.contest.allow_public_pin:
+                pinned_items.append({"type": "entry", "pin": p, "item": entry})
+        elif p.item_type == "submission":
+            sub = db.scalar(
+                select(Submission)
+                .join(SubmissionMember, SubmissionMember.submission_id == Submission.id)
+                .where(Submission.id == p.item_id, SubmissionMember.user_id == candidate.id)
+                .options(
+                    selectinload(Submission.entry).selectinload(ContestEntry.contest),
+                    selectinload(Submission.members).selectinload(SubmissionMember.user),
+                )
+            )
+            if sub and sub.entry.contest.allow_public_pin:
+                my_role = next(
+                    (m.role_text for m in sub.members if m.user_id == candidate.id), ""
+                )
+                pinned_items.append({"type": "submission", "pin": p, "item": sub, "role_text": my_role})
+        elif p.item_type == "contest":
+            entry_exists = db.scalar(
+                select(ContestEntry.id).where(
+                    ContestEntry.contest_id == p.item_id,
+                    ContestEntry.candidate_id == candidate.id,
+                )
+            )
+            contest = db.get(Contest, p.item_id) if entry_exists else None
+            if contest and contest.allow_public_pin:
+                pinned_items.append({"type": "contest", "pin": p, "item": contest})
+
+    latest_cv = None
+    if show_cv:
+        latest_cv = db.scalar(
+            select(GeneratedCV)
+            .where(GeneratedCV.candidate_id == candidate.id)
+            .order_by(GeneratedCV.version.desc())
+            .limit(1)
+        )
+
+    is_buyer = bool(current_user and current_user.role in {"organizer", "recruiter"})
+    already_unlocked = bool(
+        is_buyer and has_unlocked_candidate(db, current_user.id, candidate.id)
+    )
+
+    return render_template(
+        request,
+        "public/profile.html",
+        {
+            "page_title": f"{candidate.display_name} — Hồ sơ công khai — ContestCV",
+            "active_nav": "profile",
+            "candidate": candidate,
+            "profile": profile,
+            "pinned_items": pinned_items,
+            "show_contact": show_contact,
+            "show_cv": show_cv,
+            "latest_cv": latest_cv,
+            "is_buyer": is_buyer,
+            "already_unlocked": already_unlocked,
         },
         current_user=current_user,
     )

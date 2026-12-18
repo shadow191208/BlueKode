@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
@@ -117,7 +118,7 @@ def _upsert_entry(
         entry.score = score
         entry.rank = rank
         entry.award = award or None
-        db.query(EntrySkill).filter(EntrySkill.entry_id == entry.id).delete()
+        db.execute(delete(EntrySkill).where(EntrySkill.entry_id == entry.id))
         db.flush()
 
     for skill_name, level in skill_pairs:
@@ -334,6 +335,8 @@ def add_or_update_entry(
 
     try:
         score_val = float(score.strip())
+        if not math.isfinite(score_val):
+            raise ValueError
     except ValueError:
         flash(request, "Điểm số phải là số hợp lệ.", "error")
         return RedirectResponse(f"/organizer/contests/{contest_id}", status_code=303)
@@ -542,6 +545,8 @@ async def import_csv_entries(
         score_raw = (row.get("score") or "").strip()
         try:
             score_val = float(score_raw)
+            if not math.isfinite(score_val):
+                raise ValueError
         except ValueError:
             errors.append(f"Dòng {row_num} ({email_clean}): Điểm '{score_raw}' không hợp lệ.")
             continue

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card" style="margin-bottom: 20px;">
+  <div class="section-header" style="margin-bottom: 8px;">
+    <div>
+      <div class="actions-row" style="margin-bottom: 6px;">
+        <h1 style="margin: 0;">{{ candidate.display_name }}</h1>
+        {% if profile.open_to_work %}
+          <span class="badge badge-success">Open to Work</span>
+        {% else %}
+          <span class="badge badge-neutral">Chưa tìm việc</span>
+        {% endif %}
+        {% if profile.visibility == 'private' %}
+          <span class="badge badge-warn">Trang riêng tư (chỉ bạn thấy)</span>
+        {% endif %}
+      </div>
+      {% if profile.headline %}
+        <p class="muted">{{ profile.headline }}</p>
+      {% endif %}
+    </div>
+
+    <div class="actions-row">
+      {% if current_user and current_user.id == candidate.id %}
+        <a href="/me/vault" class="btn btn-outline btn-sm">Chỉnh sửa &amp; Ghim</a>
+        <a href="/me/cv" class="btn btn-primary btn-sm">CV của tôi</a>
+      {% elif is_buyer and profile.open_to_work and not already_unlocked %}
+        <form method="post" action="/buyer/unlock/{{ candidate.id }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Mở khóa hồ sơ &amp; Liên hệ</button>
+        </form>
+      {% elif is_buyer and already_unlocked %}
+        <span class="badge badge-info">Đã mở khóa hồ sơ</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if profile.bio %}
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+      <h3>Giới thiệu</h3>
+      <p style="white-space: pre-line;">{{ profile.bio }}</p>
+    </div>
+  {% endif %}
+</section>
+
+{% if show_contact %}
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Thông tin liên hệ &amp; Học vấn (Đã mở khóa)</h2>
+  <div class="grid-3" style="margin-top: 10px;">
+    <div>
+      <div class="muted small">Trường học</div>
+      <strong>{{ profile.school or 'Chưa cập nhật' }}</strong>
+    </div>
+    <div>
+      <div class="muted small">Email liên hệ</div>
+      <strong>{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
+    </div>
+    <div>
+      <div class="muted small">Số điện thoại</div>
+      <strong>{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if show_cv and latest_cv %}
+<section class="card" style="margin-bottom: 20px;">
+  <div class="section-header" style="margin-bottom: 8px;">
+    <h2>CV tổng hợp (Phiên bản v{{ latest_cv.version }})</h2>
+    <span class="badge badge-info">Provider: {{ latest_cv.provider }}</span>
+  </div>
+  {% if latest_cv.is_stale %}
+    <div class="alert alert-warning" style="margin-bottom: 12px;">
+      <span>Cảnh báo: Hồ sơ đã thay đổi sau lần tạo CV này.</span>
+    </div>
+  {% endif %}
+  <pre style="white-space: pre-wrap; font-family: inherit;">{{ latest_cv.content_md }}</pre>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Thành tích &amp; Sản phẩm đã ghim ({{ pinned_items | length }})</h2>
+  {% if pinned_items %}
+    <div class="stack" style="margin-top: 12px;">
+      {% for p in pinned_items %}
+        <article class="card" style="padding: 16px;">
+          {% if p.type == 'entry' %}
+            <div class="actions-row" style="margin-bottom: 6px;">
+              <span class="badge badge-info">Kết quả cuộc thi</span>
+              <span class="chip">{{ p.item.contest.field }}</span>
+              {% if p.item.verified %}
+                <span class="badge badge-success">Đã xác thực bởi BTC</span>
+              {% endif %}
+            </div>
+            <h3><a href="/contests/{{ p.item.contest_id }}">{{ p.item.contest.title }}</a></h3>
+            <p class="small">
+              Điểm: <strong>{{ p.item.score }}</strong>
+              {% if p.item.rank is not none %} · Hạng: <strong>{{ p.item.rank }}</strong>{% endif %}
+              {% if p.item.award %} · Giải thưởng: <strong>{{ p.item.award }}</strong>{% endif %}
+            </p>
+            <div class="tags-row">
+              {% for es in p.item.entry_skills %}
+                <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
+              {% endfor %}
+            </div>
+          {% elif p.type == 'submission' %}
+            <div class="actions-row" style="margin-bottom: 6px;">
+              <span class="badge badge-info">Sản phẩm · {{ p.item.kind }}</span>
+              <span class="chip">{{ p.item.entry.contest.title }}</span>
+            </div>
+            <h3>{{ p.item.title }}</h3>
+            {% if p.role_text %}
+              <p class="small">Vai trò: <strong>{{ p.role_text }}</strong></p>
+            {% endif %}
+            <p class="muted">{{ p.item.description }}</p>
+            {% if p.item.url %}
+              <p class="small" style="margin-top: 6px;">
+                Liên kết: <a href="{{ p.item.url }}" target="_blank" rel="noopener noreferrer">{{ p.item.url }}</a>
+              </p>
+            {% endif %}
+          {% elif p.type == 'contest' %}
+            <div class="actions-row" style="margin-bottom: 6px;">
+              <span class="badge badge-neutral">Cuộc thi đã tham gia</span>
+              <span class="chip">{{ p.item.field }}</span>
+            </div>
+            <h3><a href="/contests/{{ p.item.id }}">{{ p.item.title }}</a></h3>
+            <p class="muted small">{{ p.item.description }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Sinh viên chưa ghim thành tích nào lên trang công khai.</p>
+  {% endif %}
+</section>
+{% endblock %}

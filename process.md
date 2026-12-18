@@ -176,3 +176,39 @@
   - [x] `pytest -v`: `12 passed`, kiểm chứng edge cases `ALL_QA_EDGE_CHECKS_PASSED`
 - **Ghi chú:** Ghi nhận gợi ý của QA kiểm tra `math.isfinite(score_val)` và dùng `delete(EntrySkill)` chuẩn 2.x ở Bước 5.
 - **Hành động tiếp theo:** Commit & Push Bước 4 (M2) lên GitHub, chuyển sang Bước 5 (M3).
+
+- **Cập nhật GitHub (Bước 4):**
+  - Branch: `main`
+  - Commit: `cc65faa` — `feat(step-4): M2 public contests, organizer management, submissions, verification and CSV import`
+  - Trạng thái push: `Thành công` (`96d4527..cc65faa main -> main`).
+
+---
+
+## [2026-12-18 22:05] Bước 5: M3 — Kho thành tích, Ghim, Trang cá nhân công khai & `services/access.py` (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Áp dụng 2 gợi ý nhỏ từ QA M2 trong `app/routers/organizer.py` (`math.isfinite(score_val)` và dùng `delete(EntrySkill)` chuẩn SQLAlchemy 2.x).
+  - Xây dựng `app/services/access.py` làm nguồn sự thật duy nhất kiểm soát quyền riêng tư, xem hồ sơ công khai, xem thông tin liên hệ/CV, paywall tìm hồ sơ (`can_search_candidates`), mở khóa, hết hạn lazy (`get_active_subscription`) và đánh dấu `mark_candidate_cvs_stale`.
+  - Xây dựng `app/routers/candidate.py` (`/me/vault`, `/me/profile`, `/me/pins`, `/me/pins/{id}/delete`, `/me/pins/{id}/move`): tự động liệt kê toàn bộ entries, submissions (qua `submission_members` gồm cả bài nhóm) và contests đã tham gia; kiểm tra quyền sở hữu trước khi ghim (403); chặn ghim cuộc thi có `allow_public_pin=False` (400 + thông báo tiếng Việt rõ ràng); sắp xếp lên/xuống; đổi bio hoặc thay đổi ghim tự động đánh dấu `generated_cvs.is_stale = True`.
+  - Cập nhật `app/routers/public.py` bổ sung `/u/{candidate_id}`: chỉ hiển thị mục đã ghim theo `position`, huy hiệu "Đã xác thực bởi BTC", ẩn email/SĐT/school nếu chưa mở khóa, trả 404 với người khác khi `visibility=private`, escape hoàn toàn HTML trong bio.
+  - Tạo giao diện `candidate/vault.html`, `public/profile.html` và bộ test `tests/test_pins_and_access.py`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/services/access.py` (tạo mới)
+  - `contestcv/app/routers/candidate.py` (tạo mới)
+  - `contestcv/app/routers/public.py`, `contestcv/app/routers/organizer.py`, `contestcv/app/main.py` (chỉnh sửa)
+  - `contestcv/app/templates/candidate/vault.html`, `contestcv/app/templates/public/profile.html` (tạo mới)
+  - `contestcv/tests/test_pins_and_access.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `15 passed in 14.59s`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 5 (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] `services/access.py` là nguồn sự thật duy nhất, không rò rỉ contact/school/CV cho bất kỳ ai chưa mở khóa (kể cả `admin` và buyer chưa mở khóa)
+  - [x] Chặn ghim mục của người khác (403) và mục thuộc cuộc thi `allow_public_pin=False` (400 + thông báo tiếng Việt)
+  - [x] Đổi bio/ghim/bỏ ghim/di chuyển đánh dấu `is_stale=True` toàn bộ CV; đồng đội ghim sản phẩm nhóm hoạt động đúng
+  - [x] `/u/{id}` trả 404 khi `visibility=private`, escape HTML hoàn toàn, offline 100%
+  - [x] `pytest -v`: `15 passed`, kiểm chứng edge cases `ALL_M3_QA_EDGE_CHECKS_PASSED`
+- **Ghi chú:** Ghi nhận 2 góp ý nhỏ của QA (`move_pin` chỉ đánh dấu stale khi vị trí đổi và tiêu đề khối liên hệ cho chính chủ trên `profile.html`) để cập nhật ở Bước 6.
+- **Hành động tiếp theo:** Commit & Push Bước 5 (M3) lên GitHub, chuyển sang Bước 6 (M4).

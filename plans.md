@@ -43,17 +43,17 @@
   - [x] Toàn bộ test M0–M2 pass và server render trang cuộc thi không lỗi.
 
 ### Bước 5: M3 — Kho thành tích, Ghim, Trang cá nhân công khai & `services/access.py`
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Xây dựng nguồn sự thật duy nhất về quyền truy cập (`app/services/access.py`), trang kho thành tích của sinh viên (tự động tổng hợp `contest_entries`, `submissions` qua `submission_members`, và cuộc thi đã tham gia), chức năng ghim/bỏ ghim/sắp xếp lên-xuống, cập nhật hồ sơ (`bio`, `school`, `headline`, `contact_*`, `visibility`, `open_to_work`), đánh dấu `is_stale` cho CV, và trang cá nhân công khai `/u/{id}`.
 - **Phạm vi file:** `contestcv/app/services/access.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/candidate/*`, `contestcv/app/templates/public/profile.html`, `contestcv/tests/test_pins_and_access.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Không ghim được mục không thuộc về mình; không ghim được mục thuộc cuộc thi có `allow_public_pin=False` (báo lỗi tiếng Việt rõ ràng).
-  - [ ] Đổi bio hoặc thay đổi mục ghim đánh dấu mọi `generated_cvs` của sinh viên thành `is_stale=True`.
-  - [ ] `/u/{id}` chỉ hiển thị mục đã ghim theo `position`, huy hiệu "Đã xác thực bởi BTC", không lộ email/SĐT/school khi chưa mở khóa, và trả 404 với người khác khi `visibility=private`.
-  - [ ] Toàn bộ test M0–M3 pass.
+  - [x] Không ghim được mục không thuộc về mình; không ghim được mục thuộc cuộc thi có `allow_public_pin=False` (báo lỗi tiếng Việt rõ ràng).
+  - [x] Đổi bio hoặc thay đổi mục ghim đánh dấu mọi `generated_cvs` của sinh viên thành `is_stale=True`.
+  - [x] `/u/{id}` chỉ hiển thị mục đã ghim theo `position`, huy hiệu "Đã xác thực bởi BTC", không lộ email/SĐT/school khi chưa mở khóa, và trả 404 với người khác khi `visibility=private`.
+  - [x] Toàn bộ test M0–M3 pass.
 
 ### Bước 6: M4 — `skill_stats`, `cv_payload`, `cv_generator` (template + llm + kiểm tra) & Trang CV
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Triển khai thống kê kỹ năng bằng SQL/Python chỉ trên mục đã ghim, dựng JSON payload CV, bộ sinh CV `template` (offline mặc định) + `llm` (tùy chọn `CV_PROVIDER=llm` + `ANTHROPIC_API_KEY` + fallback), trình kiểm tra số liệu đầu ra ngăn LLM bịa số, bộ render Markdown an toàn (chống XSS), và giao diện `/me/cv` kèm lịch sử phiên bản.
 - **Phạm vi file:** `contestcv/app/services/skill_stats.py`, `contestcv/app/services/cv_payload.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/templates/candidate/cv.html`, `contestcv/tests/test_cv_and_stats.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
