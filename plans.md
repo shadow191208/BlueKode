@@ -25,16 +25,16 @@
   - [x] `pytest` smoke test pass và khởi động server thực tế trả HTTP 200 tại `http://127.0.0.1:8000/`.
 
 ### Bước 3: M1 — Mô hình dữ liệu đầy đủ, `seed.py`, Auth, Phân quyền & CSRF
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Triển khai toàn bộ 17 bảng SQLAlchemy 2.x (`Mapped[]`) kèm index/unique/partial unique index, hệ thống băm mật khẩu Argon2 (>= 8 ký tự), session cookie ký bằng `SECRET_KEY`, CSRF bảo vệ mọi form POST, phân quyền theo 4 vai trò (`candidate`/`organizer`/`recruiter`/`admin`), trang đăng ký/đăng nhập/dashboard và script `scripts/seed.py` chạy lại được.
 - **Phạm vi file:** `contestcv/app/models/*`, `contestcv/app/security.py`, `contestcv/app/routers/auth.py`, `contestcv/scripts/seed.py`, `contestcv/app/templates/auth/*`, `contestcv/app/templates/dashboard.html`, `contestcv/tests/test_auth.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Đủ 17 bảng đúng mục 5 đặc tả, có index cho khóa ngoại và cột hay lọc, partial unique index cho 1 active subscription/buyer.
-  - [ ] `scripts/seed.py` chạy lại được (xóa & tạo lại DB) với đủ số lượng tài khoản, kỹ năng, cuộc thi (1 cái `allow_public_pin=False`), entry, submission (có bài nhóm), pin, CV, tin tuyển dụng, gói Basic/Pro, subscription và payment mẫu; in bảng tài khoản demo (`demo1234`).
-  - [ ] Test pass: đăng ký (candidate có bio), đăng nhập, mật khẩu < 8 ký tự bị từ chối, CSRF chặn POST thiếu/sai token, phân quyền chặn sai vai trò.
+  - [x] Đủ 17 bảng đúng mục 5 đặc tả, có index cho khóa ngoại và cột hay lọc, partial unique index cho 1 active subscription/buyer.
+  - [x] `scripts/seed.py` chạy lại được (xóa & tạo lại DB) với đủ số lượng tài khoản, kỹ năng, cuộc thi (1 cái `allow_public_pin=False`), entry, submission (có bài nhóm), pin, CV, tin tuyển dụng, gói Basic/Pro, subscription và payment mẫu; in bảng tài khoản demo (`demo1234`).
+  - [x] Test pass: đăng ký (candidate có bio), đăng nhập, mật khẩu < 8 ký tự bị từ chối, CSRF chặn POST thiếu/sai token, phân quyền chặn sai vai trò.
 
 ### Bước 4: M2 — Cuộc thi, Entry, Submission, Import CSV & Xác thực (Organizer)
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Xây dựng danh sách & chi tiết cuộc thi công khai, cùng luồng đầy đủ cho Organizer: tạo/sửa cuộc thi, nhập kết quả thủ công kèm kỹ năng (`entry_skills`), thêm sản phẩm thi & thành viên nhóm (`submissions`, `submission_members`, kiểm tra URL `http://`/`https://`), xác thực entry (`verified`), và import CSV kèm báo cáo lỗi từng dòng.
 - **Phạm vi file:** `contestcv/app/routers/organizer.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/contests/*`, `contestcv/app/templates/organizer/*`, `contestcv/tests/test_organizer_csv.py`
 - **Tiêu chí hoàn thành (QA Criteria):**

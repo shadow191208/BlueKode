@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Bảng điều khiển — {{ current_user.display_name }}</h1>
+    <p class="muted">
+      Vai trò: <span class="badge badge-info">{{ current_user.role }}</span>
+      {% if current_user.org_name %} · Tổ chức: <strong>{{ current_user.org_name }}</strong>{% endif %}
+    </p>
+  </div>
+</section>
+
+{% if current_user.role == 'candidate' %}
+  <div class="grid-3">
+    <div class="card">
+      <h3>Kho thành tích &amp; Ghim</h3>
+      <p class="muted">Xem toàn bộ kết quả cuộc thi, sản phẩm thi và chọn mục ghim lên trang cá nhân.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/me/vault" class="btn btn-primary btn-sm">Mở kho thành tích</a>
+        <a href="/u/{{ current_user.id }}" class="btn btn-outline btn-sm">Trang công khai</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>CV của tôi</h3>
+      <p class="muted">Tổng hợp CV từ mục đã ghim và bio. Theo dõi lịch sử phiên bản CV.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/me/cv" class="btn btn-primary btn-sm">Quản lý CV</a>
+        <a href="/me/unlocks" class="btn btn-outline btn-sm">Ai đã mở khóa tôi</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Việc làm phù hợp</h3>
+      <p class="muted">Xem danh sách việc làm được xếp hạng theo kỹ năng đã chứng minh và ứng tuyển.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/me/jobs" class="btn btn-primary btn-sm">Xem gợi ý việc làm</a>
+      </div>
+    </div>
+  </div>
+{% elif current_user.role == 'organizer' %}
+  <div class="grid-3">
+    <div class="card">
+      <h3>Quản lý cuộc thi</h3>
+      <p class="muted">Tạo cuộc thi, nhập kết quả thủ công hoặc import CSV và xác thực bài thi.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/organizer/contests" class="btn btn-primary btn-sm">Cuộc thi của tôi</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tìm hồ sơ &amp; Mở khóa</h3>
+      <p class="muted">Lọc ứng viên <code>open_to_work</code> theo kỹ năng thực chiến (yêu cầu gói còn hạn).</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm hồ sơ</a>
+        <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tin tuyển dụng</h3>
+      <p class="muted">Đăng tin tuyển dụng kèm kỹ năng yêu cầu và quản lý danh sách ứng viên.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/buyer/jobs" class="btn btn-primary btn-sm">Quản lý tin</a>
+      </div>
+    </div>
+  </div>
+{% elif current_user.role == 'recruiter' %}
+  <div class="grid-3">
+    <div class="card">
+      <h3>Tìm &amp; Lọc hồ sơ</h3>
+      <p class="muted">Lọc ứng viên <code>open_to_work</code> theo kỹ năng, giải thưởng, xác thực BTC và mở khóa liên hệ.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm hồ sơ</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tin tuyển dụng</h3>
+      <p class="muted">Tạo tin tuyển dụng với mức kỹ năng tối thiểu để hệ thống so khớp tự động.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/buyer/jobs" class="btn btn-primary btn-sm">Quản lý tin</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Gói dịch vụ &amp; Thanh toán</h3>
+      <p class="muted">Xem gói hiện tại, hạn mức mở khóa trong kỳ, gia hạn hoặc nâng cấp gói.</p>
+      <div class="actions-row" style="margin-top: 12px;">
+        <a href="/billing" class="btn btn-primary btn-sm">Quản lý gói</a>
+      </div>
+    </div>
+  </div>
+{% elif current_user.role == 'admin' %}
+  <div class="card">
+    <h3>Khu vực Quản trị hệ thống</h3>
+    <p class="muted">Theo dõi doanh thu theo tháng, số đăng ký đang hoạt động theo gói, đăng ký sắp hết hạn và cấu hình gói.</p>
+    <div class="actions-row" style="margin-top: 12px;">
+      <a href="/admin" class="btn btn-primary">Mở trang Quản trị</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

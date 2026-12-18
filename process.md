@@ -96,3 +96,41 @@
   - [x] `.gitignore` chặn sạch `.venv/`, `data/app.db`, `__pycache__/`, `.pytest_cache/`
 - **Ghi chú:** Ghi nhận gợi ý của QA về `monkeypatch.setattr(app_main, "init_db", ...)` để hoàn thiện ở Bước 3 (M1).
 - **Hành động tiếp theo:** Commit & Push Bước 2 (M0) lên GitHub, chuyển sang Bước 3 (M1).
+
+- **Cập nhật GitHub (Bước 2):**
+  - Branch: `main`
+  - Commit: `e10450b` — `feat(step-2): M0 contestcv skeleton, config, SQLite PRAGMA, offline UI and smoke tests`
+  - Trạng thái push: `Thành công` (`ee5399f..e10450b main -> main`).
+
+---
+
+## [2026-12-18 21:50] Bước 3: M1 — Mô hình dữ liệu đầy đủ, `seed.py`, Auth, Phân quyền & CSRF (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Xây dựng đủ 17 bảng SQLAlchemy 2.x (`Mapped[]`) kèm khóa ngoại, index, unique constraints và partial unique index cho 1 active subscription/buyer (`users`, `profiles`, `skills`, `contests`, `contest_entries`, `entry_skills`, `submissions`, `submission_members`, `pinned_items`, `generated_cvs`, `job_postings`, `job_posting_skills`, `applications`, `plans`, `subscriptions`, `payments`, `unlocks`).
+  - Xây dựng `app/security.py`: băm mật khẩu Argon2, session auth, CSRF verification cho mọi form POST, flash message, kiểm tra URL `http://`/`https://`, dependency `require_roles`.
+  - Xây dựng `app/routers/auth.py` (`/register`, `/login`, `/logout`, `/dashboard`) cùng các trang HTML tiếng Việt (`auth/login.html`, `auth/register.html`, `dashboard.html`).
+  - Xây dựng `scripts/seed.py` chạy lại được (xóa & tạo lại DB) với 1 admin, 2 organizer (1 gói Basic sắp hết hạn, 1 chưa đăng ký gói), 1 recruiter (gói Pro), 8 candidate (5 `open_to_work`), 12 kỹ năng, 4 cuộc thi (1 cái `allow_public_pin=False`), 5–7 entries/cuộc thi, submissions có bài nhóm, pins, CV mẫu, 4 tin tuyển dụng, 2 gói Basic/Pro và payments mẫu; in bảng tài khoản demo (`demo1234`).
+  - Bổ sung bộ test M1 (`tests/test_auth.py`) và cập nhật `tests/test_smoke.py` theo góp ý QA Bước 2.
+- **File đã tạo/sửa:**
+  - `contestcv/app/models/users.py`, `contests.py`, `submissions.py`, `pins.py`, `cvs.py`, `jobs.py`, `billing.py`, `__init__.py` (tạo mới / cập nhật)
+  - `contestcv/app/security.py` (tạo mới)
+  - `contestcv/app/routers/auth.py` (tạo mới)
+  - `contestcv/app/main.py`, `contestcv/app/routers/public.py` (chỉnh sửa)
+  - `contestcv/app/templates/auth/login.html`, `register.html`, `contestcv/app/templates/dashboard.html` (tạo mới)
+  - `contestcv/scripts/__init__.py`, `contestcv/scripts/seed.py` (tạo mới)
+  - `contestcv/tests/test_auth.py` (tạo mới), `contestcv/tests/test_smoke.py` (chỉnh sửa)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `9 passed in 7.83s`.
+  - Lệnh: `.\.venv\Scripts\python.exe -m scripts.seed` → Kết quả: tạo `data/app.db` thành công và in đủ 12 tài khoản demo.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 3 (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] Đủ 17 bảng, khóa ngoại, index, unique constraints và partial unique index biên dịch tốt trên cả SQLite và PostgreSQL
+  - [x] `scripts/seed.py` idempotent, đủ số lượng dữ liệu mẫu mục 9, in bảng 12 tài khoản demo
+  - [x] Bảo mật Argon2id, CSRF cho mọi POST, chặn tự đăng ký `admin`, `require_roles` hoạt động chính xác, không log mật khẩu, offline 100%
+  - [x] `pytest -v`: `9 passed in 6.79s`; live HTTP `/`, `/login`, `/register`, `/dashboard` pass
+- **Ghi chú:** Ghi nhận 2 gợi ý nhỏ của QA (`safe_next` chặn `\`/`\r`/`\n` và `index=True` cho `pending_plan_id`) để bổ sung ngay ở Bước 4.
+- **Hành động tiếp theo:** Commit & Push Bước 3 (M1) lên GitHub, chuyển sang Bước 4 (M2).

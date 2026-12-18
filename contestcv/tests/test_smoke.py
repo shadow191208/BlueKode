@@ -30,13 +30,12 @@ def test_sqlite_foreign_keys_pragma_enabled(db_session):
 
 
 def test_test_client_does_not_touch_default_db(monkeypatch, db_engine):
-    import app.db as app_db
+    import app.main as app_main
     from fastapi.testclient import TestClient
-    from app.main import create_app
 
     called = []
-    monkeypatch.setattr(app_db, "init_db", lambda *a, **kw: called.append((a, kw)))
-    app = create_app(db_engine=db_engine, init_database=False)
+    monkeypatch.setattr(app_main, "init_db", lambda *a, **kw: called.append((a, kw)))
+    app = app_main.create_app(db_engine=db_engine, init_database=False)
     with TestClient(app) as c:
         assert c.get("/").status_code == 200
     assert called == []

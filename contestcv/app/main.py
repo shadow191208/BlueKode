@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import Engine
@@ -13,7 +15,8 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.db import init_db
-from app.routers import public
+from app.routers import auth, public
+from app.security import AuthRequiredError, flash
 
 APP_DIR = Path(__file__).resolve().parent
 
@@ -45,6 +48,12 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
         https_only=False,
     )
 
+    @application.exception_handler(AuthRequiredError)
+    async def _auth_required_handler(request: Request, exc: AuthRequiredError):
+        flash(request, "Vui lòng đăng nhập để tiếp tục.", "warning")
+        next_q = quote(exc.next_url or "/dashboard", safe="/")
+        return RedirectResponse(f"/login?next={next_q}", status_code=303)
+
     application.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 
     templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
@@ -53,6 +62,7 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
     application.state.templates = templates
 
     application.include_router(public.router)
+    application.include_router(auth.router)
     return application
 
 
