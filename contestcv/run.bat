@@ -4,7 +4,7 @@ cd /d "%~dp0"
 set SQLALCHEMY_DISABLE_CYEXTENSION=1
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [ContestCV] Tao moi truong ao Python (.venv)...
+    echo [ContestCV] Tao moi truong ao Python .venv ...
     python -m venv .venv
     if errorlevel 1 (
         echo [ContestCV] Khong tim thay Python 3.11+. Vui long cai Python truoc.
@@ -23,7 +23,7 @@ if not exist "data" mkdir data
 
 if not exist "data\app.db" (
     if exist "scripts\seed.py" (
-        echo [ContestCV] Khoi tao du lieu mau (scripts/seed.py)...
+        echo [ContestCV] Khoi tao du lieu mau tu scripts/seed.py ...
         ".venv\Scripts\python.exe" -m scripts.seed
         if errorlevel 1 exit /b 1
     )

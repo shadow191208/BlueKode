@@ -392,3 +392,18 @@
   - Branch: `main`
   - Commit: `01d8eb7` — `feat(step-9): M7 admin dashboard, monthly revenue, contestcv README & DECISIONS, E2E tests and final QA PASS`
   - Trạng thái push: `Thành công` (`36deec2..01d8eb7 main -> main`).
+
+---
+
+## [2026-12-18 22:50] Kiểm thử & chạy thực tế `contestcv/run.bat` (Khắc phục lỗi cú pháp Batch)
+- **Trạng thái thực hiện:** Đã sửa lỗi và khởi chạy thành công — Server đang chạy tại `http://127.0.0.1:8000`
+- **Vấn đề gặp phải & cách xử lý:**
+  - Khi chạy `cmd /c "d:\BlueKode\contestcv\run.bat"`, Windows CMD báo lỗi `... was unexpected at this time.` do dòng `echo` trong 2 khối `if not exist (...)` chứa dấu ngoặc đơn `(.venv)` và `(scripts/seed.py)` chưa thoát, làm đóng khối `if` sớm.
+  - Đã sửa 2 dòng `echo` trong `contestcv/run.bat` bỏ dấu ngoặc đơn bên trong khối `if`.
+- **File đã tạo/sửa:**
+  - `contestcv/run.bat` (chỉnh sửa)
+  - `process.md` (ghi nối tiếp)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `27 passed, 1 warning in 25.67s`.
+  - Lệnh: `cmd /c "d:\BlueKode\contestcv\run.bat"` → Kết quả: Uvicorn khởi động thành công tại `http://127.0.0.1:8000` (đang chạy nền).
+  - Kiểm thử HTTP trực tiếp cả 4 vai trò (`sv1`, `org1`, `org2`, `recruiter`, `admin`), trang công khai (`/`, `/contests`, `/contests/1`, `/u/5`, `/login`, `/register`, `/static/*`), phân quyền `403` (`/admin`, `/organizer/contests`), paywall `org2` (`paywall=True`) và tìm hồ sơ `recruiter` (`has_candidates=True`) → Tất cả đạt đúng mã trạng thái mong đợi.
