@@ -620,3 +620,25 @@
   - [x] Chống rò rỉ dữ liệu bản nháp (`draft`) & quyền riêng tư trên `/u/{id}`, `/buyer/search?q=...`, `skill_stats.py`, `cv_payload.py`
   - [x] `pytest -v`: **`30 passed, 1 warning in 15.09s`**, `data/app.db` không đổi; `node --check app.js` pass; 100% offline
 - **Hành động tiếp theo:** Commit & push Bước 2 lên GitHub, sau đó thực hiện Bước 3 (cập nhật tài liệu & QA tổng thể lần cuối).
+- **Cập nhật GitHub (Bước 2 — PASS):**
+  - Branch: `main`
+  - Commit: `734c496` — `feat(step-2): unify clear Hustlyspace UI across light/dark modes matching 3 reference images & enforce draft isolation`
+  - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`)
+
+---
+
+## [2026-12-19 00:12] Bước 3: Cập nhật tài liệu & QA tổng thể cuối Tác vụ 3 (Lần 1)
+- **Trạng thái thực hiện:** Đã cập nhật toàn bộ tài liệu dự án — Chờ QA tổng thể cuối tác vụ
+- **Những gì đã làm:**
+  - Cập nhật `contestcv/README.md`, `contestcv/DECISIONS.md`, và `README.md` gốc đồng bộ hoàn toàn với mô hình 3 vai trò (`Sinh viên`, `Doanh nghiệp`, `Admin · Hustlyspace`), cổng đăng nhập nội bộ `/admin/login`, khu vực quản lý cuộc thi `/admin/contests*`, danh sách 13 tài khoản demo mới (`@hustlyspace.local`, `hr@finnova.local`, `talent@nexgen.local`), cơ chế ẩn cuộc thi `draft`, và hệ thống giao diện đồng nhất 3 ảnh mẫu ở cả Sáng & Tối.
+- **File đã chỉnh sửa:**
+  - `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`
+
+### Kết Quả QA Tổng Thể — Tác Vụ 3 (Bước 3)
+- **Trạng thái QA:** `PASS` (Subagent `Final QA Reviewer Task 3` `c1635090`)
+- **Chi tiết kiểm tra thực tế:**
+  - [x] Tài liệu `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md` khớp 100% với kiến trúc 3 vai trò (`Sinh viên`, `Doanh nghiệp`, `Admin · Hustlyspace`), cổng `/admin/login` (`/hustly/login`), `/admin/contests*` và 13 tài khoản demo mới; 0 tồn dư `organizer`/`BTC`/`admin@contestcv.local`.
+  - [x] `pytest -v`: **`30 passed, 1 warning in 17.42s`**, `contestcv/data/app.db` không bị chỉnh sửa trong quá trình chạy test.
+  - [x] `node --check contestcv/app/static/app.js` → exit `0`; 34/34 form POST có `csrf_token`; 0 URL CDN ngoài (`100% offline`).
+  - [x] Route probe thực tế: `/`, `/contests`, `/contests/1`, `/u/6`, `/login`, `/register`, `/admin/login` trả `200`; `/hustly/login`, `/admin`, `/admin/contests` chuyển hướng `303` sang `/admin/login?next=...`; `/organizer/contests` trả `404`.
+  - [x] `git status` & `.gitignore` sạch, không chứa `.env`, secrets, `data/app.db`, `.venv` hay file tạm.

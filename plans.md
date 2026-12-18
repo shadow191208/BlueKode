@@ -139,7 +139,7 @@
 
 - **Tác vụ:** Bỏ vai trò Ban tổ chức (chỉ còn 3 vai trò: **Sinh viên**, **Doanh nghiệp**, **Admin là Hustlyspace**), xây dựng cổng đăng nhập riêng `/admin/login` dành cho các thành viên Hustlyspace (admin), chuyển quản lý cuộc thi về Admin Hustlyspace (`/admin/contests*`), và làm giao diện web rõ ràng, đồng nhất trực tiếp với 3 ảnh mẫu của người dùng ở cả chế độ Sáng & Tối.
 - **Ngày tạo:** 2026-12-18
-- **Trạng thái tổng thể:** Đang thực hiện
+- **Trạng thái tổng thể:** Hoàn thành
 
 ## Danh Sách Các Bước
 
@@ -166,10 +166,10 @@
   - [x] Toàn bộ `pytest` pass 100%.
 
 ### Bước 3: QA tổng thể (đối chiếu trực quan 3 ảnh mẫu), cập nhật tài liệu & đồng bộ GitHub
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Chạy kiểm định QA độc lập (subagent `QA Reviewer`) rà soát toàn bộ logic 3 vai trò, cổng `/admin/login`, kiểm thử trực quan đối chiếu 3 ảnh mẫu, cập nhật `contestcv/README.md`, `contestcv/DECISIONS.md` và `README.md`, ghi nhật ký đầy đủ và push bản cuối lên GitHub.
 - **Phạm vi file:** `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `plans.md`, `process.md`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Subagent `QA Reviewer` độc lập kết luận `PASS` cho cả backend (3 vai trò, `/admin/login`, quyền riêng tư, CSRF, paywall, CSV, CV) và giao diện (so sánh trực quan với 3 ảnh mẫu).
-  - [ ] Tài liệu cập nhật khớp 100% với mô hình 3 vai trò và cổng `/admin/login`.
-  - [ ] Toàn bộ thay đổi (kèm `plans.md`, `process.md`) đã được commit & push lên `https://github.com/shadow191208/BlueKode.git`.
+  - [x] Subagent `QA Reviewer` độc lập kết luận `PASS` cho cả backend (3 vai trò, `/admin/login`, quyền riêng tư, CSRF, paywall, CSV, CV) và giao diện (so sánh trực quan với 3 ảnh mẫu).
+  - [x] Tài liệu cập nhật khớp 100% với mô hình 3 vai trò và cổng `/admin/login`.
+  - [x] Toàn bộ thay đổi (kèm `plans.md`, `process.md`) đã được commit & push lên `https://github.com/shadow191208/BlueKode.git`.

@@ -61,11 +61,10 @@ Bản dựng ứng dụng web chạy hoàn toàn trên máy cá nhân (**offline
   2. **Kiểm soát quyền riêng tư tập trung (`services/access.py`):** Chỉ mục đã ghim + bio hiển thị công khai tại `/u/{id}`; email/SĐT/trường học và bản CV đầy đủ chỉ mở cho bên mua đã mở khóa khi ứng viên bật `open_to_work`.
   3. **Paywall & Hạn mức gói theo tháng (`services/billing.py`, `services/payments.py`):** Cổng thanh toán giả `FakeProvider` (idempotent theo `provider_ref`), gói Basic/Pro, kiểm tra hết hạn lazy, giới hạn tìm kiếm và mở khóa trong một transaction.
   4. **So khớp việc làm (`services/matching.py`):** Tính điểm phù hợp theo kỹ năng yêu cầu & `min_level`, gợi ý việc làm theo thứ tự giảm dần và cho phép ứng tuyển 1 lần/tin.
-- **4 vai trò đầy đủ:**
+- **3 vai trò gọn rõ (bỏ vai trò Ban tổ chức riêng):**
   - **Sinh viên (`candidate`):** Kho thành tích tự động, ghim/bỏ ghim/sắp xếp, bật `open_to_work`, sinh & xem lịch sử phiên bản CV, xem ai đã mở khóa hồ sơ, xem gợi ý việc làm & ứng tuyển.
-  - **Ban tổ chức (`organizer`):** Tạo/quản lý cuộc thi, nhập kết quả thủ công & import CSV có báo cáo lỗi, thêm sản phẩm (hỗ trợ nhóm), xác thực bài thi; đồng thời có thể mua gói để tìm/mở khóa hồ sơ & đăng tin tuyển dụng.
-  - **Nhà tuyển dụng (`recruiter`):** Đăng ký gói theo tháng, tìm/lọc/sắp xếp hồ sơ `open_to_work`, mở khóa trong hạn mức, đăng tin tuyển dụng & quản lý trạng thái ứng viên.
-  - **Quản trị (`admin`):** Theo dõi tổng quan, doanh thu theo tháng, số đăng ký đang hoạt động theo gói, danh sách đăng ký sắp hết hạn trong 7 ngày và điều chỉnh giá/hạn mức gói.
+  - **Doanh nghiệp (`recruiter`):** Đăng ký gói theo tháng (Basic/Pro), tìm/lọc/sắp xếp hồ sơ `open_to_work` trên **Hustly Talent (B2B)**, mở khóa trong hạn mức, đăng tin tuyển dụng & quản lý trạng thái ứng viên.
+  - **Admin · Thành viên Hustlyspace (`admin`):** Đăng nhập qua cổng nội bộ riêng **`/admin/login`** (tách biệt khỏi `/login`), quản lý toàn bộ cuộc thi (`/admin/contests*`: tạo/sửa, nhập điểm thủ công & import CSV, sản phẩm nhóm, xác thực **Đã xác thực bởi Hustlyspace**) cùng quản trị tổng quan doanh thu, đăng ký sắp hết hạn 7 ngày và cấu hình giá/hạn mức gói (`/admin`).
 
 ---
 
