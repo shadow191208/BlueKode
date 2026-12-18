@@ -15,7 +15,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.db import init_db
-from app.routers import auth, billing, buyer, candidate, organizer, public
+from app.routers import admin, auth, billing, buyer, candidate, organizer, public
 from app.security import AuthRequiredError, flash
 from app.services.cv_generator import render_safe_markdown
 
@@ -69,6 +69,7 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
     application.include_router(candidate.router)
     application.include_router(billing.router)
     application.include_router(buyer.router)
+    application.include_router(admin.router)
     return application
 
 

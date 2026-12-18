@@ -2,7 +2,7 @@
 
 - **Tác vụ:** Đọc toàn bộ `hustlyspace-ui` và `tài liệu tìm hiểu`, tạo `README.md` giới thiệu & tóm tắt dự án BlueKode, đồng thời xây dựng hoàn chỉnh nền tảng local **"Cuộc thi → CV → Tuyển dụng"** (`contestcv/`, Python 3.11+ FastAPI + SQLAlchemy 2.x + SQLite + Jinja2) theo đúng đặc tả M0–M7, kèm QA Gate sau mỗi bước và đồng bộ GitHub (`https://github.com/shadow191208/BlueKode.git`).
 - **Ngày tạo:** 2026-12-18
-- **Trạng thái tổng thể:** Đang thực hiện
+- **Trạng thái tổng thể:** Hoàn thành
 
 ## Danh Sách Các Bước
 
@@ -85,12 +85,12 @@
   - [x] Toàn bộ test M0–M6 pass.
 
 ### Bước 9: M7 — Admin, Hoàn thiện UI, `contestcv/README.md`, `contestcv/DECISIONS.md` & QA Tổng Thể
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Xây dựng khu vực Admin (tổng quan, doanh thu theo tháng, đăng ký đang hoạt động theo gói, đăng ký hết hạn trong 7 ngày tới, quản lý gói giá/hạn mức), rà soát hoàn thiện giao diện tiếng Việt sáng/tối & responsive, hoàn thiện `contestcv/README.md` và `contestcv/DECISIONS.md`, cập nhật `README.md` gốc nếu cần, chạy QA tổng thể end-to-end toàn hệ thống và push bản cuối lên GitHub.
 - **Phạm vi file:** `contestcv/app/routers/admin.py`, `contestcv/app/templates/admin/*`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`, `contestcv/README.md`, `contestcv/DECISIONS.md`, `README.md`, `contestcv/tests/test_admin_and_e2e.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Admin xem đúng doanh thu theo tháng, số đăng ký active theo gói, đăng ký sắp hết hạn 7 ngày, và sửa được gói Basic/Pro.
-  - [ ] `run.bat` / `run.sh` chạy sạch, tự tạo venv/seed/chạy server tại `http://127.0.0.1:8000`.
-  - [ ] Toàn bộ bộ test `pytest` (đủ 9+ nhóm test bắt buộc mục 10 + admin + e2e) pass 100%, không đụng `data/app.db`.
-  - [ ] Kiểm thử end-to-end luồng sống trên server thực: tham gia → ghim → tạo CV → đăng ký gói → tìm & lọc → mở khóa → xem CV & liên hệ → ứng tuyển → admin.
-  - [ ] `contestcv/README.md` và `contestcv/DECISIONS.md` đầy đủ theo yêu cầu; QA tổng thể `PASS`; đẩy bản cuối lên `https://github.com/shadow191208/BlueKode.git`.
+  - [x] Admin xem đúng doanh thu theo tháng, số đăng ký active theo gói, đăng ký sắp hết hạn 7 ngày, và sửa được gói Basic/Pro.
+  - [x] `run.bat` / `run.sh` chạy sạch, tự tạo venv/seed/chạy server tại `http://127.0.0.1:8000`.
+  - [x] Toàn bộ bộ test `pytest` (đủ 9+ nhóm test bắt buộc mục 10 + admin + e2e) pass 100%, không đụng `data/app.db`.
+  - [x] Kiểm thử end-to-end luồng sống trên server thực: tham gia → ghim → tạo CV → đăng ký gói → tìm & lọc → mở khóa → xem CV & liên hệ → ứng tuyển → admin.
+  - [x] `contestcv/README.md` và `contestcv/DECISIONS.md` đầy đủ theo yêu cầu; QA tổng thể `PASS`; đẩy bản cuối lên `https://github.com/shadow191208/BlueKode.git`.

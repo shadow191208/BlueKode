@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Quản trị hệ thống ContestCV</h1>
+    <p class="muted">Tổng quan hoạt động, doanh thu theo tháng, số đăng ký đang hoạt động và cấu hình gói dịch vụ.</p>
+  </div>
+</section>
+
+<!-- System Overview KPIs -->
+<section class="grid-4" style="margin-bottom: 20px;">
+  <div class="card">
+    <div class="kpi-value">{{ total_revenue_vnd | vnd }}</div>
+    <div class="kpi-label">Tổng doanh thu đã thanh toán</div>
+  </div>
+  <div class="card">
+    <div class="kpi-value">{{ overview.candidates }}</div>
+    <div class="kpi-label">Sinh viên ({{ overview.organizers }} BTC · {{ overview.recruiters }} NTD)</div>
+  </div>
+  <div class="card">
+    <div class="kpi-value">{{ overview.contests }} / {{ overview.entries }}</div>
+    <div class="kpi-label">Cuộc thi / Kết quả bài thi</div>
+  </div>
+  <div class="card">
+    <div class="kpi-value">{{ overview.unlocks }} / {{ overview.open_jobs }}</div>
+    <div class="kpi-label">Lượt mở khóa / Tin tuyển dụng mở</div>
+  </div>
+</section>
+
+<div class="grid-2" style="margin-bottom: 20px;">
+  <!-- Monthly Revenue -->
+  <section class="card">
+    <h2>Doanh thu theo tháng (Payments: paid)</h2>
+    {% if monthly_revenue %}
+      <div class="table-wrap" style="margin-top: 10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tháng</th>
+              <th>Số giao dịch</th>
+              <th>Doanh thu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in monthly_revenue %}
+              <tr>
+                <td><strong>{{ row.month }}</strong></td>
+                <td>{{ row.count }}</td>
+                <td><strong>{{ row.amount_vnd | vnd }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Chưa có giao dịch thanh toán thành công.</p>
+    {% endif %}
+  </section>
+
+  <!-- Active Subscriptions per Plan -->
+  <section class="card">
+    <h2>Đăng ký đang hoạt động theo gói</h2>
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã gói</th>
+            <th>Tên gói</th>
+            <th>Đang hoạt động</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in active_by_plan %}
+            <tr>
+              <td><code>{{ row.code }}</code></td>
+              <td><strong>{{ row.name }}</strong></td>
+              <td><span class="badge badge-success">{{ row.active_count }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Expiring within 7 days -->
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Đăng ký sắp hết hạn trong 7 ngày tới ({{ expiring_soon | length }})</h2>
+  {% if expiring_soon %}
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Bên mua</th>
+            <th>Vai trò</th>
+            <th>Gói</th>
+            <th>Hết hạn vào</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sub in expiring_soon %}
+            <tr>
+              <td><strong>{{ sub.buyer.org_name or sub.buyer.display_name }}</strong> ({{ sub.buyer.email }})</td>
+              <td>{{ sub.buyer.role }}</td>
+              <td><span class="badge badge-info">{{ sub.plan.name }}</span></td>
+              <td><strong>{{ sub.current_period_end.strftime('%Y-%m-%d %H:%M') }}</strong></td>
+              <td>
+                {% if sub.cancel_at_period_end %}
+                  <span class="badge badge-warn">Đã đặt hủy cuối kỳ</span>
+                {% else %}
+                  <span class="badge badge-warn">Cần nhắc gia hạn</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Không có đăng ký nào hết hạn trong 7 ngày tới.</p>
+  {% endif %}
+</section>
+
+<!-- Manage Plans -->
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Quản lý gói dịch vụ (Giá &amp; Hạn mức)</h2>
+  <div class="grid-2" style="margin-top: 12px;">
+    {% for plan in plans %}
+      <form method="post" action="/admin/plans/{{ plan.id }}" class="card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <h3>Gói <code>{{ plan.code }}</code></h3>
+
+        <div class="form-group">
+          <label>Tên gói</label>
+          <input type="text" name="name" value="{{ plan.name }}" required />
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Giá (VND)</label>
+            <input type="number" min="0" name="price_vnd" value="{{ plan.price_vnd }}" required />
+          </div>
+          <div class="form-group">
+            <label>Số ngày/kỳ</label>
+            <input type="number" min="1" name="period_days" value="{{ plan.period_days }}" required />
+          </div>
+          <div class="form-group">
+            <label>Hạn mức mở khóa</label>
+            <input type="number" min="0" name="unlock_quota" value="{{ plan.unlock_quota }}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" name="is_active" value="1" {% if plan.is_active %}checked{% endif %} />
+            Đang mở bán (is_active)
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Cập nhật gói {{ plan.name }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Recent Subscriptions -->
+<section class="card">
+  <h2>Danh sách đăng ký gần đây ({{ subscriptions | length }})</h2>
+  {% if subscriptions %}
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Bên mua</th>
+            <th>Gói</th>
+            <th>Trạng thái</th>
+            <th>Kỳ hiệu lực</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subscriptions %}
+            <tr>
+              <td>#{{ s.id }}</td>
+              <td>{{ s.buyer.org_name or s.buyer.display_name }}</td>
+              <td>{{ s.plan.name }}</td>
+              <td>
+                <span class="badge {% if s.status == 'active' %}badge-success{% elif s.status == 'expired' %}badge-warn{% else %}badge-neutral{% endif %}">
+                  {{ s.status }}
+                </span>
+              </td>
+              <td class="small">{{ s.current_period_start.strftime('%Y-%m-%d') }} → {{ s.current_period_end.strftime('%Y-%m-%d') }}</td>
+              <td class="small">
+                {% if s.cancel_at_period_end %}Hủy cuối kỳ{% endif %}
+                {% if s.pending_plan %}Hạ sang {{ s.pending_plan.name }} kỳ sau{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Chưa có đăng ký nào.</p>
+  {% endif %}
+</section>
+{% endblock %}

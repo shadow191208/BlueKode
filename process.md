@@ -351,3 +351,39 @@
   - [x] CSRF, RBAC, XSS escape, offline 100%, `.gitignore` sạch
   - [x] `pytest -v`: `25 passed in 34.33s`, kiểm chứng độc lập `ALL_M6_QA_EDGE_CHECKS_PASSED`
 - **Hành động tiếp theo:** Commit & Push Bước 8 (M6) lên GitHub, chuyển sang Bước 9 (M7 — Admin, docs & QA tổng thể).
+
+- **Cập nhật GitHub (Bước 8):**
+  - Branch: `main`
+  - Commit: `36deec2` — `feat(step-8): M6 skill matching service, job postings CRUD, candidate applications and contact privacy`
+  - Trạng thái push: `Thành công` (`09c6f9e..36deec2 main -> main`).
+
+---
+
+## [2026-12-18 22:46] Bước 9: M7 — Admin, Hoàn thiện UI, `contestcv/README.md`, `contestcv/DECISIONS.md` & QA Tổng Thể (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code & tài liệu — Chờ QA Bước 9 & QA Tổng Thể lần cuối
+- **Những gì đã làm:**
+  - Xây dựng `app/routers/admin.py` và `app/templates/admin/index.html` (chỉ vai trò `admin`): tổng quan hệ thống, doanh thu theo tháng (`SUM(amount_vnd)` của payments `paid`, tự bỏ qua `failed`/`pending`), số đăng ký đang hoạt động theo gói (có lazy expiry trước khi thống kê), danh sách đăng ký hết hạn trong 7 ngày tới, và form cập nhật giá/số ngày/hạn mức/trạng thái của từng gói dịch vụ (có CSRF & validate).
+  - Gắn `admin.router` vào `app/main.py`.
+  - Viết đầy đủ `contestcv/README.md` (hướng dẫn chạy 1 lệnh `run.bat`/`run.sh`, chạy thủ công, `pytest`, bật LLM tùy chọn, bảng 12 tài khoản demo `demo1234`, kịch bản đi hết luồng, chuyển PostgreSQL).
+  - Viết đầy đủ `contestcv/DECISIONS.md` (ghi rõ 10 quyết định tự chọn về DB/Alembic, Windows Cython fallback, đổi gói, quyền xem sau hết hạn, `FakeProvider` vs VNPay/MoMo/Stripe, matching từ mục ghim, validator số liệu CV, safe Markdown).
+  - Viết bộ test `tests/test_admin_and_e2e.py` kiểm thử RBAC Admin, doanh thu tháng, danh sách sắp hết hạn 7 ngày, sửa gói và toàn bộ luồng End-to-End 5 vai trò.
+- **File đã tạo/sửa:**
+  - `contestcv/app/routers/admin.py`, `contestcv/app/templates/admin/index.html` (tạo mới)
+  - `contestcv/app/main.py` (chỉnh sửa)
+  - `contestcv/README.md`, `contestcv/DECISIONS.md` (tạo mới)
+  - `contestcv/tests/test_admin_and_e2e.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `27 passed in 28.86s`.
+  - Lệnh: `.\.venv\Scripts\python.exe -m scripts.seed` → Kết quả: tạo lại `data/app.db` sạch và in 12 tài khoản demo.
+  - Lệnh: khởi động `uvicorn app.main:app --host 127.0.0.1 --port 8000` và kiểm thử `httpx.get` trên `/`, `/contests`, `/contests/1`, `/u/5`, `/login`, `/register`, `/static/style.css`, `/static/app.js` → Kết quả: tất cả trả `HTTP 200`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 9 (M7) & QA Tổng Thể Toàn Bộ Tác Vụ (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer` — Bước 9 & QA Tổng Thể)
+- **Chi tiết kiểm tra:**
+  - [x] Admin RBAC (`admin` only, 403 cho role khác), doanh thu theo tháng chỉ tính `payments.status == 'paid'`, đăng ký active theo gói (lazy expiry), danh sách hết hạn 7 ngày tới, cập nhật gói có CSRF & validation
+  - [x] `contestcv/README.md`, `contestcv/DECISIONS.md` và `README.md` gốc đầy đủ, chính xác
+  - [x] Toàn bộ `pytest -v`: `27 passed in 33.10s`, không chạm `data/app.db` (`LastWriteTimeUtc` không đổi)
+  - [x] Kiểm thử live server `http://127.0.0.1:8000` cả 4 vai trò + paywall `org2` + chống rò rỉ dữ liệu riêng tư: `LIVE_SERVER_4_ROLES_AND_PRIVACY_ALL_PASSED`
+  - [x] Offline 100% (0 CDN), 100% POST routes/forms có CSRF, không log mật khẩu/CV, `run.sh` chuẩn LF, `.gitignore` sạch
+- **Hành động tiếp theo:** Commit & Push bản cuối Bước 9 lên `https://github.com/shadow191208/BlueKode.git` và bàn giao.
