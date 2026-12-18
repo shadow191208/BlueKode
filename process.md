@@ -642,3 +642,9 @@
   - [x] `node --check contestcv/app/static/app.js` → exit `0`; 34/34 form POST có `csrf_token`; 0 URL CDN ngoài (`100% offline`).
   - [x] Route probe thực tế: `/`, `/contests`, `/contests/1`, `/u/6`, `/login`, `/register`, `/admin/login` trả `200`; `/hustly/login`, `/admin`, `/admin/contests` chuyển hướng `303` sang `/admin/login?next=...`; `/organizer/contests` trả `404`.
   - [x] `git status` & `.gitignore` sạch, không chứa `.env`, secrets, `data/app.db`, `.venv` hay file tạm.
+- **Cập nhật GitHub (Tác vụ 3 — Bản hoàn chỉnh):**
+  - Branch: `main`
+  - Commit Bước 1: `c2ab685` — `feat(step-1): 3-role model (student, enterprise, Hustlyspace admin) and dedicated /admin/login portal`
+  - Commit Bước 2: `734c496` — `feat(step-2): unify clear Hustlyspace UI across light/dark modes matching 3 reference images & enforce draft isolation`
+  - Commit Bước 3: `faaed82` — `docs(step-3): update README & DECISIONS for 3-role model, /admin/login portal & final QA PASS`
+  - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`).
