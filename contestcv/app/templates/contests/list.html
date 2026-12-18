@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Danh sách cuộc thi</h1>
+    <p class="muted">Khám phá các cuộc thi sinh viên và xem bảng kết quả xác thực bởi Ban tổ chức.</p>
+  </div>
+  {% if current_user and current_user.role == 'organizer' %}
+    <a href="/organizer/contests" class="btn btn-primary btn-sm">+ Quản lý cuộc thi của tôi</a>
+  {% endif %}
+</section>
+
+<form method="get" action="/contests" class="card" style="margin-bottom: 18px;">
+  <div class="grid-3">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="q">Từ khóa</label>
+      <input id="q" type="text" name="q" value="{{ q }}" placeholder="Tên cuộc thi, mô tả..." />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="field">Lĩnh vực</label>
+      <select id="field" name="field">
+        <option value="">Tất cả lĩnh vực</option>
+        {% for f in all_fields %}
+          <option value="{{ f }}" {% if selected_field == f %}selected{% endif %}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="status">Trạng thái</label>
+      <select id="status" name="status">
+        <option value="">Tất cả</option>
+        <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Đang mở</option>
+        <option value="closed" {% if selected_status == 'closed' %}selected{% endif %}>Đã kết thúc</option>
+      </select>
+    </div>
+  </div>
+  <div class="actions-row" style="margin-top: 12px;">
+    <button type="submit" class="btn btn-primary btn-sm">Lọc</button>
+    <a href="/contests" class="btn btn-outline btn-sm">Đặt lại</a>
+  </div>
+</form>
+
+{% if contests %}
+  <div class="grid-2">
+    {% for c in contests %}
+      <article class="card">
+        <div class="actions-row" style="margin-bottom: 8px;">
+          {% if c.status == 'open' %}
+            <span class="badge badge-success">Đang mở</span>
+          {% else %}
+            <span class="badge badge-neutral">Đã kết thúc</span>
+          {% endif %}
+          <span class="chip">{{ c.field }}</span>
+          {% if not c.allow_public_pin %}
+            <span class="badge badge-warn">Nội bộ · Không cho ghim</span>
+          {% endif %}
+        </div>
+        <h3><a href="/contests/{{ c.id }}">{{ c.title }}</a></h3>
+        <p class="muted" style="margin-bottom: 10px;">{{ c.description }}</p>
+        <div class="muted small">
+          BTC: <strong>{{ c.organizer.org_name or c.organizer.display_name }}</strong>
+          · {{ c.entries | length }} thí sinh
+          {% if c.start_date %} · {{ c.start_date }}{% endif %}
+          {% if c.end_date %} → {{ c.end_date }}{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Không tìm thấy cuộc thi phù hợp.</p></div>
+{% endif %}
+{% endblock %}

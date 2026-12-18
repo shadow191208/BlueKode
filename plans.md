@@ -34,16 +34,16 @@
   - [x] Test pass: đăng ký (candidate có bio), đăng nhập, mật khẩu < 8 ký tự bị từ chối, CSRF chặn POST thiếu/sai token, phân quyền chặn sai vai trò.
 
 ### Bước 4: M2 — Cuộc thi, Entry, Submission, Import CSV & Xác thực (Organizer)
-- **Trạng thái:** [/]
+- **Trạng thái:** [x]
 - **Mục tiêu:** Xây dựng danh sách & chi tiết cuộc thi công khai, cùng luồng đầy đủ cho Organizer: tạo/sửa cuộc thi, nhập kết quả thủ công kèm kỹ năng (`entry_skills`), thêm sản phẩm thi & thành viên nhóm (`submissions`, `submission_members`, kiểm tra URL `http://`/`https://`), xác thực entry (`verified`), và import CSV kèm báo cáo lỗi từng dòng.
 - **Phạm vi file:** `contestcv/app/routers/organizer.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/contests/*`, `contestcv/app/templates/organizer/*`, `contestcv/tests/test_organizer_csv.py`
 - **Tiêu chí hoàn thành (QA Criteria):**
-  - [ ] Organizer tạo/sửa cuộc thi, nhập kết quả, xác thực bài thi và thêm submission (có bài nhóm, chặn URL không phải `http://`/`https://`).
-  - [ ] Import CSV hỗ trợ cột `candidate_email, score, rank, award, skills` (`Python:90;SQL:80`), bỏ qua email chưa tồn tại và báo rõ dòng lỗi; chặn nhập vào cuộc thi của organizer khác.
-  - [ ] Toàn bộ test M0–M2 pass và server render trang cuộc thi không lỗi.
+  - [x] Organizer tạo/sửa cuộc thi, nhập kết quả, xác thực bài thi và thêm submission (có bài nhóm, chặn URL không phải `http://`/`https://`).
+  - [x] Import CSV hỗ trợ cột `candidate_email, score, rank, award, skills` (`Python:90;SQL:80`), bỏ qua email chưa tồn tại và báo rõ dòng lỗi; chặn nhập vào cuộc thi của organizer khác.
+  - [x] Toàn bộ test M0–M2 pass và server render trang cuộc thi không lỗi.
 
 ### Bước 5: M3 — Kho thành tích, Ghim, Trang cá nhân công khai & `services/access.py`
-- **Trạng thái:** [ ]
+- **Trạng thái:** [/]
 - **Mục tiêu:** Xây dựng nguồn sự thật duy nhất về quyền truy cập (`app/services/access.py`), trang kho thành tích của sinh viên (tự động tổng hợp `contest_entries`, `submissions` qua `submission_members`, và cuộc thi đã tham gia), chức năng ghim/bỏ ghim/sắp xếp lên-xuống, cập nhật hồ sơ (`bio`, `school`, `headline`, `contact_*`, `visibility`, `open_to_work`), đánh dấu `is_stale` cho CV, và trang cá nhân công khai `/u/{id}`.
 - **Phạm vi file:** `contestcv/app/services/access.py`, `contestcv/app/routers/candidate.py`, `contestcv/app/routers/public.py`, `contestcv/app/templates/candidate/*`, `contestcv/app/templates/public/profile.html`, `contestcv/tests/test_pins_and_access.py`
 - **Tiêu chí hoàn thành (QA Criteria):**

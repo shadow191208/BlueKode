@@ -36,4 +36,27 @@
     </p>
   </article>
 </section>
+
+{% if featured_contests %}
+<section style="margin-top: 28px;">
+  <div class="section-header">
+    <h2>Cuộc thi nổi bật</h2>
+    <a href="/contests" class="btn btn-outline btn-sm">Xem tất cả →</a>
+  </div>
+  <div class="grid-2">
+    {% for c in featured_contests %}
+      <article class="card">
+        <div class="actions-row" style="margin-bottom: 8px;">
+          <span class="badge {% if c.status == 'open' %}badge-success{% else %}badge-neutral{% endif %}">
+            {{ "Đang mở" if c.status == 'open' else "Đã kết thúc" }}
+          </span>
+          <span class="chip">{{ c.field }}</span>
+        </div>
+        <h3><a href="/contests/{{ c.id }}">{{ c.title }}</a></h3>
+        <p class="muted small">{{ c.description }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

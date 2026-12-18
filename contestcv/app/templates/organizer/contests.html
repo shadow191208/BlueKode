@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Quản lý cuộc thi — {{ current_user.org_name or current_user.display_name }}</h1>
+    <p class="muted">Tạo cuộc thi mới, nhập kết quả thủ công hoặc import CSV và xác thực bài thi.</p>
+  </div>
+</section>
+
+<div class="layout-sidebar">
+  <aside class="card">
+    <h2>Tạo cuộc thi mới</h2>
+    <form method="post" action="/organizer/contests">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="form-group">
+        <label for="title">Tên cuộc thi</label>
+        <input id="title" type="text" name="title" required placeholder="VD: Hackathon AI 2026" />
+      </div>
+
+      <div class="form-group">
+        <label for="field">Lĩnh vực</label>
+        <input id="field" type="text" name="field" required placeholder="VD: Công nghệ &amp; AI" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Mô tả</label>
+        <textarea id="description" name="description" placeholder="Thể lệ, mục tiêu, đối tượng..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="start_date">Ngày bắt đầu</label>
+          <input id="start_date" type="date" name="start_date" />
+        </div>
+        <div class="form-group">
+          <label for="end_date">Ngày kết thúc</label>
+          <input id="end_date" type="date" name="end_date" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Trạng thái</label>
+        <select id="status" name="status">
+          <option value="open">Đang mở (open)</option>
+          <option value="draft">Bản nháp (draft)</option>
+          <option value="closed">Đã kết thúc (closed)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="allow_public_pin" value="1" checked />
+          Cho phép thí sinh ghim công khai lên hồ sơ
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Tạo cuộc thi</button>
+    </form>
+  </aside>
+
+  <section class="stack">
+    {% if contests %}
+      {% for c in contests %}
+        <article class="card">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div>
+              <div class="actions-row" style="margin-bottom: 6px;">
+                <span class="badge {% if c.status == 'open' %}badge-success{% elif c.status == 'draft' %}badge-warn{% else %}badge-neutral{% endif %}">{{ c.status }}</span>
+                <span class="chip">{{ c.field }}</span>
+                {% if not c.allow_public_pin %}
+                  <span class="badge badge-warn">Không cho ghim công khai</span>
+                {% endif %}
+              </div>
+              <h3><a href="/organizer/contests/{{ c.id }}">{{ c.title }}</a></h3>
+            </div>
+            <div class="actions-row">
+              <a href="/contests/{{ c.id }}" class="btn btn-outline btn-sm">Xem công khai</a>
+              <a href="/organizer/contests/{{ c.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+            </div>
+          </div>
+          <p class="muted">{{ c.description }}</p>
+          <p class="muted small" style="margin-top: 8px;">Số kết quả đã nhập: <strong>{{ c.entries | length }}</strong></p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="card"><p class="muted">Bạn chưa tạo cuộc thi nào.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

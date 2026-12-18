@@ -15,7 +15,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.db import init_db
-from app.routers import auth, public
+from app.routers import auth, organizer, public
 from app.security import AuthRequiredError, flash
 
 APP_DIR = Path(__file__).resolve().parent
@@ -63,6 +63,7 @@ def create_app(db_engine: Engine | None = None, init_database: bool = True) -> F
 
     application.include_router(public.router)
     application.include_router(auth.router)
+    application.include_router(organizer.router)
     return application
 
 

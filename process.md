@@ -134,3 +134,45 @@
   - [x] `pytest -v`: `9 passed in 6.79s`; live HTTP `/`, `/login`, `/register`, `/dashboard` pass
 - **Ghi chú:** Ghi nhận 2 gợi ý nhỏ của QA (`safe_next` chặn `\`/`\r`/`\n` và `index=True` cho `pending_plan_id`) để bổ sung ngay ở Bước 4.
 - **Hành động tiếp theo:** Commit & Push Bước 3 (M1) lên GitHub, chuyển sang Bước 4 (M2).
+
+- **Cập nhật GitHub (Bước 3):**
+  - Branch: `main`
+  - Commit: `96d4527` — `feat(step-3): M1 17-table SQLAlchemy models, idempotent seed, Argon2 auth, CSRF and RBAC`
+  - Trạng thái push: `Thành công` (`e10450b..96d4527 main -> main`).
+
+---
+
+## [2026-12-18 21:57] Bước 4: M2 — Cuộc thi, Entry, Submission, Import CSV & Xác thực (Organizer) (Lần 1)
+- **Trạng thái thực hiện:** Đã hoàn tất code — Chờ QA kiểm tra
+- **Những gì đã làm:**
+  - Áp dụng 2 gợi ý nhỏ từ QA M1: chặn `\`, `\r`, `\n` trong `safe_next` (`app/routers/auth.py`) và thêm `index=True` cho `pending_plan_id` (`app/models/billing.py`).
+  - Xây dựng danh sách & chi tiết cuộc thi công khai (`/contests`, `/contests/{id}`) trong `app/routers/public.py`, lọc theo từ khóa/lĩnh vực/trạng thái, ẩn bài draft với người ngoài, ẩn email cá nhân, hiển thị huy hiệu "Đã xác thực bởi BTC".
+  - Xây dựng toàn bộ luồng Organizer trong `app/routers/organizer.py` kèm kiểm tra vai trò và quyền sở hữu (`contest.organizer_id == current_user.id`):
+    - Tạo & sửa cuộc thi (`status`, `allow_public_pin`, ngày bắt đầu/kết thúc).
+    - Nhập/cập nhật kết quả thủ công kèm kỹ năng `Python:90;SQL:80` (validate 0–100).
+    - Xác thực / hủy xác thực bài thi (`verified`, `verified_at`).
+    - Thêm sản phẩm thi (hỗ trợ nhóm nhiều thành viên qua `submission_members`, kiểm tra URL chỉ cho phép `http://`/`https://`).
+    - Import CSV (`candidate_email,score,rank,award,skills`) qua upload file hoặc dán văn bản, hỗ trợ UTF-8 BOM, bỏ qua email chưa tồn tại và xuất báo cáo dòng thành công + danh sách lỗi chi tiết; chặn nhập vào cuộc thi của organizer khác (403).
+  - Xây dựng templates `contests/list.html`, `contests/detail.html`, `organizer/contests.html`, `organizer/contest_detail.html`, cập nhật `home.html`.
+  - Bổ sung bộ test `tests/test_organizer_csv.py`.
+- **File đã tạo/sửa:**
+  - `contestcv/app/routers/organizer.py` (tạo mới)
+  - `contestcv/app/routers/public.py`, `contestcv/app/routers/auth.py`, `contestcv/app/main.py`, `contestcv/app/models/billing.py` (chỉnh sửa)
+  - `contestcv/app/templates/contests/list.html`, `detail.html` (tạo mới)
+  - `contestcv/app/templates/organizer/contests.html`, `contest_detail.html` (tạo mới)
+  - `contestcv/app/templates/home.html` (chỉnh sửa)
+  - `contestcv/tests/test_organizer_csv.py` (tạo mới)
+- **Kiểm chứng kỹ thuật:**
+  - Lệnh: `.\.venv\Scripts\python.exe -m pytest -v` → Kết quả: `12 passed in 5.07s`.
+- **Ghi chú / Phát sinh:** Không có.
+
+### Kết Quả QA — Bước 4 (Lần 1)
+- **Trạng thái QA:** `PASS` (Subagent `qa-reviewer`)
+- **Chi tiết kiểm tra:**
+  - [x] Tạo/sửa cuộc thi, nhập điểm thủ công, kỹ năng `Python:90;SQL:80`, xác thực/hủy xác thực bài thi
+  - [x] Submission bài nhóm + chặn URL không phải `http://`/`https://`
+  - [x] Import CSV (UTF-8 BOM, báo cáo lỗi từng dòng, chặn cross-organizer 403)
+  - [x] Trang công khai ẩn draft, ẩn email/SĐT, không CDN
+  - [x] `pytest -v`: `12 passed`, kiểm chứng edge cases `ALL_QA_EDGE_CHECKS_PASSED`
+- **Ghi chú:** Ghi nhận gợi ý của QA kiểm tra `math.isfinite(score_val)` và dùng `delete(EntrySkill)` chuẩn 2.x ở Bước 5.
+- **Hành động tiếp theo:** Commit & Push Bước 4 (M2) lên GitHub, chuyển sang Bước 5 (M3).

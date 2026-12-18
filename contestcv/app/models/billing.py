@@ -57,7 +57,7 @@ class Subscription(Base):
     current_period_end: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     pending_plan_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("plans.id"), nullable=True
+        Integer, ForeignKey("plans.id"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
 

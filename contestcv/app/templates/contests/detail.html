@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="muted small" style="margin-bottom: 12px;">
+  <a href="/contests">← Danh sách cuộc thi</a>
+</div>
+
+<section class="card" style="margin-bottom: 20px;">
+  <div class="actions-row" style="margin-bottom: 10px;">
+    {% if contest.status == 'open' %}
+      <span class="badge badge-success">Đang mở</span>
+    {% elif contest.status == 'draft' %}
+      <span class="badge badge-warn">Bản nháp</span>
+    {% else %}
+      <span class="badge badge-neutral">Đã kết thúc</span>
+    {% endif %}
+    <span class="chip">{{ contest.field }}</span>
+    {% if contest.allow_public_pin %}
+      <span class="badge badge-info">Cho phép ghim công khai</span>
+    {% else %}
+      <span class="badge badge-warn">Không cho phép ghim công khai</span>
+    {% endif %}
+  </div>
+
+  <h1>{{ contest.title }}</h1>
+  <p class="muted" style="margin: 8px 0 12px;">{{ contest.description }}</p>
+  <p class="muted small">
+    Ban tổ chức: <strong>{{ contest.organizer.org_name or contest.organizer.display_name }}</strong>
+    {% if contest.start_date %} · Từ {{ contest.start_date }}{% endif %}
+    {% if contest.end_date %} đến {{ contest.end_date }}{% endif %}
+  </p>
+  {% if current_user and current_user.id == contest.organizer_id %}
+    <div style="margin-top: 12px;">
+      <a href="/organizer/contests/{{ contest.id }}" class="btn btn-primary btn-sm">Quản lý cuộc thi này</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Bảng kết quả ({{ entries | length }} thí sinh)</h2>
+  {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Thí sinh</th>
+            <th>Điểm</th>
+            <th>Giải thưởng</th>
+            <th>Kỹ năng chứng minh</th>
+            <th>Xác thực</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td>{{ e.rank if e.rank is not none else '—' }}</td>
+              <td><a href="/u/{{ e.candidate_id }}">{{ e.candidate.display_name }}</a></td>
+              <td><strong>{{ e.score }}</strong></td>
+              <td>{{ e.award or '—' }}</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  {% for es in e.entry_skills %}
+                    <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% if e.verified %}
+                  <span class="badge badge-success">Đã xác thực bởi BTC</span>
+                {% else %}
+                  <span class="badge badge-neutral">Chưa xác thực</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Chưa có kết quả bài thi nào.</p>
+  {% endif %}
+</section>
+
+{% if submissions %}
+<section class="card">
+  <h2>Sản phẩm dự thi ({{ submissions | length }})</h2>
+  <div class="grid-2" style="margin-top: 12px;">
+    {% for s in submissions %}
+      <article class="card">
+        <div class="actions-row" style="margin-bottom: 6px;">
+          <span class="badge badge-info">{{ s.kind }}</span>
+        </div>
+        <h3>{{ s.title }}</h3>
+        <p class="muted" style="margin-bottom: 8px;">{{ s.description }}</p>
+        {% if s.url %}
+          <p class="small" style="margin-bottom: 8px;">
+            Liên kết: <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a>
+          </p>
+        {% endif %}
+        <div class="muted small">
+          Thành viên:
+          {% for m in s.members %}
+            <a href="/u/{{ m.user_id }}">{{ m.user.display_name }}</a>{% if m.role_text %} ({{ m.role_text }}){% endif %}{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

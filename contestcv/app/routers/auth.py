@@ -173,7 +173,14 @@ def login_submit(
 
     request.session["user_id"] = user.id
     flash(request, f"Chào mừng quay lại, {user.display_name}!", "success")
-    safe_next = next_url if next_url.startswith("/") and not next_url.startswith("//") else "/dashboard"
+    is_safe_next = (
+        next_url.startswith("/")
+        and not next_url.startswith("//")
+        and "\\" not in next_url
+        and "\r" not in next_url
+        and "\n" not in next_url
+    )
+    safe_next = next_url if is_safe_next else "/dashboard"
     return RedirectResponse(safe_next, status_code=303)
 
 

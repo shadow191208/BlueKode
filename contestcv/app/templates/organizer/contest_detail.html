@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="muted small" style="margin-bottom: 12px;">
+  <a href="/organizer/contests">← Danh sách cuộc thi của tôi</a>
+</div>
+
+<section class="section-header">
+  <div>
+    <h1>Quản lý: {{ contest.title }}</h1>
+    <p class="muted">Lĩnh vực: {{ contest.field }} · Trạng thái: <strong>{{ contest.status }}</strong> · Ghim công khai: <strong>{{ "Có" if contest.allow_public_pin else "Không" }}</strong></p>
+  </div>
+  <a href="/contests/{{ contest.id }}" class="btn btn-outline btn-sm">Xem trang công khai</a>
+</section>
+
+{% if import_report %}
+  <div class="card" style="margin-bottom: 18px;">
+    <h3>Báo cáo Import CSV</h3>
+    <p>Số dòng nhập thành công: <strong>{{ import_report.success_count }}</strong></p>
+    {% if import_report.errors %}
+      <p class="muted" style="margin-top: 8px;">Danh sách dòng bị bỏ qua / lỗi ({{ import_report.errors | length }}):</p>
+      <ul style="padding-left: 20px; margin-top: 6px; color: var(--danger);">
+        {% for err in import_report.errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: var(--success);">Tất cả các dòng đều hợp lệ.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="grid-2" style="margin-bottom: 20px;">
+  <!-- Manual Entry Form -->
+  <div class="card">
+    <h2>Nhập / Cập nhật kết quả thủ công</h2>
+    <form method="post" action="/organizer/contests/{{ contest.id }}/entries">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="form-group">
+        <label for="candidate_email">Email sinh viên</label>
+        <input id="candidate_email" type="email" name="candidate_email" required placeholder="sv1@contestcv.local" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="score">Điểm số</label>
+          <input id="score" type="number" step="0.1" name="score" required value="85" />
+        </div>
+        <div class="form-group">
+          <label for="rank">Thứ hạng (tùy chọn)</label>
+          <input id="rank" type="number" min="1" name="rank" placeholder="1" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="award">Giải thưởng (tùy chọn)</label>
+        <input id="award" type="text" name="award" placeholder="VD: Giải Nhất" />
+      </div>
+
+      <div class="form-group">
+        <label for="skills_text">Kỹ năng &amp; mức điểm (0–100, định dạng <code>Python:90;SQL:80</code>)</label>
+        <input id="skills_text" type="text" name="skills_text" placeholder="Python:90;SQL:80" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Lưu kết quả</button>
+    </form>
+  </div>
+
+  <!-- CSV Import Form -->
+  <div class="card">
+    <h2>Import kết quả từ CSV</h2>
+    <p class="muted small" style="margin-bottom: 10px;">
+      Các cột chuẩn: <code>candidate_email,score,rank,award,skills</code> (ví dụ <code>skills</code>: <code>Python:90;SQL:80</code>).
+      Email chưa có tài khoản sẽ được bỏ qua và báo lỗi chi tiết theo từng dòng.
+    </p>
+    <form method="post" action="/organizer/contests/{{ contest.id }}/import-csv" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="form-group">
+        <label for="csv_file">Tải file CSV</label>
+        <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" />
+      </div>
+
+      <div class="form-group">
+        <label for="csv_text">Hoặc dán trực tiếp nội dung CSV</label>
+        <textarea id="csv_text" name="csv_text" placeholder="candidate_email,score,rank,award,skills&#10;sv1@contestcv.local,95,1,Giải Nhất,Python:92;SQL:85"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Import CSV</button>
+    </form>
+  </div>
+</div>
+
+<!-- Entries Table -->
+<section class="card" style="margin-bottom: 20px;">
+  <h2>Danh sách kết quả ({{ entries | length }})</h2>
+  {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Thí sinh</th>
+            <th>Email</th>
+            <th>Điểm</th>
+            <th>Giải thưởng</th>
+            <th>Kỹ năng</th>
+            <th>Xác thực</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td>{{ e.rank if e.rank is not none else '—' }}</td>
+              <td>{{ e.candidate.display_name }}</td>
+              <td class="small">{{ e.candidate.email }}</td>
+              <td><strong>{{ e.score }}</strong></td>
+              <td>{{ e.award or '—' }}</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  {% for es in e.entry_skills %}
+                    <span class="chip">{{ es.skill.name }}: {{ es.level }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% if e.verified %}
+                  <span class="badge badge-success">Đã xác thực</span>
+                {% else %}
+                  <span class="badge badge-neutral">Chưa xác thực</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="/organizer/contests/{{ contest.id }}/entries/{{ e.id }}/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    {{ "Bỏ xác thực" if e.verified else "Xác thực BTC" }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Chưa có thí sinh nào trong cuộc thi này.</p>
+  {% endif %}
+</section>
+
+<!-- Submissions + Edit Contest -->
+<div class="grid-2">
+  <section class="card">
+    <h2>Thêm sản phẩm thi (Hỗ trợ bài nhóm)</h2>
+    {% if entries %}
+      <form method="post" action="/organizer/contests/{{ contest.id }}/submissions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+        <div class="form-group">
+          <label for="entry_id">Gắn với bài thi của thí sinh</label>
+          <select id="entry_id" name="entry_id" required>
+            {% for e in entries %}
+              <option value="{{ e.id }}">{{ e.candidate.display_name }} ({{ e.candidate.email }}) — Điểm {{ e.score }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sub_title">Tên sản phẩm</label>
+          <input id="sub_title" type="text" name="title" required placeholder="VD: FinPulse AI" />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="kind">Loại sản phẩm</label>
+            <select id="kind" name="kind">
+              <option value="code">Code</option>
+              <option value="design">Design</option>
+              <option value="report">Report</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="role_text">Vai trò tác giả chính</label>
+            <input id="role_text" type="text" name="role_text" value="Team Lead" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sub_url">Link sản phẩm (chỉ http:// hoặc https://)</label>
+          <input id="sub_url" type="url" name="url" placeholder="https://github.com/..." />
+        </div>
+
+        <div class="form-group">
+          <label for="sub_desc">Mô tả sản phẩm</label>
+          <textarea id="sub_desc" name="description"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="member_emails">Email đồng đội (tùy chọn, ngăn cách bởi dấu phẩy — mỗi thành viên đều ghim được)</label>
+          <input id="member_emails" type="text" name="member_emails" placeholder="sv2@contestcv.local, sv3@contestcv.local" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Thêm sản phẩm</button>
+      </form>
+    {% else %}
+      <p class="muted">Hãy nhập ít nhất một kết quả thí sinh trước khi thêm sản phẩm.</p>
+    {% endif %}
+
+    {% if submissions %}
+      <hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border);" />
+      <h3>Sản phẩm đã lưu ({{ submissions | length }})</h3>
+      <div class="stack" style="margin-top: 10px;">
+        {% for s in submissions %}
+          <div class="card" style="padding: 12px;">
+            <strong>{{ s.title }}</strong> <span class="badge badge-info">{{ s.kind }}</span>
+            <p class="muted small">{{ s.description }}</p>
+            {% if s.url %}
+              <p class="small"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a></p>
+            {% endif %}
+            <p class="muted small">
+              Thành viên: {% for m in s.members %}{{ m.user.display_name }} ({{ m.role_text }}){% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Cập nhật cấu hình cuộc thi</h2>
+    <form method="post" action="/organizer/contests/{{ contest.id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="form-group">
+        <label for="edit_title">Tên cuộc thi</label>
+        <input id="edit_title" type="text" name="title" value="{{ contest.title }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="edit_field">Lĩnh vực</label>
+        <input id="edit_field" type="text" name="field" value="{{ contest.field }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="edit_desc">Mô tả</label>
+        <textarea id="edit_desc" name="description">{{ contest.description }}</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="edit_start">Ngày bắt đầu</label>
+          <input id="edit_start" type="date" name="start_date" value="{{ contest.start_date or '' }}" />
+        </div>
+        <div class="form-group">
+          <label for="edit_end">Ngày kết thúc</label>
+          <input id="edit_end" type="date" name="end_date" value="{{ contest.end_date or '' }}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit_status">Trạng thái</label>
+        <select id="edit_status" name="status">
+          <option value="draft" {% if contest.status == 'draft' %}selected{% endif %}>Bản nháp (draft)</option>
+          <option value="open" {% if contest.status == 'open' %}selected{% endif %}>Đang mở (open)</option>
+          <option value="closed" {% if contest.status == 'closed' %}selected{% endif %}>Đã kết thúc (closed)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="allow_public_pin" value="1" {% if contest.allow_public_pin %}checked{% endif %} />
+          Cho phép ghim công khai lên trang cá nhân thí sinh
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-outline btn-sm">Lưu thay đổi</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
