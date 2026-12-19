@@ -40,7 +40,10 @@
             <a href="/me/cv" class="nav-link {% if active_nav == 'cv' %}active{% endif %}">CV của tôi <span class="nav-badge">Mới</span></a>
             <a href="/me/jobs" class="nav-link {% if active_nav == 'jobs' %}active{% endif %}">Việc làm</a>
           {% elif current_user.role == 'recruiter' %}
-            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Hustly Talent (B2B)</a>
+            <a href="/buyer/overview" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Tổng quan</a>
+            <a href="/buyer/search" class="nav-link {% if active_nav == 'buyer_search' %}active{% endif %}">Khám phá nhân tài</a>
+            <a href="/buyer/shortlist" class="nav-link {% if active_nav == 'buyer_shortlist' %}active{% endif %}">Shortlist</a>
+            <a href="/buyer/interviews" class="nav-link {% if active_nav == 'buyer_interviews' %}active{% endif %}">Phỏng vấn</a>
             <a href="/buyer/jobs" class="nav-link {% if active_nav == 'buyer_jobs' %}active{% endif %}">Tin tuyển dụng</a>
             <a href="/billing" class="nav-link {% if active_nav == 'billing' %}active{% endif %}">Gói dịch vụ</a>
           {% elif current_user.role == 'admin' %}

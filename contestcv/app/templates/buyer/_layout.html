@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="rp-shell">
+  <!-- Recruiter B2B SaaS Sidebar Navigation -->
+  <aside class="rp-sidebar" aria-label="Điều hướng Recruiter Portal">
+    <div class="rp-org-card">
+      <div class="rp-org-avatar">{{ (current_user.org_name or current_user.display_name or 'B')[:1] | upper }}</div>
+      <div class="rp-org-meta">
+        <strong class="rp-org-name">{{ current_user.org_name or current_user.display_name }}</strong>
+        <span class="rp-org-sub">BlueKode Recruiter</span>
+      </div>
+    </div>
+
+    <nav class="rp-nav">
+      <a href="/buyer/overview" class="rp-nav-item {% if portal_section == 'overview' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Tổng quan</span>
+      </a>
+      <a href="/buyer/search" class="rp-nav-item {% if portal_section == 'discover' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Khám phá nhân tài</span>
+      </a>
+      <a href="/buyer/shortlist" class="rp-nav-item {% if portal_section == 'shortlist' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span>Shortlist</span>
+        {% if nav_counts is defined and nav_counts.shortlist > 0 %}
+          <span class="rp-nav-count">{{ nav_counts.shortlist }}</span>
+        {% endif %}
+      </a>
+      <a href="/buyer/unlocked" class="rp-nav-item {% if portal_section == 'unlocked' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        <span>Đã mở khóa</span>
+        {% if nav_counts is defined and nav_counts.unlocked > 0 %}
+          <span class="rp-nav-count">{{ nav_counts.unlocked }}</span>
+        {% endif %}
+      </a>
+      <a href="/buyer/interviews" class="rp-nav-item {% if portal_section == 'interviews' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span>Phỏng vấn</span>
+        {% if nav_counts is defined and nav_counts.pending_interviews > 0 %}
+          <span class="rp-nav-count rp-nav-count-warn">{{ nav_counts.pending_interviews }}</span>
+        {% endif %}
+      </a>
+      <a href="/buyer/jobs" class="rp-nav-item {% if portal_section == 'jobs' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        <span>Tin tuyển dụng</span>
+        {% if nav_counts is defined and nav_counts.open_jobs > 0 %}
+          <span class="rp-nav-count">{{ nav_counts.open_jobs }}</span>
+        {% endif %}
+      </a>
+      <a href="/billing" class="rp-nav-item {% if portal_section == 'billing' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        <span>Gói &amp; Hạn mức</span>
+      </a>
+    </nav>
+
+    {% if quota is defined %}
+      <div class="rp-usage-box">
+        {% if quota.active %}
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <span class="rp-usage-plan">Gói {{ quota.subscription.plan.name }}</span>
+            <span class="badge badge-active" style="font-size: 11px;">Đang hoạt động</span>
+          </div>
+          <div class="rp-usage-numbers">
+            <span>Lượt mở khóa kỳ này</span>
+            <strong>{{ quota.used }}/{{ quota.quota }}</strong>
+          </div>
+          <div class="skill-bar" style="margin: 6px 0 8px;">
+            <div class="skill-bar-fill {% if usage_pct >= 85 %}match-low{% else %}match-high{% endif %}" style="width: {{ usage_pct }}%;"></div>
+          </div>
+          <div class="muted" style="font-size: 11.5px; margin-bottom: 8px;">
+            Còn <strong>{{ quota.remaining }}</strong> lượt · Hết hạn {{ quota.subscription.current_period_end.strftime('%d/%m/%Y') }}
+          </div>
+          <a href="/billing" class="btn btn-outline btn-sm btn-block">Quản lý gói</a>
+        {% else %}
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <span class="rp-usage-plan">Chưa kích hoạt gói</span>
+            <span class="badge badge-pending" style="font-size: 11px;">Paywall</span>
+          </div>
+          <p class="muted" style="font-size: 12px; margin-bottom: 10px;">
+            Kích hoạt gói Basic hoặc Pro để tìm kiếm, lọc và mở khóa hồ sơ sinh viên.
+          </p>
+          <a href="/billing" class="btn btn-primary btn-sm btn-block">Xem gói dịch vụ</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="rp-main">
+    {% block portal_content %}{% endblock %}
+  </div>
+</div>
+
+<!-- Reusable Unlock Contact Confirmation Modal -->
+<div id="unlockConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="unlockModalTitle">Xác nhận mở khóa hồ sơ</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="spaced-bottom-sm">
+        Bạn sắp mở khóa thông tin liên hệ và bản CV đầy đủ của <strong id="unlockModalName">ứng viên</strong>.
+      </p>
+      <div class="card card-nested nested-row-sm spaced-bottom-sm">
+        <div class="small"><strong>Quyền lợi sau khi mở khóa:</strong></div>
+        <ul class="plan-features spaced-top-sm" style="font-size: 13px;">
+          <li>Xem Email liên hệ, Số điện thoại và Trường đại học.</li>
+          <li>Đọc bản CV tổng hợp đầy đủ mới nhất từ dữ liệu đã ghim.</li>
+          <li>Giữ quyền xem lại vĩnh viễn (không trừ thêm lượt khi mở lại).</li>
+        </ul>
+      </div>
+      {% if quota is defined and quota.active %}
+        <p class="muted small">
+          Hạn mức kỳ hiện tại: còn <strong>{{ quota.remaining }}/{{ quota.quota }}</strong> lượt mở khóa
+          (Gói {{ quota.subscription.plan.name }}). Thao tác này sẽ dùng <strong>1 lượt</strong>.
+        </p>
+      {% else %}
+        <p class="text-danger small">
+          Tài khoản chưa có gói còn hạn. Hệ thống sẽ chuyển bạn sang trang chọn gói nếu tiếp tục.
+        </p>
+      {% endif %}
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy bỏ</button>
+      <form id="unlockModalForm" method="post" action="/buyer/unlock/0" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="btn btn-primary btn-sm">Xác nhận mở khóa (-1 lượt)</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reusable Send Interview Invitation Modal -->
+<div id="inviteInterviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="inviteModalTitle">Gửi lời mời phỏng vấn</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <form method="post" action="/buyer/interviews">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="candidate_id" id="inviteModalCandidateId" value="" />
+      <input type="hidden" name="next_url" id="inviteModalNextUrl" value="/buyer/interviews" />
+      <div class="modal-body">
+        <p class="muted small spaced-bottom-sm">
+          Ứng viên: <strong id="inviteModalCandidateName">—</strong> · Lời mời được lưu vào hệ thống quản lý phỏng vấn (không tích hợp video call trong bản demo).
+        </p>
+        <div class="form-group">
+          <label for="inviteModalPosition">Vị trí phỏng vấn *</label>
+          <input id="inviteModalPosition" type="text" name="job_position" required placeholder="VD: Thực tập sinh Backend Python & FastAPI" />
+        </div>
+        <div class="form-group">
+          <label for="inviteModalDate">Thời gian đề xuất</label>
+          <input id="inviteModalDate" type="text" name="proposed_date" placeholder="VD: 2026-12-24 10:00 (30 phút)" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="inviteModalMessage">Lời nhắn gửi ứng viên</label>
+          <textarea id="inviteModalMessage" name="message" placeholder="Nêu rõ dự án hoặc thành tích khiến bạn ấn tượng và nội dung buổi trao đổi..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Gửi lời mời phỏng vấn</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,25 +1,18 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
-<section class="hero-banner">
+{% block portal_content %}
+<section class="rp-page-header">
   <div>
-    <span class="hero-eyebrow">Tuyển dụng theo kỹ năng</span>
-    <h1>Quản lý tin tuyển dụng</h1>
-    <p>Đăng tin tuyển dụng kèm yêu cầu kỹ năng và mức điểm tối thiểu để hệ thống tự động so khớp với sinh viên.</p>
+    <span class="rp-eyebrow">Tuyển dụng theo kỹ năng</span>
+    <h1>Quản lý tin tuyển dụng ({{ postings | length }})</h1>
+    <p class="muted">Đăng tin tuyển dụng kèm yêu cầu kỹ năng và mức điểm tối thiểu để hệ thống tự động so khớp với sinh viên trên Khám phá nhân tài.</p>
   </div>
 </section>
 
-<div class="tabs talent-tabs">
-  <a href="/buyer/search" class="tab-btn">Ứng viên Open to Work</a>
-  <a href="/buyer/unlocked" class="tab-btn">Hồ sơ đã mở khóa</a>
-  <a href="/buyer/jobs" class="tab-btn active">Tin tuyển dụng ({{ postings | length }})</a>
-  <a href="/billing" class="tab-btn">Gói dịch vụ</a>
-</div>
-
-<div class="two-col-left">
+<div class="rp-discover-grid">
   <!-- Create Job Form -->
   <aside class="card filter-panel">
-    <h2 style="font-size: 17px;">Đăng tin tuyển dụng mới</h2>
+    <h2 style="font-size: 16px; margin-bottom: 12px;">Đăng tin tuyển dụng mới</h2>
     <form method="post" action="/buyer/jobs">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
@@ -48,12 +41,12 @@
 
       <div class="form-group">
         <label>Kỹ năng yêu cầu &amp; mức tối thiểu (1–100)</label>
-        <div class="filter-scroll" style="max-height: 240px;">
+        <div class="filter-scroll" style="max-height: 220px;">
           {% for sk in all_skills %}
             <div class="filter-skill-item">
               <label class="checkbox-row" style="margin: 0;">
                 <input type="checkbox" name="skill_ids" value="{{ sk.id }}" />
-                <span>{{ sk.name }}</span>
+                <span class="small">{{ sk.name }}</span>
               </label>
               <input type="number" name="min_level_{{ sk.id }}" min="1" max="100" value="70" />
             </div>
@@ -83,7 +76,10 @@
               </div>
               <h3 style="margin: 0;"><a href="/buyer/jobs/{{ p.id }}">{{ p.title }}</a></h3>
             </div>
-            <a href="/buyer/jobs/{{ p.id }}" class="btn btn-primary btn-sm">Quản lý &amp; Xem ứng viên</a>
+            <div class="actions-row">
+              <a href="/buyer/search?job_id={{ p.id }}&sort=match_score" class="btn btn-outline btn-sm">Tìm ứng viên khớp</a>
+              <a href="/buyer/jobs/{{ p.id }}" class="btn btn-primary btn-sm">Quản lý</a>
+            </div>
           </div>
           <p class="muted small">{{ p.description }}</p>
           <div class="tags-row">

@@ -229,3 +229,91 @@
     });
   });
 })();
+
+
+// BlueKode Recruiter Portal interactions (Unlock Modal, Interview Modal, Mobile Filter Drawer)
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    function closeAllModals() {
+      document.querySelectorAll(".modal-backdrop.open").forEach(function (m) {
+        m.classList.remove("open");
+      });
+    }
+
+    // Unlock Contact Confirmation Modal
+    var unlockModal = document.getElementById("unlockConfirmModal");
+    var unlockName = document.getElementById("unlockModalName");
+    var unlockForm = document.getElementById("unlockModalForm");
+    if (unlockModal && unlockForm) {
+      document.querySelectorAll("[data-open-unlock]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var cid = btn.getAttribute("data-candidate-id");
+          var cname = btn.getAttribute("data-candidate-name") || "ứng viên";
+          if (unlockName) unlockName.textContent = cname;
+          unlockForm.setAttribute("action", "/buyer/unlock/" + cid);
+          unlockModal.classList.add("open");
+        });
+      });
+    }
+
+    // Send Interview Invitation Modal (per-candidate trigger)
+    var inviteModal = document.getElementById("inviteInterviewModal");
+    var inviteCandId = document.getElementById("inviteModalCandidateId");
+    var inviteCandName = document.getElementById("inviteModalCandidateName");
+    var inviteNextUrl = document.getElementById("inviteModalNextUrl");
+    if (inviteModal && inviteCandId) {
+      document.querySelectorAll("[data-open-invite]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          inviteCandId.value = btn.getAttribute("data-candidate-id") || "";
+          if (inviteCandName) inviteCandName.textContent = btn.getAttribute("data-candidate-name") || "—";
+          if (inviteNextUrl) inviteNextUrl.value = btn.getAttribute("data-next-url") || "/buyer/interviews";
+          inviteModal.classList.add("open");
+        });
+      });
+    }
+
+    // New Interview Modal on /buyer/interviews
+    var newInterviewModal = document.getElementById("newInterviewModal");
+    var openNewInterviewBtn = document.getElementById("openNewInterviewBtn");
+    if (newInterviewModal) {
+      if (openNewInterviewBtn) {
+        openNewInterviewBtn.addEventListener("click", function () {
+          newInterviewModal.classList.add("open");
+        });
+      }
+      document.querySelectorAll("[data-trigger-new-interview]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          newInterviewModal.classList.add("open");
+        });
+      });
+    }
+
+    // Close modals via button, backdrop click, or Escape key
+    document.querySelectorAll("[data-modal-close]").forEach(function (btn) {
+      btn.addEventListener("click", closeAllModals);
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+      backdrop.addEventListener("click", function (e) {
+        if (e.target === backdrop) closeAllModals();
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAllModals();
+    });
+
+    // Mobile Filter Drawer toggle on Discover Talent
+    var openFilterBtn = document.getElementById("openFilterDrawer");
+    var closeFilterBtn = document.getElementById("closeFilterDrawer");
+    var filterPanel = document.getElementById("discoverFilterPanel");
+    if (openFilterBtn && filterPanel) {
+      openFilterBtn.addEventListener("click", function () {
+        filterPanel.classList.toggle("open");
+      });
+    }
+    if (closeFilterBtn && filterPanel) {
+      closeFilterBtn.addEventListener("click", function () {
+        filterPanel.classList.remove("open");
+      });
+    }
+  });
+})();

@@ -1,13 +1,13 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
+{% block portal_content %}
 <div class="breadcrumb">
   <a href="/buyer/jobs">← Danh sách tin tuyển dụng của tôi</a>
   <span>/</span>
   <span>{{ posting.title }}</span>
 </div>
 
-<section class="hero-banner">
+<section class="rp-page-header">
   <div>
     <div class="comp-meta" style="margin-bottom: 6px;">
       <span class="badge {% if posting.status == 'open' %}badge-active{% else %}badge-closed{% endif %}">
@@ -19,7 +19,10 @@
       <span class="badge badge-open">{{ applicants | length }} ứng viên</span>
     </div>
     <h1>{{ posting.title }}</h1>
-    <p>{{ posting.description }}</p>
+    <p class="muted">{{ posting.description }}</p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/search?job_id={{ posting.id }}&sort=match_score" class="btn btn-outline btn-sm">Tìm ứng viên phù hợp →</a>
   </div>
 </section>
 
@@ -44,7 +47,7 @@
           {% for row in applicants %}
             <tr>
               <td>
-                <a href="/u/{{ row.candidate.id }}"><strong>{{ row.candidate.display_name }}</strong></a>
+                <a href="/buyer/candidates/{{ row.candidate.id }}"><strong>{{ row.candidate.display_name }}</strong></a>
                 <div class="muted small">{{ row.candidate.profile.headline if row.candidate.profile else '' }}</div>
               </td>
               <td class="small">
@@ -57,16 +60,19 @@
                   <span class="badge badge-closed">Chưa mở khóa liên hệ</span>
                   {% if row.candidate.profile and row.candidate.profile.open_to_work %}
                     <div class="spaced-top-sm">
-                      <form method="post" action="/buyer/unlock/{{ row.candidate.id }}" class="inline-form">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                        <button type="submit" class="btn btn-outline btn-sm">
-                          {% if quota.active %}
-                            Mở khóa (còn {{ quota.remaining }}/{{ quota.quota }})
-                          {% else %}
-                            Mở khóa (cần gói)
-                          {% endif %}
-                        </button>
-                      </form>
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        data-open-unlock
+                        data-candidate-id="{{ row.candidate.id }}"
+                        data-candidate-name="{{ row.candidate.display_name }}"
+                      >
+                        {% if quota.active %}
+                          Mở khóa (còn {{ quota.remaining }}/{{ quota.quota }})
+                        {% else %}
+                          Mở khóa (cần gói)
+                        {% endif %}
+                      </button>
                     </div>
                   {% endif %}
                 {% endif %}
@@ -135,7 +141,7 @@
           <div class="card card-nested filter-skill-item" style="padding: 8px 10px; border-radius: var(--radius-sm);">
             <label class="checkbox-row" style="margin: 0;">
               <input type="checkbox" name="skill_ids" value="{{ sk.id }}" {% if sk.id in req_map %}checked{% endif %} />
-              <span>{{ sk.name }}</span>
+              <span class="small">{{ sk.name }}</span>
             </label>
             <input type="number" name="min_level_{{ sk.id }}" min="1" max="100" value="{{ req_map.get(sk.id, 70) }}" style="width: 68px; padding: 4px 6px;" />
           </div>

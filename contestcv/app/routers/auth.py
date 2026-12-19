@@ -310,7 +310,16 @@ def logout_submit(request: Request, csrf_token: str = Form("")):
 
 
 @router.get("/dashboard", response_class=HTMLResponse)
-def dashboard(request: Request, current_user: User = Depends(get_current_user)):
+def dashboard(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.role == "recruiter":
+        from app.routers.buyer import build_recruiter_overview_context
+
+        ctx = build_recruiter_overview_context(db, current_user)
+        return render_template(request, "buyer/overview.html", ctx, current_user=current_user)
     return render_template(
         request,
         "dashboard.html",

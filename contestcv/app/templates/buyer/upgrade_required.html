@@ -1,6 +1,6 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
+{% block portal_content %}
 <section class="hero-banner">
   <div>
     <span class="badge badge-pending" style="margin-bottom: 10px;">Yêu cầu gói dịch vụ còn hạn</span>
@@ -19,6 +19,10 @@
   </div>
 </section>
 
+<div class="alert alert-info spaced-bottom">
+  <span><strong>Chế độ Demo:</strong> Cổng thanh toán đang sử dụng <code>FakeProvider</code> mô phỏng để trải nghiệm luồng gói dịch vụ — không thu phí hoặc lưu thông tin thẻ thật.</span>
+</div>
+
 <section class="grid-2">
   {% for plan in plans %}
     <article class="card plan-card {% if plan.code == 'pro' %}plan-featured{% endif %}">
@@ -32,13 +36,13 @@
       </p>
       <ul class="plan-features">
         <li>Bộ lọc nhiều kỹ năng theo AND/OR + mức điểm tối thiểu</li>
-        <li>Lọc theo giải thưởng, lĩnh vực và xác thực bởi Hustlyspace</li>
+        <li>Lọc theo bằng chứng (GitHub, Dự án, Demo), giải thưởng và xác thực Hustlyspace</li>
         <li>Giữ vĩnh viễn quyền xem lại hồ sơ đã mở khóa</li>
       </ul>
       <form method="post" action="/billing/subscribe" class="spaced-top-sm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <input type="hidden" name="plan_code" value="{{ plan.code }}" />
-        <button type="submit" class="btn {% if plan.code == 'pro' %}btn-ai{% else %}btn-primary{% endif %} btn-block">Đăng ký gói {{ plan.name }}</button>
+        <button type="submit" class="btn {% if plan.code == 'pro' %}btn-ai{% else %}btn-primary{% endif %} btn-block">Đăng ký gói {{ plan.name }} (Demo)</button>
       </form>
     </article>
   {% endfor %}

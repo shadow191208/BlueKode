@@ -23,7 +23,7 @@ from app.models import (
     User,
 )
 from app.security import get_current_user_optional, render_template
-from app.services.skill_stats import get_pinned_skill_stats
+from app.services.skill_stats import get_pinned_skill_evidence, get_pinned_skill_stats
 from app.services.access import (
     can_view_contact,
     can_view_cv,
@@ -315,6 +315,7 @@ def public_profile(
         p["item"].id for p in pinned_contests
     }
     top_skills = get_pinned_skill_stats(db, candidate.id)[:6]
+    skill_evidences = get_pinned_skill_evidence(db, candidate.id)
 
     return render_template(
         request,
@@ -334,6 +335,7 @@ def public_profile(
                 "contest_count": len(unique_contest_ids),
             },
             "top_skills": top_skills,
+            "skill_evidences": skill_evidences,
             "show_contact": show_contact,
             "show_cv": show_cv,
             "latest_cv": latest_cv,

@@ -1,12 +1,14 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
+{% block portal_content %}
 {% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
 {% set parts = candidate.display_name.split() %}
 {% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
 
 <div class="breadcrumb">
   <a href="/buyer/unlocked">← Danh sách hồ sơ đã mở khóa</a>
+  <span>·</span>
+  <a href="/buyer/candidates/{{ candidate.id }}">Mở Evidence Viewer</a>
   <span>·</span>
   <a href="/u/{{ candidate.id }}">Xem trang công khai</a>
 </div>
@@ -20,9 +22,19 @@
         <p class="muted">{{ profile.headline }}</p>
       </div>
     </div>
-    {% if unlock_row %}
-      <span class="badge badge-active">Đã mở khóa ngày {{ unlock_row.created_at.strftime('%Y-%m-%d') }}</span>
-    {% endif %}
+    <div class="actions-row">
+      {% if unlock_row %}
+        <span class="badge badge-active">Đã mở khóa ngày {{ unlock_row.created_at.strftime('%Y-%m-%d') }}</span>
+      {% endif %}
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-open-invite
+        data-candidate-id="{{ candidate.id }}"
+        data-candidate-name="{{ candidate.display_name }}"
+        data-next-url="/buyer/unlocked/{{ candidate.id }}"
+      >Mời phỏng vấn</button>
+    </div>
   </div>
 
   <div class="grid-3 spaced-top">

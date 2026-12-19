@@ -648,3 +648,27 @@
   - Commit Bước 2: `734c496` — `feat(step-2): unify clear Hustlyspace UI across light/dark modes matching 3 reference images & enforce draft isolation`
   - Commit Bước 3: `faaed82` — `docs(step-3): update README & DECISIONS for 3-role model, /admin/login portal & final QA PASS`
   - Trạng thái push: `Thành công` (`https://github.com/shadow191208/BlueKode.git`).
+
+
+---
+
+## [2026-12-19 13:15] Nâng cấp toàn diện BlueKode Recruiter Portal (Bước 1–4)
+- **Trạng thái thực hiện:** Hoàn thành — QA PASS
+- **Những gì đã làm:**
+  - Kiểm toán toàn bộ repo `BlueKode` (`contestcv/` + `hustlyspace-ui/`) và đối chiếu FigJam flow; tạo `RECRUITER_PORTAL_AUDIT.md`.
+  - Bổ sung 2 bảng SQLAlchemy (`recruiter_shortlists`, `interview_invitations`) trong `contestcv/app/models/recruiter.py`, mở rộng `skill_stats.py` (`get_pinned_submissions`, `get_pinned_skill_evidence` xây dựng chuỗi `Skill → Contest/Project → Evidence`), và cập nhật `scripts/seed.py`.
+  - Thiết kế và triển khai Recruiter B2B SaaS Workspace (`buyer/_layout.html` với Sidebar Navigation + Usage Meter + Modals xác nhận Mở khóa & Mời phỏng vấn), nâng cấp toàn diện 6 phân hệ: Overview (`/dashboard` & `/buyer/overview`), Discover Talent (`/buyer/search`), Candidate Evidence Viewer (`/buyer/candidates/{id}`), Shortlist & Comparison (`/buyer/shortlist`, `/buyer/compare`), Interview Management (`/buyer/interviews`), và Subscription & Usage (`/billing`).
+  - Viết bộ test mới `contestcv/tests/test_recruiter_portal.py` và xuất `RECRUITER_PORTAL_CHANGELOG.md`.
+- **File đã tạo/sửa:**
+  - `RECRUITER_PORTAL_AUDIT.md`, `RECRUITER_PORTAL_CHANGELOG.md`, `plans.md`, `process.md`
+  - `contestcv/app/models/recruiter.py`, `contestcv/app/models/__init__.py`
+  - `contestcv/app/services/skill_stats.py`, `contestcv/scripts/seed.py`
+  - `contestcv/app/routers/buyer.py`, `contestcv/app/routers/auth.py`, `contestcv/app/routers/billing.py`, `contestcv/app/routers/public.py`
+  - `contestcv/app/templates/base.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/templates/billing/index.html`, `contestcv/app/templates/buyer/*.html`
+  - `contestcv/app/static/style.css`, `contestcv/app/static/app.js`
+  - `contestcv/tests/test_recruiter_portal.py`
+- **Kiểm chứng kỹ thuật:**
+  - `.\.venv\Scripts\python.exe -m scripts.seed` → PASS (tạo lại 19 bảng + dữ liệu demo sạch).
+  - `.\.venv\Scripts\python.exe -m pytest -v` → **34 passed, 0 failed** (30 test cũ + 4 test mới).
+  - Smoke probe 12 route Recruiter trên `data/app.db` thật → **12/12 HTTP 200**.
+- **Ghi chú Git:** Môi trường hiện tại không có lệnh `git` trong PATH nên chưa thực hiện `git commit`/`git push`; người dùng có thể commit và push toàn bộ thay đổi trên từ máy có cài Git.

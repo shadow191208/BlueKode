@@ -1,0 +1,246 @@
+{% extends "buyer/_layout.html" %}
+
+{% block portal_content %}
+{% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+
+<!-- Welcome Header & Company Summary -->
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">BlueKode · Verified Talent Intelligence</span>
+    <h1>Xin chào, {{ current_user.display_name }}</h1>
+    <p class="muted">
+      <strong>{{ current_user.org_name or 'Tài khoản Doanh nghiệp' }}</strong> ·
+      <em>"Discover talent through what they've actually built."</em>
+    </p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Khám phá nhân tài</a>
+    <a href="/buyer/jobs" class="btn btn-outline btn-sm">+ Đăng tin tuyển dụng</a>
+  </div>
+</section>
+
+<!-- Real KPI Metrics Row -->
+<section class="rp-kpi-grid spaced-bottom">
+  <a href="/buyer/search" class="card card-hover rp-kpi-card">
+    <span class="kpi-label">Ứng viên Open to Work</span>
+    <div class="kpi-value">{{ kpis.discovered }}</div>
+    <span class="muted small">Sẵn sàng khám phá theo bằng chứng</span>
+  </a>
+  <a href="/buyer/shortlist" class="card card-hover rp-kpi-card">
+    <span class="kpi-label">Đã lưu Shortlist</span>
+    <div class="kpi-value">{{ kpis.shortlisted }}</div>
+    <span class="muted small">Theo dõi trạng thái &amp; so sánh</span>
+  </a>
+  <a href="/buyer/unlocked" class="card card-hover rp-kpi-card">
+    <span class="kpi-label">Đã mở khóa / Liên hệ</span>
+    <div class="kpi-value">{{ kpis.contacted }}</div>
+    <span class="muted small">Quyền xem CV &amp; liên hệ vĩnh viễn</span>
+  </a>
+  <a href="/buyer/interviews" class="card card-hover rp-kpi-card">
+    <span class="kpi-label">Lời mời phỏng vấn</span>
+    <div class="kpi-value">{{ kpis.interviews }}</div>
+    <span class="muted small">{{ kpis.pending_interviews }} đang chờ phản hồi</span>
+  </a>
+  <a href="/billing" class="card card-hover rp-kpi-card">
+    <span class="kpi-label">Hạn mức mở khóa kỳ này</span>
+    {% if quota.active %}
+      <div class="kpi-value">{{ quota.used }}<span class="muted" style="font-size: 16px; font-weight: 600;">/{{ quota.quota }}</span></div>
+      <div class="skill-bar" style="margin-top: 6px;">
+        <div class="skill-bar-fill {% if usage_pct >= 85 %}match-low{% else %}match-high{% endif %}" style="width: {{ usage_pct }}%;"></div>
+      </div>
+    {% else %}
+      <div class="kpi-value" style="font-size: 18px;">Chưa kích hoạt</div>
+      <span class="muted small">Chọn gói Basic hoặc Pro →</span>
+    {% endif %}
+  </a>
+</section>
+
+<!-- Quick Actions Bar -->
+<section class="card rp-quick-bar spaced-bottom">
+  <div class="flex-between">
+    <span class="small"><strong>Thao tác nhanh</strong> · Dữ liệu trực tiếp từ hệ thống BlueKode</span>
+    <div class="actions-row">
+      <a href="/buyer/search?verified_only=1" class="btn btn-outline btn-sm">Lọc hồ sơ đã xác thực</a>
+      <a href="/buyer/shortlist" class="btn btn-outline btn-sm">Mở Shortlist ({{ kpis.shortlisted }})</a>
+      <a href="/buyer/compare" class="btn btn-outline btn-sm">So sánh ứng viên</a>
+      <a href="/buyer/interviews" class="btn btn-outline btn-sm">Quản lý phỏng vấn</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2-Column Overview Grid -->
+<div class="rp-overview-grid">
+  <!-- Left Column: Recent Discoveries + Saved Shortlist -->
+  <div class="stack">
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <div>
+          <h2 style="margin: 0; font-size: 17px;">Ứng viên nổi bật gần đây</h2>
+          <p class="muted small">Hồ sơ <code>open_to_work</code> có bằng chứng sản phẩm &amp; cuộc thi thực tế.</p>
+        </div>
+        <a href="/buyer/search" class="btn btn-outline btn-sm">Xem tất cả →</a>
+      </div>
+
+      {% if not can_search %}
+        <div class="card card-nested nested-row">
+          <div class="flex-between">
+            <div>
+              <strong>Cần gói dịch vụ còn hạn để khám phá ứng viên</strong>
+              <p class="muted small spaced-top-sm">Kích hoạt gói Basic hoặc Pro để xem danh sách ứng viên, lọc kỹ năng thực chiến và mở khóa thông tin liên hệ.</p>
+            </div>
+            <a href="/billing" class="btn btn-primary btn-sm">Nâng cấp ngay</a>
+          </div>
+        </div>
+      {% elif recent_discoveries %}
+        <div class="stack" style="gap: 10px;">
+          {% for r in recent_discoveries %}
+            {% set parts = r.display_name.split() %}
+            {% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
+            <article class="card card-nested nested-row card-hover">
+              <div class="flex-between" style="align-items: flex-start;">
+                <div class="candidate-main">
+                  <span class="avatar avatar-sm {{ avatar_colors[r.id % 4] }}">{{ init }}</span>
+                  <div style="min-width: 0;">
+                    <div class="flex-row" style="gap: 6px; margin-bottom: 2px;">
+                      <a href="/buyer/candidates/{{ r.id }}"><strong>{{ r.display_name }}</strong></a>
+                      {% if r.totals.verified_entries > 0 %}
+                        <span class="badge badge-open" style="font-size: 11px;">Xác thực ({{ r.totals.verified_entries }})</span>
+                      {% endif %}
+                      {% if r.unlocked %}
+                        <span class="badge badge-active" style="font-size: 11px;">Đã mở khóa</span>
+                      {% endif %}
+                    </div>
+                    <p class="muted small" style="margin-bottom: 6px;">
+                      {{ r.headline or 'Ứng viên Open to Work' }} · {{ r.projects_count }} dự án · {{ r.totals.contests }} cuộc thi
+                    </p>
+                    <div class="tags-row" style="margin: 0;">
+                      {% for sk in r.skills %}
+                        <span class="chip chip-ai">#{{ sk.name }} {{ sk.level }}</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+                <a href="/buyer/candidates/{{ r.id }}" class="btn btn-outline btn-sm">Xem bằng chứng</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><p>Chưa có ứng viên nào đang bật Open to Work.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <div>
+          <h2 style="margin: 0; font-size: 17px;">Shortlist gần đây</h2>
+          <p class="muted small">Ứng viên bạn đã lưu và theo dõi tiến độ tuyển dụng.</p>
+        </div>
+        <a href="/buyer/shortlist" class="btn btn-outline btn-sm">Quản lý Shortlist →</a>
+      </div>
+
+      {% if shortlist_entries %}
+        <div class="stack" style="gap: 10px;">
+          {% for sl in shortlist_entries %}
+            <div class="card card-nested nested-row-sm flex-between">
+              <div style="min-width: 0;">
+                <div class="flex-row" style="gap: 8px;">
+                  <a href="/buyer/candidates/{{ sl.candidate_id }}"><strong>{{ sl.candidate.display_name }}</strong></a>
+                  <span class="badge rp-stage-{{ sl.status }}">{{ shortlist_status_labels.get(sl.status, sl.status) }}</span>
+                </div>
+                <div class="muted small" style="margin-top: 3px;">
+                  {% if sl.job_posting %}{{ sl.job_posting.title }}{% elif sl.role_label %}{{ sl.role_label }}{% else %}{{ sl.candidate.profile.headline if sl.candidate.profile else '' }}{% endif %}
+                </div>
+                {% if sl.notes %}
+                  <div class="muted small" style="margin-top: 4px; font-style: italic;">“{{ sl.notes[:110] }}{% if sl.notes | length > 110 %}…{% endif %}”</div>
+                {% endif %}
+              </div>
+              <a href="/buyer/candidates/{{ sl.candidate_id }}" class="btn btn-outline btn-sm">Chi tiết</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 20px;">
+          <p class="small">Bạn chưa lưu ứng viên nào vào Shortlist.</p>
+          <a href="/buyer/search" class="btn btn-primary btn-sm spaced-top-sm">Bắt đầu tìm ứng viên</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Right Column: Pending Interviews + Subscription & Jobs -->
+  <div class="stack">
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <h2 style="margin: 0; font-size: 17px;">Lời mời phỏng vấn đang chờ ({{ kpis.pending_interviews }})</h2>
+        <a href="/buyer/interviews" class="small">Xem tất cả</a>
+      </div>
+
+      {% if pending_invitations %}
+        <div class="stack" style="gap: 10px;">
+          {% for inv in pending_invitations %}
+            <div class="card card-nested nested-row-sm">
+              <div class="flex-between" style="margin-bottom: 4px;">
+                <a href="/buyer/candidates/{{ inv.candidate_id }}"><strong>{{ inv.candidate.display_name }}</strong></a>
+                <span class="badge badge-pending">Chờ phản hồi</span>
+              </div>
+              <div class="small">{{ inv.job_position }}</div>
+              {% if inv.proposed_date %}
+                <div class="muted small" style="margin-top: 2px;">Đề xuất: <strong>{{ inv.proposed_date }}</strong></div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Không có lời mời phỏng vấn nào đang chờ phản hồi.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <h2 style="margin: 0; font-size: 17px;">Tin tuyển dụng của bạn</h2>
+        <a href="/buyer/jobs" class="small">Quản lý</a>
+      </div>
+      {% if recent_jobs %}
+        <div class="stack" style="gap: 8px;">
+          {% for job in recent_jobs %}
+            <a href="/buyer/jobs/{{ job.id }}" class="card card-nested nested-row-sm card-hover flex-between" style="color: inherit;">
+              <div style="min-width: 0;">
+                <div class="small"><strong>{{ job.title }}</strong></div>
+                <div class="muted" style="font-size: 12px;">{{ job.applications | length }} ứng tuyển · {{ job.location or 'Linh hoạt' }}</div>
+              </div>
+              <span class="badge {% if job.status == 'open' %}badge-active{% else %}badge-closed{% endif %}">
+                {{ 'Đang mở' if job.status == 'open' else 'Đã đóng' }}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa có tin tuyển dụng nào. Đăng tin để tự động tính điểm so khớp ứng viên.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 style="margin: 0 0 8px; font-size: 17px;">Hồ sơ doanh nghiệp &amp; Gói</h2>
+      <div class="about-list" style="gap: 10px;">
+        <div class="about-row">
+          <span class="about-label">Doanh nghiệp</span>
+          <strong class="about-value">{{ current_user.org_name or 'Chưa cập nhật' }}</strong>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Người phụ trách</span>
+          <strong class="about-value">{{ current_user.display_name }} ({{ current_user.email }})</strong>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Gói hiện tại</span>
+          {% if quota.active %}
+            <strong class="about-value">{{ quota.subscription.plan.name }} · Hạn {{ quota.subscription.current_period_end.strftime('%d/%m/%Y') }}</strong>
+          {% else %}
+            <strong class="about-value">Chưa đăng ký gói</strong>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

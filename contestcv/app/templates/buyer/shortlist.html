@@ -1,0 +1,170 @@
+{% extends "buyer/_layout.html" %}
+
+{% block portal_content %}
+{% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">Shortlist &amp; Recruitment Pipeline</span>
+    <h1>Quản lý Shortlist ({{ total_saved }})</h1>
+    <p class="muted">Lưu ứng viên theo vị trí tuyển dụng, cập nhật trạng thái pipeline, ghi chú nội bộ và chọn 2–4 ứng viên để so sánh trực tiếp.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-outline btn-sm">+ Tìm thêm ứng viên</a>
+    <button type="submit" form="compareForm" class="btn btn-primary btn-sm" id="compareSubmitBtn">So sánh đã chọn</button>
+  </div>
+</section>
+
+<!-- Pipeline Stage Filter Pills -->
+<section class="rp-stage-bar spaced-bottom">
+  <a href="/buyer/shortlist" class="rp-stage-pill {% if not selected_status %}active{% endif %}">
+    Tất cả <span>{{ total_saved }}</span>
+  </a>
+  {% for st in shortlist_statuses %}
+    <a href="/buyer/shortlist?status={{ st }}" class="rp-stage-pill {% if selected_status == st %}active{% endif %}">
+      {{ shortlist_status_labels.get(st, st) }} <span>{{ status_counts.get(st, 0) }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+<!-- Filter Form -->
+<section class="card spaced-bottom" style="padding: 14px 16px;">
+  <form method="get" action="/buyer/shortlist" class="rp-inline-filters">
+    {% if selected_status %}<input type="hidden" name="status" value="{{ selected_status }}" />{% endif %}
+    <input type="text" name="q" value="{{ q }}" placeholder="Tìm theo tên ứng viên, nhóm vị trí hoặc ghi chú..." style="flex: 1; min-width: 220px;" />
+    {% if own_jobs %}
+      <select name="job_id" style="width: auto; min-width: 220px;" aria-label="Lọc theo tin tuyển dụng">
+        <option value="">Tất cả tin tuyển dụng</option>
+        {% for j in own_jobs %}
+          <option value="{{ j.id }}" {% if selected_job_id == j.id %}selected{% endif %}>{{ j.title }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <button type="submit" class="btn btn-primary btn-sm">Lọc</button>
+    {% if q or selected_job_id or selected_status %}
+      <a href="/buyer/shortlist" class="btn btn-outline btn-sm">Đặt lại</a>
+    {% endif %}
+  </form>
+</section>
+
+<!-- Hidden Compare Form (checkboxes associate via form="compareForm") -->
+<form id="compareForm" method="get" action="/buyer/compare"></form>
+
+{% if items %}
+  <div class="stack" style="gap: 14px;">
+    {% for item in items %}
+      {% set entry = item.entry %}
+      {% set cand = item.candidate %}
+      {% set parts = cand.display_name.split() %}
+      {% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
+      <article class="card rp-shortlist-card">
+        <div class="rp-shortlist-head">
+          <div class="candidate-main">
+            <label class="rp-compare-check" title="Chọn để so sánh">
+              <input type="checkbox" name="ids" value="{{ cand.id }}" form="compareForm" />
+            </label>
+            <span class="avatar avatar-md {{ avatar_colors[cand.id % 4] }}">{{ init }}</span>
+            <div style="min-width: 0; flex: 1;">
+              <div class="flex-row" style="gap: 8px; margin-bottom: 3px;">
+                <a href="/buyer/candidates/{{ cand.id }}"><strong style="font-size: 16px;">{{ cand.display_name }}</strong></a>
+                <span class="badge rp-stage-{{ entry.status }}">{{ shortlist_status_labels.get(entry.status, entry.status) }}</span>
+                {% if item.unlocked %}
+                  <span class="badge badge-active">Đã mở khóa</span>
+                {% endif %}
+                {% if item.totals.verified_entries > 0 %}
+                  <span class="badge badge-open">Xác thực ({{ item.totals.verified_entries }})</span>
+                {% endif %}
+              </div>
+              <p class="muted small" style="margin-bottom: 6px;">
+                {{ item.profile.headline if item.profile else '' }}
+                · <strong>{{ item.projects_count }}</strong> dự án · <strong>{{ item.totals.contests }}</strong> cuộc thi
+                {% if item.has_github %} · <span class="rp-ev-pill rp-ev-gh">GitHub</span>{% endif %}
+              </p>
+              <div class="tags-row" style="margin: 0;">
+                {% for sk in item.skills %}
+                  <span class="chip chip-ai">#{{ sk.name }} {{ sk.level }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <a href="/buyer/candidates/{{ cand.id }}" class="btn btn-outline btn-sm">Xem bằng chứng</a>
+            {% if item.profile and item.profile.open_to_work %}
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                data-open-invite
+                data-candidate-id="{{ cand.id }}"
+                data-candidate-name="{{ cand.display_name }}"
+                data-next-url="/buyer/shortlist"
+              >Mời PV</button>
+            {% endif %}
+            {% if item.unlocked %}
+              <a href="/buyer/unlocked/{{ cand.id }}" class="btn btn-primary btn-sm">CV &amp; Liên hệ</a>
+            {% elif item.profile and item.profile.open_to_work %}
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-open-unlock
+                data-candidate-id="{{ cand.id }}"
+                data-candidate-name="{{ cand.display_name }}"
+              >Mở khóa</button>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Inline Pipeline & Notes Editor -->
+        <form method="post" action="/buyer/shortlist/save/{{ cand.id }}" class="rp-shortlist-editor">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="next_url" value="/buyer/shortlist{% if selected_status %}?status={{ selected_status }}{% endif %}" />
+          <div class="rp-sl-field">
+            <label>Trạng thái</label>
+            <select name="status">
+              {% for st in shortlist_statuses %}
+                <option value="{{ st }}" {% if entry.status == st %}selected{% endif %}>{{ shortlist_status_labels.get(st, st) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="rp-sl-field">
+            <label>Tin tuyển dụng / Nhóm</label>
+            {% if own_jobs %}
+              <select name="job_posting_id">
+                <option value="">— Tự đặt nhóm —</option>
+                {% for j in own_jobs %}
+                  <option value="{{ j.id }}" {% if entry.job_posting_id == j.id %}selected{% endif %}>{{ j.title }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input type="text" name="role_label" value="{{ entry.role_label }}" placeholder="Nhóm vị trí..." />
+            {% endif %}
+          </div>
+          {% if own_jobs %}
+            <input type="hidden" name="role_label" value="{{ entry.role_label }}" />
+          {% endif %}
+          <div class="rp-sl-field rp-sl-notes">
+            <label>Ghi chú nội bộ</label>
+            <input type="text" name="notes" value="{{ entry.notes }}" placeholder="Thêm ghi chú đánh giá ứng viên..." />
+          </div>
+          <div class="rp-sl-btns">
+            <button type="submit" class="btn btn-outline btn-sm">Lưu</button>
+          </div>
+        </form>
+
+        <div class="rp-shortlist-foot">
+          <span class="muted" style="font-size: 12px;">Cập nhật: {{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</span>
+          <form method="post" action="/buyer/shortlist/{{ entry.id }}/remove" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button type="submit" class="rp-link-danger">Xóa khỏi Shortlist</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <p style="margin-bottom: 10px;">Chưa có ứng viên nào trong danh sách Shortlist khớp bộ lọc hiện tại.</p>
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Khám phá ứng viên ngay</a>
+  </div>
+{% endif %}
+{% endblock %}

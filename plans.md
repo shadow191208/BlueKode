@@ -173,3 +173,49 @@
   - [x] Subagent `QA Reviewer` độc lập kết luận `PASS` cho cả backend (3 vai trò, `/admin/login`, quyền riêng tư, CSRF, paywall, CSV, CV) và giao diện (so sánh trực quan với 3 ảnh mẫu).
   - [x] Tài liệu cập nhật khớp 100% với mô hình 3 vai trò và cổng `/admin/login`.
   - [x] Toàn bộ thay đổi (kèm `plans.md`, `process.md`) đã được commit & push lên `https://github.com/shadow191208/BlueKode.git`.
+
+
+---
+
+# Kế Hoạch Nâng Cấp — BlueKode Recruiter Portal (Verified Talent Intelligence)
+
+- **Tác vụ:** Nâng cấp toàn diện **Recruiter Portal** trực tiếp trên `contestcv/` theo Master Prompt ("Discover talent through what they've actually built"), giữ nguyên kiến trúc FastAPI + SQLAlchemy 2.x + SQLite + Jinja2 + CSS/JS offline và bản sắc BlueKode / Hustlyspace.
+- **Ngày tạo:** 2026-12-19
+- **Trạng thái tổng thể:** Hoàn thành
+
+## Danh Sách Các Bước
+
+### Bước 1: Audit toàn bộ repository & tạo `RECRUITER_PORTAL_AUDIT.md`
+- **Trạng thái:** [x]
+- **Mục tiêu:** Đọc toàn bộ kiến trúc, routes, models, services, templates, design tokens và tests hiện có; xác định rõ tính năng hoạt động vs còn thiếu và xuất `RECRUITER_PORTAL_AUDIT.md`.
+- **Phạm vi file:** `RECRUITER_PORTAL_AUDIT.md`, `plans.md`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] `RECRUITER_PORTAL_AUDIT.md` đủ 8 mục bắt buộc.
+  - [x] Baseline `pytest` hiện tại pass 100%.
+
+### Bước 2: Schema Shortlist & Interview, Evidence Service & Seed Demo Data
+- **Trạng thái:** [x]
+- **Mục tiêu:** Thêm 2 bảng SQLAlchemy (`recruiter_shortlists`, `interview_invitations`), mở rộng `skill_stats.py` để truy xuất `Skill → Contest/Project → Evidence` (phân biệt `organizer_verified` vs `evidence_backed`) cùng chỉ số dự án/GitHub/Demo cho từng ứng viên, và cập nhật `scripts/seed.py`.
+- **Phạm vi file:** `contestcv/app/models/recruiter.py`, `contestcv/app/models/__init__.py`, `contestcv/app/services/skill_stats.py`, `contestcv/scripts/seed.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Hai bảng mới có đầy đủ khóa ngoại, index, unique constraint và tự tạo sạch qua `Base.metadata.create_all()`.
+  - [x] `skill_stats.py` chỉ dùng dữ liệu đã ghim từ cuộc thi `allow_public_pin=True` và `status != 'draft'`, không rò rỉ dữ liệu chưa ghim hay thông tin liên hệ.
+  - [x] `scripts/seed.py` chạy lặp lại sạch và bổ sung dữ liệu mẫu cho Shortlist & Interview Invitations.
+
+### Bước 3: Nâng cấp Recruiter Portal (Navigation, Overview, Discover Talent, Evidence Viewer, Shortlist, Comparison, Interviews, Billing)
+- **Trạng thái:** [x]
+- **Mục tiêu:** Xây dựng Recruiter Workspace Layout chuẩn B2B SaaS (Sidebar navigation + collapsible tablet/mobile nav + reusable modals/toasts/badges) và triển khai đầy đủ 6 phân hệ chính (Overview, Discover Talent, Candidate Profile / Evidence Viewer, Shortlist & Comparison, Interview Management, Subscription & Usage) trực tiếp trên `contestcv/`.
+- **Phạm vi file:** `contestcv/app/routers/buyer.py`, `contestcv/app/routers/auth.py`, `contestcv/app/routers/public.py`, `contestcv/app/routers/billing.py`, `contestcv/app/templates/buyer/*.html`, `contestcv/app/templates/billing/index.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/templates/base.html`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Toàn bộ route Recruiter hoạt động với CSRF, authorization phía backend (`require_roles("recruiter")`), paywall server-side (`can_search_candidates`) và bảo vệ quyền riêng tư (`can_view_contact`).
+  - [x] Mọi tương tác chính (search, clear, filters, sort, match by job, save/unsave shortlist, pipeline status & notes, compare candidates, unlock confirmation modal, send/cancel interview invitation, copy profile link) hoạt động thực tế không dùng `alert()`.
+  - [x] Giao diện Light & Dark sắc nét, không horizontal overflow ở Desktop/Tablet/Mobile.
+
+### Bước 4: Kiểm thử toàn diện (pytest + live server), QA Gate & `RECRUITER_PORTAL_CHANGELOG.md`
+- **Trạng thái:** [x]
+- **Mục tiêu:** Bổ sung bộ test mới cho Recruiter Portal (`tests/test_recruiter_portal.py`), chạy toàn bộ `pytest`, kiểm thử ứng dụng sống trên server thật (routes, interactions, responsive, console), viết `RECRUITER_PORTAL_CHANGELOG.md` và cập nhật `process.md`.
+- **Phạm vi file:** `contestcv/tests/test_recruiter_portal.py`, `RECRUITER_PORTAL_CHANGELOG.md`, `plans.md`, `process.md`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] 100% test cũ và test mới pass không lỗi.
+  - [x] Server chạy thật trả HTTP 200 trên toàn bộ route Recruiter, không lỗi console, không lộ contact trước khi mở khóa.
+  - [x] Hoàn thiện `RECRUITER_PORTAL_CHANGELOG.md` và đầy đủ 8 deliverables.

@@ -1,0 +1,417 @@
+{% extends "buyer/_layout.html" %}
+
+{% block portal_content %}
+{% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+{% set parts = candidate.display_name.split() %}
+{% set initials = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
+
+<div class="breadcrumb">
+  <a href="/buyer/search">← Khám phá nhân tài</a>
+  <span>/</span>
+  <span>{{ candidate.display_name }}</span>
+  <span>·</span>
+  <a href="/u/{{ candidate.id }}" target="_blank" rel="noopener noreferrer">Trang công khai ↗</a>
+</div>
+
+<!-- Profile Header Card -->
+<section class="card rp-profile-header spaced-bottom">
+  <div class="rp-profile-top">
+    <div class="candidate-main">
+      <span class="avatar avatar-lg {{ avatar_colors[candidate.id % 4] }}">{{ initials }}</span>
+      <div style="min-width: 0;">
+        <div class="flex-row" style="gap: 8px; margin-bottom: 4px;">
+          <h1 style="margin: 0; font-size: 24px;">{{ candidate.display_name }}</h1>
+          {% if profile and profile.open_to_work %}
+            <span class="badge badge-openwork">Open to Work</span>
+          {% else %}
+            <span class="badge badge-closed">Chưa tìm việc</span>
+          {% endif %}
+          {% if totals.verified_entries > 0 %}
+            <span class="badge badge-open">Organizer-verified ({{ totals.verified_entries }})</span>
+          {% endif %}
+          {% if show_contact %}
+            <span class="badge badge-active">Đã mở khóa liên hệ</span>
+          {% else %}
+            <span class="badge badge-pending">Liên hệ đang bảo vệ</span>
+          {% endif %}
+        </div>
+        <p class="muted" style="margin-bottom: 8px;">
+          {{ profile.headline if profile and profile.headline else 'Sinh viên Hustlyspace' }}
+          {% if show_contact and profile and profile.school %}
+            · <strong>{{ profile.school }}</strong>
+          {% endif %}
+        </p>
+        {% if profile and profile.bio %}
+          <p class="small pre-line" style="max-width: 720px; margin-bottom: 10px;">{{ profile.bio }}</p>
+        {% endif %}
+        {% if skill_evidences %}
+          <div class="tags-row" style="margin: 0;">
+            {% for sk in skill_evidences[:6] %}
+              <span class="chip chip-ai">#{{ sk.name }} · {{ sk.level }}/100</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recruiter Action Bar -->
+    <div class="rp-profile-actions">
+      <form method="post" action="/buyer/shortlist/toggle/{{ candidate.id }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="next_url" value="/buyer/candidates/{{ candidate.id }}" />
+        <button type="submit" class="btn btn-sm {% if shortlist_entry %}btn-saved{% else %}btn-outline{% endif %}">
+          {% if shortlist_entry %}★ Đã lưu Shortlist{% else %}☆ Lưu Shortlist{% endif %}
+        </button>
+      </form>
+
+      {% if profile and profile.open_to_work %}
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-open-invite
+          data-candidate-id="{{ candidate.id }}"
+          data-candidate-name="{{ candidate.display_name }}"
+          data-next-url="/buyer/candidates/{{ candidate.id }}"
+        >
+          Mời phỏng vấn
+        </button>
+      {% endif %}
+
+      <button type="button" class="btn btn-outline btn-sm" data-copy-url="/u/{{ candidate.id }}">
+        Sao chép link hồ sơ
+      </button>
+
+      {% if show_contact %}
+        <a href="/buyer/unlocked/{{ candidate.id }}" class="btn btn-primary btn-sm">Xem CV đầy đủ</a>
+      {% elif profile and profile.open_to_work %}
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          data-open-unlock
+          data-candidate-id="{{ candidate.id }}"
+          data-candidate-name="{{ candidate.display_name }}"
+        >
+          Mở khóa liên hệ
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary Strip -->
+  <div class="profile-stat-grid" style="margin-top: 16px;">
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">Thành tích xác thực</span>
+      <strong class="profile-stat-val">{{ totals.verified_entries }} mục Organizer-verified</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">Dự án / Sản phẩm</span>
+      <strong class="profile-stat-val">{{ submissions | length }} dự án đã ghim</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">Cuộc thi &amp; Giải thưởng</span>
+      <strong class="profile-stat-val">{{ totals.contests }} cuộc thi · {{ totals.awards }} giải</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">Quyền truy cập liên hệ</span>
+      <strong class="profile-stat-val">{{ 'Đã mở khóa' if show_contact else 'Cần mở khóa (-1 lượt)' }}</strong>
+    </div>
+  </div>
+</section>
+
+<!-- 2-Column Evidence Viewer Body -->
+<div class="rp-overview-grid">
+  <!-- Main Evidence Column -->
+  <div class="stack">
+    <!-- 1. Skill -> Contest/Project -> Evidence Matrix -->
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <div>
+          <h2 style="margin: 0; font-size: 18px;">Bằng chứng kỹ năng (Skill → Project → Evidence)</h2>
+          <p class="muted small">Mọi điểm số kỹ năng đều truy xuất trực tiếp từ bài thi và sản phẩm đã ghim — không tự suy diễn.</p>
+        </div>
+        <div class="flex-row" style="gap: 6px;">
+          <span class="badge badge-active" style="font-size: 11px;">Organizer-verified</span>
+          <span class="badge badge-open" style="font-size: 11px;">Evidence-backed</span>
+        </div>
+      </div>
+
+      {% if skill_evidences %}
+        <div class="stack" style="gap: 12px;">
+          {% for sk in skill_evidences %}
+            <div class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 8px;">
+                <div class="flex-row" style="gap: 8px;">
+                  <strong style="font-size: 15px;">{{ sk.name }}</strong>
+                  <span class="chip chip-ai">{{ sk.level }}/100</span>
+                  {% if sk.verification_tier == 'organizer_verified' %}
+                    <span class="badge badge-active">Organizer-verified</span>
+                  {% else %}
+                    <span class="badge badge-open">Evidence-backed</span>
+                  {% endif %}
+                </div>
+                <span class="muted small">{{ sk.evidence_count }} bằng chứng</span>
+              </div>
+
+              <div class="skill-bar spaced-bottom-sm">
+                <div class="skill-bar-fill {% if sk.level >= 85 %}match-high{% else %}match-mid{% endif %}" style="width: {{ sk.level }}%;"></div>
+              </div>
+
+              <div class="rp-evidence-chain">
+                {% for ev in sk.evidences %}
+                  <div class="rp-evidence-node">
+                    <div class="flex-between" style="gap: 8px;">
+                      <div class="small">
+                        <strong>Cuộc thi:</strong>
+                        <a href="/contests/{{ ev.contest_id }}">{{ ev.contest_title }}</a>
+                        <span class="muted">({{ ev.organizer }})</span>
+                      </div>
+                      <div class="flex-row" style="gap: 6px;">
+                        <span class="chip">Điểm kỹ năng: {{ ev.level }}</span>
+                        {% if ev.award %}
+                          <span class="badge badge-winner">{{ ev.award }}</span>
+                        {% endif %}
+                        {% if ev.verified %}
+                          <span class="badge badge-active">BTC xác thực</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                    {% if ev.submissions %}
+                      <div class="rp-evidence-subs">
+                        {% for sub in ev.submissions %}
+                          <div class="small">
+                            ↳ <strong>Dự án:</strong> {{ sub.title }}
+                            {% if sub.role_text %}<span class="muted">· Vai trò: {{ sub.role_text }}</span>{% endif %}
+                            {% if sub.url %}
+                              · <a href="{{ sub.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ 'GitHub Repo ↗' if sub.is_github else 'Xem bằng chứng ↗' }}
+                              </a>
+                            {% endif %}
+                          </div>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 20px;">
+          <p class="small">Ứng viên chưa ghim kết quả cuộc thi có gắn kỹ năng.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 2. Project Portfolio -->
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <div>
+          <h2 style="margin: 0; font-size: 18px;">Dự án &amp; Sản phẩm thực tế ({{ submissions | length }})</h2>
+          <p class="muted small">Đóng góp cá nhân và đường dẫn mã nguồn / demo thực tế từ các cuộc thi.</p>
+        </div>
+      </div>
+
+      {% if submissions %}
+        <div class="stack" style="gap: 12px;">
+          {% for sub in submissions %}
+            <article class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 6px; align-items: flex-start;">
+                <div>
+                  <div class="flex-row" style="gap: 8px; margin-bottom: 4px;">
+                    <strong style="font-size: 15.5px;">{{ sub.title }}</strong>
+                    <span class="badge badge-open">{{ sub.kind }}</span>
+                    {% if sub.verified %}
+                      <span class="badge badge-active">Organizer-verified</span>
+                    {% else %}
+                      <span class="badge badge-closed">Evidence-backed</span>
+                    {% endif %}
+                  </div>
+                  <div class="muted small">
+                    Cuộc thi: <a href="/contests/{{ sub.contest_id }}">{{ sub.contest_title }}</a>
+                    · Quy mô nhóm: <strong>{{ sub.team_size }} thành viên</strong>
+                    {% if sub.role_text %} · Vai trò cá nhân: <strong>{{ sub.role_text }}</strong>{% endif %}
+                  </div>
+                </div>
+                {% if sub.url %}
+                  <a href="{{ sub.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                    {% if sub.is_github %}GitHub Repo ↗{% else %}Mở Demo / Link ↗{% endif %}
+                  </a>
+                {% endif %}
+              </div>
+              <p class="muted small" style="margin-bottom: 8px;">{{ sub.description }}</p>
+              {% if sub.skills %}
+                <div class="tags-row" style="margin: 0;">
+                  {% for sname in sub.skills %}
+                    <span class="chip chip-ai">#{{ sname }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 20px;">
+          <p class="small">Ứng viên chưa ghim dự án nào lên hồ sơ công khai.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 3. Verified Achievements -->
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <div>
+          <h2 style="margin: 0; font-size: 18px;">Thành tích cuộc thi ({{ entries | length }})</h2>
+          <p class="muted small">Kết quả chấm điểm chính thức do Ban tổ chức / Hustlyspace ghi nhận.</p>
+        </div>
+      </div>
+
+      {% if entries %}
+        <div class="stack" style="gap: 10px;">
+          {% for e in entries %}
+            <article class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 6px;">
+                <div>
+                  <a href="/contests/{{ e.contest_id }}"><strong>{{ e.contest }}</strong></a>
+                  <div class="muted small">Đơn vị tổ chức: {{ e.organizer }} · Lĩnh vực: {{ e.field }} · {{ e.achievement_date.strftime('%d/%m/%Y') }}</div>
+                </div>
+                <div class="flex-row" style="gap: 6px;">
+                  {% if e.award %}
+                    <span class="badge badge-winner">{{ e.award }}</span>
+                  {% endif %}
+                  {% if e.verified %}
+                    <span class="badge badge-active">Đã xác thực Hustlyspace</span>
+                  {% else %}
+                    <span class="badge badge-closed">Chưa xác thực BTC</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="small">
+                Điểm: <strong>{{ e.score }}</strong>
+                {% if e.rank is not none %} · Hạng: <strong>#{{ e.rank }}/{{ e.total_participants }}</strong>{% endif %}
+                {% if e.top_percent is not none %} · <span class="chip">Top {{ e.top_percent }}%</span>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 20px;">
+          <p class="small">Chưa có thành tích cuộc thi nào được ghim.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Right Contextual Recruiter Panel -->
+  <aside class="stack">
+    <!-- Contact Access Card -->
+    <section class="card">
+      <h2 style="margin: 0 0 10px; font-size: 16px;">Thông tin liên hệ &amp; Học vấn</h2>
+      {% if show_contact and profile %}
+        <div class="about-list" style="gap: 10px;">
+          <div class="about-row">
+            <span class="about-label">Trường đại học</span>
+            <strong class="about-value">{{ profile.school or 'Chưa cập nhật' }}</strong>
+          </div>
+          <div class="about-row">
+            <span class="about-label">Email liên hệ</span>
+            <strong class="about-value">{{ profile.contact_email or 'Chưa cập nhật' }}</strong>
+          </div>
+          <div class="about-row">
+            <span class="about-label">Số điện thoại</span>
+            <strong class="about-value">{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
+          </div>
+        </div>
+        <div class="spaced-top">
+          <a href="/buyer/unlocked/{{ candidate.id }}" class="btn btn-primary btn-sm btn-block">Mở bản CV đầy đủ →</a>
+        </div>
+      {% else %}
+        <p class="muted small spaced-bottom-sm">
+          Email, Số điện thoại, Trường đại học và bản CV đầy đủ được bảo vệ theo cơ chế opt-in cho đến khi bạn mở khóa.
+        </p>
+        {% if profile and profile.open_to_work %}
+          <button
+            type="button"
+            class="btn btn-primary btn-sm btn-block"
+            data-open-unlock
+            data-candidate-id="{{ candidate.id }}"
+            data-candidate-name="{{ candidate.display_name }}"
+          >
+            Mở khóa liên hệ (-1 lượt)
+          </button>
+        {% else %}
+          <span class="badge badge-closed">Ứng viên chưa bật Open to Work</span>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <!-- Shortlist Pipeline & Internal Notes Card -->
+    <section class="card">
+      <h2 style="margin: 0 0 10px; font-size: 16px;">Shortlist &amp; Ghi chú nội bộ</h2>
+      <form method="post" action="/buyer/shortlist/save/{{ candidate.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="next_url" value="/buyer/candidates/{{ candidate.id }}" />
+
+        <div class="form-group">
+          <label for="sl_status">Trạng thái tuyển dụng</label>
+          <select id="sl_status" name="status">
+            {% set cur_st = shortlist_entry.status if shortlist_entry else 'shortlisted' %}
+            {% for st in shortlist_statuses %}
+              <option value="{{ st }}" {% if cur_st == st %}selected{% endif %}>{{ shortlist_status_labels.get(st, st) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% if own_jobs %}
+          <div class="form-group">
+            <label for="sl_job">Gắn tin tuyển dụng</label>
+            <select id="sl_job" name="job_posting_id">
+              <option value="">— Không gắn tin cụ thể —</option>
+              {% for j in own_jobs %}
+                <option value="{{ j.id }}" {% if shortlist_entry and shortlist_entry.job_posting_id == j.id %}selected{% endif %}>{{ j.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="sl_role">Nhóm vị trí (tùy chọn)</label>
+          <input id="sl_role" type="text" name="role_label" value="{{ shortlist_entry.role_label if shortlist_entry else '' }}" placeholder="VD: Backend Intern Q1" />
+        </div>
+
+        <div class="form-group">
+          <label for="sl_notes">Ghi chú nội bộ của HR</label>
+          <textarea id="sl_notes" name="notes" placeholder="Nhận xét về dự án, kỹ năng nổi bật, câu hỏi phỏng vấn...">{{ shortlist_entry.notes if shortlist_entry else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm btn-block">Lưu trạng thái &amp; Ghi chú</button>
+      </form>
+    </section>
+
+    <!-- Interview Invitations History for this Candidate -->
+    <section class="card">
+      <div class="section-header spaced-bottom-sm">
+        <h2 style="margin: 0; font-size: 16px;">Lời mời phỏng vấn ({{ invitations | length }})</h2>
+      </div>
+      {% if invitations %}
+        <div class="stack" style="gap: 8px;">
+          {% for inv in invitations %}
+            <div class="card card-nested nested-row-sm">
+              <div class="flex-between" style="margin-bottom: 4px;">
+                <strong class="small">{{ inv.job_position }}</strong>
+                <span class="badge rp-inv-{{ inv.status }}">{{ interview_status_labels.get(inv.status, inv.status) }}</span>
+              </div>
+              {% if inv.proposed_date %}
+                <div class="muted" style="font-size: 12px;">Đề xuất: {{ inv.proposed_date }}</div>
+              {% endif %}
+              <div class="muted" style="font-size: 11.5px;">Gửi ngày {{ inv.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">Chưa gửi lời mời phỏng vấn cho ứng viên này.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

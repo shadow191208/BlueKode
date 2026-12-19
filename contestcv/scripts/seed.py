@@ -17,12 +17,14 @@ from app.models import (
     ContestEntry,
     EntrySkill,
     GeneratedCV,
+    InterviewInvitation,
     JobPosting,
     JobPostingSkill,
     Payment,
     PinnedItem,
     Plan,
     Profile,
+    ShortlistEntry,
     Skill,
     Submission,
     SubmissionMember,
@@ -597,6 +599,69 @@ def seed_database(target_engine: Engine | None = None, *, verbose: bool = True) 
                 subscription_id=sub_pro.id,
                 created_at=now - timedelta(days=2),
             )
+        )
+
+        # Sample shortlist entries & interview invitations for TechCorp Vietnam (demo workflow)
+        db.add_all(
+            [
+                ShortlistEntry(
+                    recruiter_id=recruiter_pro.id,
+                    candidate_id=candidates[0].id,
+                    job_posting_id=j1.id,
+                    role_label="Backend Python & AI Intern",
+                    status="interviewing",
+                    notes="Giải Nhất HACK@HUSTLY & Quán quân Fintech. Repo FinPulse AI sạch, đã mở khóa liên hệ.",
+                    created_at=now - timedelta(days=3),
+                    updated_at=now - timedelta(days=1),
+                ),
+                ShortlistEntry(
+                    recruiter_id=recruiter_pro.id,
+                    candidate_id=candidates[1].id,
+                    job_posting_id=j2.id,
+                    role_label="Product Designer Intern",
+                    status="shortlisted",
+                    notes="Best UX Award với CareFlow UX, kiểm thử 24 người dùng thực tế.",
+                    created_at=now - timedelta(days=2),
+                    updated_at=now - timedelta(days=2),
+                ),
+                ShortlistEntry(
+                    recruiter_id=recruiter_pro.id,
+                    candidate_id=candidates[2].id,
+                    job_posting_id=j1.id,
+                    role_label="Backend Python & AI Intern",
+                    status="discovered",
+                    notes="Mạnh SQL (90) và Python (86), đồng tác giả FinPulse AI.",
+                    created_at=now - timedelta(days=1),
+                    updated_at=now - timedelta(days=1),
+                ),
+            ]
+        )
+
+        db.add_all(
+            [
+                InterviewInvitation(
+                    recruiter_id=recruiter_pro.id,
+                    candidate_id=candidates[0].id,
+                    job_posting_id=j1.id,
+                    job_position="Thực tập sinh Backend Python & FastAPI",
+                    message="Chào Nhật, đội ngũ kỹ thuật TechCorp Vietnam rất ấn tượng với dự án FinPulse AI và thành tích Giải Nhất HACK@HUSTLY của bạn. Mời bạn trao đổi 30 phút về vị trí Thực tập sinh Backend.",
+                    proposed_date=(now + timedelta(days=3)).strftime("%Y-%m-%d 10:00"),
+                    status="pending",
+                    created_at=now - timedelta(days=1),
+                    updated_at=now - timedelta(days=1),
+                ),
+                InterviewInvitation(
+                    recruiter_id=recruiter_pro.id,
+                    candidate_id=candidates[1].id,
+                    job_posting_id=j2.id,
+                    job_position="Product Designer Intern (UI/UX & Figma)",
+                    message="Chào Lan Anh, chúng tôi đánh giá cao case study CareFlow UX và muốn mời bạn tham gia vòng phỏng vấn portfolio cùng Product Lead.",
+                    proposed_date=(now + timedelta(days=5)).strftime("%Y-%m-%d 14:30"),
+                    status="accepted",
+                    created_at=now - timedelta(days=2),
+                    updated_at=now - timedelta(hours=12),
+                ),
+            ]
         )
 
         db.commit()

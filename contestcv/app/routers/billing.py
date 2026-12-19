@@ -38,13 +38,18 @@ def billing_page(
         .limit(1)
     )
 
+    from app.routers.buyer import get_recruiter_nav_context
+
+    shared = get_recruiter_nav_context(db, current_user)
+
     return render_template(
         request,
         "billing/index.html",
         {
-            "page_title": "Gói dịch vụ & Thanh toán — ContestCV",
+            **shared,
+            "page_title": "Gói dịch vụ & Hạn mức — BlueKode Recruiter Portal",
             "active_nav": "billing",
-            "quota": quota,
+            "portal_section": "billing",
             "plans": plans,
             "payments": payments,
             "last_sub": last_sub,

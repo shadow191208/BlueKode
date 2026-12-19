@@ -1,28 +1,21 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
-<section class="hero-banner">
+{% block portal_content %}
+<section class="rp-page-header">
   <div>
-    <span class="hero-eyebrow">Quyền xem vĩnh viễn</span>
+    <span class="rp-eyebrow">Quyền xem vĩnh viễn</span>
     <h1>Hồ sơ ứng viên đã mở khóa ({{ unlocks | length }})</h1>
-    <p>Bạn luôn có thể xem lại các hồ sơ đã mở khóa kể cả sau khi gói dịch vụ hết hạn (chỉ cần gói còn hạn khi mở khóa hồ sơ mới).</p>
+    <p class="muted">Bạn luôn có thể xem lại các hồ sơ đã mở khóa kể cả sau khi gói dịch vụ hết hạn (chỉ cần gói còn hạn khi mở khóa hồ sơ mới).</p>
   </div>
-  <div class="hero-actions">
+  <div class="actions-row">
     <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm thêm hồ sơ</a>
     <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
   </div>
 </section>
 
-<div class="tabs talent-tabs">
-  <a href="/buyer/search" class="tab-btn">Ứng viên Open to Work</a>
-  <a href="/buyer/unlocked" class="tab-btn active">Hồ sơ đã mở khóa ({{ unlocks | length }})</a>
-  <a href="/buyer/jobs" class="tab-btn">Tin tuyển dụng</a>
-  <a href="/billing" class="tab-btn">Gói dịch vụ</a>
-</div>
-
 {% if unlocks %}
-  <div class="card">
-    <div class="table-wrap">
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <div class="table-wrap" style="border: none; border-radius: 0;">
       <table>
         <thead>
           <tr>
@@ -35,12 +28,13 @@
         <tbody>
           {% for u in unlocks %}
             <tr>
-              <td><strong>{{ u.candidate.display_name }}</strong></td>
+              <td><a href="/buyer/candidates/{{ u.candidate_id }}"><strong>{{ u.candidate.display_name }}</strong></a></td>
               <td class="small">{{ u.candidate.profile.headline if u.candidate.profile else '' }}</td>
               <td class="small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
               <td>
                 <div class="actions-row">
                   <a href="/buyer/unlocked/{{ u.candidate_id }}" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ</a>
+                  <a href="/buyer/candidates/{{ u.candidate_id }}" class="btn btn-outline btn-sm">Evidence Viewer</a>
                   <a href="/u/{{ u.candidate_id }}" class="btn btn-outline btn-sm">Trang công khai</a>
                 </div>
               </td>
@@ -51,6 +45,9 @@
     </div>
   </div>
 {% else %}
-  <div class="card empty-state"><p>Bạn chưa mở khóa hồ sơ ứng viên nào.</p></div>
+  <div class="card empty-state">
+    <p style="margin-bottom: 10px;">Bạn chưa mở khóa hồ sơ ứng viên nào.</p>
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Khám phá nhân tài</a>
+  </div>
 {% endif %}
 {% endblock %}

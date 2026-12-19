@@ -1,77 +1,130 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
+{% block portal_content %}
 {% set avatar_colors = ['avatar-blue', 'avatar-violet', 'avatar-teal', 'avatar-amber'] %}
+{% set current_qs = request.url.query %}
+{% set current_path_with_qs = '/buyer/search' ~ ('?' ~ current_qs if current_qs else '') %}
 
-<!-- Pastel Hero Banner (matches Reference Image 3) -->
-<section class="hero-banner talent-hero">
+<!-- Header -->
+<section class="rp-page-header">
   <div>
-    <h1>Hustly Talent — Cổng săn nhân tài B2B dựa trên sản phẩm thật</h1>
-    <p>
-      Tìm thực tập sinh &amp; ứng viên đã chứng minh năng lực qua các cuộc thi xác thực bởi Hustlyspace thay vì lọc CV giấy tự khai.
-      Thông tin liên hệ được giữ kín cho đến khi bạn mở khóa.
+    <span class="rp-eyebrow">Discover Talent · Evidence-First Search</span>
+    <h1>Khám phá nhân tài qua sản phẩm thực tế</h1>
+    <p class="muted">
+      Tìm kiếm ứng viên <code>open_to_work</code> theo kỹ năng, dự án, cuộc thi và bằng chứng đã xác thực bởi Hustlyspace.
+      Thông tin liên hệ và trường học chỉ hiển thị sau khi bạn mở khóa.
     </p>
   </div>
-  <div class="hero-actions">
+  <div class="actions-row">
     <span class="badge badge-winner talent-plan-pill">
       Gói {{ quota.subscription.plan.name }} · còn {{ quota.remaining }}/{{ quota.quota }} lượt
     </span>
   </div>
 </section>
 
-<!-- Quick Search Card (matches Reference Image 3) -->
+<!-- Search & Quick Hints Bar -->
 <section class="card talent-search-card spaced-bottom">
-  <div class="talent-search-label">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-    Tìm kiếm ứng viên theo kỹ năng, lĩnh vực hoặc cuộc thi
-  </div>
   <form method="get" action="/buyer/search" class="talent-search-row">
-    <input type="text" name="q" value="{{ q }}" class="talent-search-input" placeholder="VD: Python, Fintech, UI/UX, Machine Learning hoặc tên ứng viên..." aria-label="Tìm ứng viên" />
-    <button type="submit" class="btn btn-ai">Tìm ứng viên</button>
+    <div class="rp-search-input-wrap">
+      <svg class="rp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        class="talent-search-input rp-search-padded"
+        placeholder="Tìm theo tên, kỹ năng (Python, SQL, Figma...), tên dự án (FinPulse, CareFlow) hoặc cuộc thi..."
+        aria-label="Tìm ứng viên"
+      />
+      {% if q %}
+        <a href="/buyer/search" class="rp-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">×</a>
+      {% endif %}
+    </div>
+    {% if selected_job_id %}<input type="hidden" name="job_id" value="{{ selected_job_id }}" />{% endif %}
+    {% if verified_only %}<input type="hidden" name="verified_only" value="1" />{% endif %}
+    {% if has_github %}<input type="hidden" name="has_github" value="1" />{% endif %}
+    {% if has_project %}<input type="hidden" name="has_project" value="1" />{% endif %}
+    {% if has_demo %}<input type="hidden" name="has_demo" value="1" />{% endif %}
+    {% if selected_field %}<input type="hidden" name="field" value="{{ selected_field }}" />{% endif %}
+    {% if award_filter %}<input type="hidden" name="award_filter" value="{{ award_filter }}" />{% endif %}
+    {% if sort %}<input type="hidden" name="sort" value="{{ sort }}" />{% endif %}
+    <button type="submit" class="btn btn-primary">Tìm ứng viên</button>
+    <button type="button" class="btn btn-outline rp-mobile-filter-btn" id="openFilterDrawer">
+      Bộ lọc{% if active_filter_count > 0 %} ({{ active_filter_count }}){% endif %}
+    </button>
   </form>
+
   <div class="talent-quick-hints">
     <span class="muted small">Gợi ý nhanh:</span>
-    <a href="/buyer/search?q=Python" class="chip chip-ai">Python Fintech Winner</a>
-    <a href="/buyer/search?q=Figma" class="chip chip-ai">UI/UX Figma Designathon</a>
-    <a href="/buyer/search?q=Machine+Learning" class="chip chip-ai">AI &amp; Machine Learning</a>
-    <a href="/buyer/search?q=SQL" class="chip chip-ai">SQL &amp; Data Analysis</a>
+    <a href="/buyer/search?q=Python" class="chip chip-ai">Python</a>
+    <a href="/buyer/search?q=FinPulse" class="chip chip-ai">Dự án FinPulse AI</a>
+    <a href="/buyer/search?q=Figma" class="chip chip-ai">UI/UX &amp; Figma</a>
+    <a href="/buyer/search?q=Machine+Learning" class="chip chip-ai">Machine Learning</a>
+    <a href="/buyer/search?verified_only=1&has_github=1" class="chip">Đã xác thực + GitHub</a>
   </div>
 </section>
 
-<!-- Underline Tabs Bar (matches Reference Image 3) -->
-<div class="tabs talent-tabs">
-  <a href="/buyer/search" class="tab-btn active">Ứng viên Open to Work ({{ total_count }})</a>
-  <a href="/buyer/unlocked" class="tab-btn">Hồ sơ đã mở khóa ({{ unlocked_count }})</a>
-  <a href="/buyer/jobs" class="tab-btn">Tin tuyển dụng</a>
-  <a href="/billing" class="tab-btn">Gói dịch vụ</a>
-</div>
-
-<div class="two-col-left">
-  <!-- Filter Sidebar (matches Reference Image 3) -->
-  <aside class="card filter-panel">
+<div class="rp-discover-grid">
+  <!-- Filter Sidebar (Desktop sticky · Mobile slide-in drawer) -->
+  <aside class="card filter-panel rp-filter-drawer" id="discoverFilterPanel">
     <div class="filter-header">
-      <h3>Bộ lọc nâng cao</h3>
-      <a href="/buyer/search" class="filter-clear">Đặt lại</a>
+      <h3>Bộ lọc nâng cao {% if active_filter_count > 0 %}<span class="filter-count">{{ active_filter_count }}</span>{% endif %}</h3>
+      <div class="flex-row" style="gap: 8px;">
+        <a href="/buyer/search" class="filter-clear">Đặt lại</a>
+        <button type="button" class="modal-close rp-mobile-filter-close" id="closeFilterDrawer" aria-label="Đóng bộ lọc">×</button>
+      </div>
     </div>
+
     <form method="get" action="/buyer/search">
       <input type="hidden" name="q" value="{{ q }}" />
 
-      <div class="filter-group" style="border-top: none; padding-top: 0;">
-        <span class="filter-label">Tiêu chí xác thực</span>
-        <label class="checkbox-row spaced-bottom-sm">
-          <input type="checkbox" name="verified_only" value="1" {% if verified_only %}checked{% endif %} />
-          <span class="small"><code>verified</code> (Đã xác thực Hustlyspace)</span>
-        </label>
-        <div class="form-group" style="margin-bottom: 8px;">
-          <label for="award_filter">Giải thưởng</label>
+      <!-- Real Match Score by Job Posting -->
+      {% if own_jobs %}
+        <div class="filter-group" style="border-top: none; padding-top: 0;">
+          <span class="filter-label">So khớp theo tin tuyển dụng</span>
+          <div class="form-group" style="margin-bottom: 4px;">
+            <select id="job_id" name="job_id" aria-label="Chọn tin tuyển dụng để tính điểm phù hợp">
+              <option value="">Không tính điểm so khớp</option>
+              {% for j in own_jobs %}
+                <option value="{{ j.id }}" {% if selected_job_id == j.id %}selected{% endif %}>{{ j.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <p class="muted" style="font-size: 11.5px;">Dùng thuật toán thực tế đối chiếu kỹ năng đã ghim với yêu cầu tin tuyển dụng.</p>
+        </div>
+      {% endif %}
+
+      <!-- Evidence Filters -->
+      <div class="filter-group" {% if not own_jobs %}style="border-top: none; padding-top: 0;"{% endif %}>
+        <span class="filter-label">Bằng chứng &amp; Xác thực</span>
+        <div class="stack" style="gap: 6px; margin-bottom: 10px;">
+          <label class="checkbox-row">
+            <input type="checkbox" name="verified_only" value="1" {% if verified_only %}checked{% endif %} />
+            <span class="small">Đã xác thực Hustlyspace</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_project" value="1" {% if has_project %}checked{% endif %} />
+            <span class="small">Có dự án / sản phẩm đã ghim</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_github" value="1" {% if has_github %}checked{% endif %} />
+            <span class="small">Có mã nguồn GitHub</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_demo" value="1" {% if has_demo %}checked{% endif %} />
+            <span class="small">Có link Demo / Thiết kế</span>
+          </label>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="award_filter">Giải thưởng cuộc thi</label>
           <select id="award_filter" name="award_filter">
             <option value="" {% if not award_filter %}selected{% endif %}>Tất cả ứng viên</option>
-            <option value="yes" {% if award_filter == 'yes' %}selected{% endif %}>is:winner (Đã đạt giải)</option>
+            <option value="yes" {% if award_filter == 'yes' %}selected{% endif %}>Đã đạt giải thưởng (Winner)</option>
             <option value="no" {% if award_filter == 'no' %}selected{% endif %}>Chưa có giải thưởng</option>
           </select>
         </div>
       </div>
 
+      <!-- Skills Filter -->
       <div class="filter-group">
         <span class="filter-label">Kỹ năng &amp; mức tối thiểu</span>
         <div class="form-group">
@@ -85,7 +138,7 @@
             <div class="filter-skill-item">
               <label class="checkbox-row" style="margin: 0;">
                 <input type="checkbox" name="skill_ids" value="{{ sk.id }}" {% if sk.id in selected_skill_ids %}checked{% endif %} />
-                <span>{{ sk.name }}</span>
+                <span class="small">{{ sk.name }}</span>
               </label>
               <input
                 type="number"
@@ -100,8 +153,9 @@
         </div>
       </div>
 
+      <!-- Experience & Sort -->
       <div class="filter-group">
-        <span class="filter-label">Lĩnh vực &amp; Sắp xếp</span>
+        <span class="filter-label">Lĩnh vực, Kinh nghiệm &amp; Sắp xếp</span>
         <div class="form-group">
           <label for="field">Lĩnh vực cuộc thi</label>
           <select id="field" name="field">
@@ -117,75 +171,130 @@
           <input id="min_contests" type="number" min="0" name="min_contests" value="{{ min_contests }}" placeholder="0" />
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom: 0;">
           <label for="sort">Sắp xếp theo</label>
           <select id="sort" name="sort">
             <option value="skill_level" {% if sort == 'skill_level' %}selected{% endif %}>Mức kỹ năng cao nhất</option>
+            {% if selected_job %}
+              <option value="match_score" {% if sort == 'match_score' %}selected{% endif %}>Độ phù hợp tin tuyển dụng (%)</option>
+            {% endif %}
+            <option value="projects" {% if sort == 'projects' %}selected{% endif %}>Nhiều dự án thực tế nhất</option>
             <option value="top_percent" {% if sort == 'top_percent' %}selected{% endif %}>Top % xuất sắc nhất</option>
             <option value="updated" {% if sort == 'updated' %}selected{% endif %}>Mới cập nhật gần đây</option>
           </select>
         </div>
       </div>
 
-      <div class="actions-row spaced-top-sm">
+      <div class="actions-row spaced-top">
         <button type="submit" class="btn btn-primary btn-sm" style="flex: 1;">Áp dụng lọc</button>
         <a href="/buyer/search" class="btn btn-outline btn-sm">Đặt lại</a>
       </div>
     </form>
   </aside>
 
-  <!-- Candidate Results (matches Reference Image 3) -->
+  <!-- Candidate Results Feed -->
   <section class="stack">
     <div class="feed-meta-bar">
-      <span class="muted small">Hiển thị <strong>{{ results | length }}</strong> / <strong>{{ total_count }}</strong> ứng viên <code>open_to_work</code></span>
-      <span class="muted small">Hạn gói hiện tại: <strong>{{ quota.subscription.current_period_end.strftime('%d/%m/%Y') }}</strong></span>
+      <span class="muted small">
+        Hiển thị <strong>{{ results | length }}</strong> / <strong>{{ total_count }}</strong> ứng viên <code>open_to_work</code>
+        {% if selected_job %} · So khớp: <strong>{{ selected_job.title }}</strong>{% endif %}
+      </span>
+      <span class="muted small">Hạn gói: <strong>{{ quota.subscription.current_period_end.strftime('%d/%m/%Y') }}</strong></span>
     </div>
 
     {% if results %}
       {% for r in results %}
         {% set parts = r.display_name.split() %}
         {% set init = ((parts[-2][:1] ~ parts[-1][:1]) if parts | length >= 2 else (parts[0][:1] if parts else '?')) | upper %}
-        <article class="card card-hover talent-card">
-          <div class="candidate-row">
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
             <div class="candidate-main">
               <span class="avatar avatar-md {{ avatar_colors[r.id % 4] }}">{{ init }}</span>
-              <div style="min-width: 0;">
+              <div style="min-width: 0; flex: 1;">
                 <div class="comp-meta" style="margin-bottom: 4px;">
-                  <strong style="font-size: 17px;"><a href="/u/{{ r.id }}">{{ r.display_name }}</a></strong>
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/{{ r.id }}">{{ r.display_name }}</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
                   {% if r.totals.awards > 0 %}
                     <span class="badge badge-winner">{{ r.totals.awards }}x WINNER</span>
                   {% endif %}
-                  <span class="badge badge-openwork">Open to Work</span>
                   {% if r.totals.verified_entries > 0 %}
                     <span class="badge badge-open">Xác thực Hustlyspace ({{ r.totals.verified_entries }})</span>
                   {% endif %}
+                  {% if r.match_score is not none %}
+                    <span class="badge {% if r.match_score >= 75 %}badge-active{% elif r.match_score >= 50 %}badge-open{% else %}badge-pending{% endif %}">
+                      Phù hợp {{ r.match_score }}%
+                    </span>
+                  {% endif %}
                 </div>
+
                 <p class="muted small" style="margin-bottom: 8px;">
                   {{ r.headline or 'Sinh viên đang tìm kiếm cơ hội việc làm' }}
-                  · <strong>{{ r.totals.contests }}</strong> cuộc thi đã ghim
                 </p>
-                <div class="tags-row" style="margin-top: 0;">
-                  {% for sk in r.skills[:5] %}
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>{{ r.projects_count }}</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>{{ r.totals.contests }}</strong> cuộc thi</span>
+                  {% if r.best_top_percent is not none %}
+                    <span class="rp-ev-stat">Top <strong>{{ r.best_top_percent }}%</strong></span>
+                  {% endif %}
+                  {% if r.has_github %}
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  {% endif %}
+                  {% if r.has_demo %}
+                    <span class="rp-ev-pill rp-ev-demo">Demo / Thiết kế</span>
+                  {% endif %}
+                  {% if r.shortlist %}
+                    <span class="badge rp-stage-{{ r.shortlist.status }}" style="font-size: 11px;">
+                      {{ shortlist_status_labels.get(r.shortlist.status, r.shortlist.status) }}
+                    </span>
+                  {% endif %}
+                </div>
+
+                {% if r.featured_project %}
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>{{ r.featured_project.title }}</strong>
+                    {% if r.featured_project.role_text %}
+                      <span class="muted">({{ r.featured_project.role_text }})</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  {% for sk in r.skills[:4] %}
                     <span class="chip chip-ai">#{{ sk.name }} {{ sk.level }}</span>
                   {% endfor %}
-                  {% if r.best_top_percent is not none %}
-                    <span class="chip">Thành tích tốt nhất: Top {{ r.best_top_percent }}%</span>
+                  {% if r.skills | length > 4 %}
+                    <span class="chip">+{{ (r.skills | length) - 4 }} kỹ năng</span>
                   {% endif %}
                 </div>
               </div>
             </div>
 
-            <div class="actions-row talent-card-actions">
-              <a href="/u/{{ r.id }}" class="btn btn-outline btn-sm">Xem Portfolio</a>
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/{{ r.id }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="next_url" value="{{ current_path_with_qs }}" />
+                <button type="submit" class="btn btn-sm {% if r.shortlist %}btn-saved{% else %}btn-outline{% endif %}" title="{% if r.shortlist %}Bỏ lưu khỏi Shortlist{% else %}Lưu vào Shortlist{% endif %}">
+                  {% if r.shortlist %}★ Đã lưu{% else %}☆ Lưu{% endif %}
+                </button>
+              </form>
+              <a href="/buyer/candidates/{{ r.id }}" class="btn btn-outline btn-sm">Xem hồ sơ</a>
               {% if r.unlocked %}
-                <a href="/buyer/unlocked/{{ r.id }}" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ</a>
+                <a href="/buyer/unlocked/{{ r.id }}" class="btn btn-primary btn-sm">CV &amp; Liên hệ</a>
               {% else %}
-                <form method="post" action="/buyer/unlock/{{ r.id }}" class="inline-form">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                  <button type="submit" class="btn btn-primary btn-sm" title="Còn {{ quota.remaining }}/{{ quota.quota }} lượt mở khóa trong kỳ này">
-                    Mở khóa hồ sơ
-                  </button>
-                </form>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-unlock
+                  data-candidate-id="{{ r.id }}"
+                  data-candidate-name="{{ r.display_name }}"
+                  title="Còn {{ quota.remaining }}/{{ quota.quota }} lượt mở khóa trong kỳ này"
+                >
+                  Mở khóa
+                </button>
               {% endif %}
             </div>
           </div>
@@ -193,7 +302,7 @@
       {% endfor %}
 
       {% if total_pages > 1 %}
-        <nav class="pagination">
+        <nav class="pagination" aria-label="Phân trang">
           {% for p in range(1, total_pages + 1) %}
             <a
               href="{{ page_urls[p] }}"
@@ -203,7 +312,10 @@
         </nav>
       {% endif %}
     {% else %}
-      <div class="card empty-state"><p>Không có ứng viên nào khớp bộ lọc hiện tại.</p></div>
+      <div class="card empty-state">
+        <p style="margin-bottom: 10px;">Không có ứng viên nào khớp bộ lọc hiện tại.</p>
+        <a href="/buyer/search" class="btn btn-outline btn-sm">Đặt lại tất cả bộ lọc</a>
+      </div>
     {% endif %}
   </section>
 </div>

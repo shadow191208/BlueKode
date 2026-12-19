@@ -46,11 +46,13 @@
         <a href="/me/cv" class="btn btn-outline btn-pill btn-sm">Xem CV</a>
         <a href="/me/vault" class="btn btn-contrast btn-pill btn-sm">Chỉnh sửa hồ sơ</a>
       {% elif is_buyer and profile.open_to_work and not already_unlocked %}
+        <a href="/buyer/candidates/{{ candidate.id }}" class="btn btn-outline btn-pill btn-sm">Evidence Viewer</a>
         <form method="post" action="/buyer/unlock/{{ candidate.id }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
           <button type="submit" class="btn btn-contrast btn-pill btn-sm">Mở khóa hồ sơ</button>
         </form>
       {% elif is_buyer and already_unlocked %}
+        <a href="/buyer/candidates/{{ candidate.id }}" class="btn btn-outline btn-pill btn-sm">Evidence Viewer</a>
         <a href="/buyer/unlocked/{{ candidate.id }}" class="btn btn-contrast btn-pill btn-sm">Xem CV &amp; Liên hệ</a>
       {% endif %}
     </div>

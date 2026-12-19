@@ -1,0 +1,141 @@
+{% extends "buyer/_layout.html" %}
+
+{% block portal_content %}
+<div class="breadcrumb">
+  <a href="/buyer/shortlist">← Quay lại Shortlist</a>
+  <span>/</span>
+  <span>So sánh ứng viên</span>
+</div>
+
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">Candidate Comparison</span>
+    <h1>So sánh năng lực thực tế ({{ compared | length }} ứng viên)</h1>
+    <p class="muted">Đối chiếu kỹ năng có bằng chứng, dự án đã ghim, giải thưởng và mức xác thực cạnh nhau.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/shortlist" class="btn btn-outline btn-sm">Chọn ứng viên khác</a>
+  </div>
+</section>
+
+{% if compared %}
+  <section class="card" style="padding: 0; overflow: hidden;">
+    <div class="table-wrap" style="border: none; border-radius: 0;">
+      <table class="rp-compare-table">
+        <thead>
+          <tr>
+            <th style="min-width: 180px;">Tiêu chí đối chiếu</th>
+            {% for c in compared %}
+              <th style="min-width: 220px;">
+                <a href="/buyer/candidates/{{ c.id }}" style="font-size: 14px; text-transform: none; letter-spacing: 0;">{{ c.display_name }}</a>
+                <div class="muted" style="font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 2px;">
+                  {{ c.headline or 'Sinh viên' }}
+                </div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Trạng thái</strong></td>
+            {% for c in compared %}
+              <td>
+                <div class="flex-row" style="gap: 6px;">
+                  <span class="badge {% if c.open_to_work %}badge-openwork{% else %}badge-closed{% endif %}">
+                    {{ 'Open to Work' if c.open_to_work else 'Chưa tìm việc' }}
+                  </span>
+                  {% if c.shortlist %}
+                    <span class="badge rp-stage-{{ c.shortlist.status }}">{{ shortlist_status_labels.get(c.shortlist.status, c.shortlist.status) }}</span>
+                  {% endif %}
+                </div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td><strong>Trường đại học</strong></td>
+            {% for c in compared %}
+              <td class="small">
+                {% if c.school %}
+                  <strong>{{ c.school }}</strong>
+                {% else %}
+                  <span class="muted">Ẩn cho đến khi mở khóa</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td><strong>Xác thực Hustlyspace</strong></td>
+            {% for c in compared %}
+              <td>
+                <strong>{{ c.totals.verified_entries }}</strong> thành tích · <strong>{{ c.totals.awards }}</strong> giải thưởng
+                {% if c.best_top_percent is not none %}
+                  <div class="muted small">Tốt nhất: Top {{ c.best_top_percent }}%</div>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td><strong>Dự án &amp; Bằng chứng</strong></td>
+            {% for c in compared %}
+              <td>
+                <div class="small"><strong>{{ c.projects_count }}</strong> dự án · <strong>{{ c.totals.contests }}</strong> cuộc thi</div>
+                <div class="flex-row spaced-top-sm" style="gap: 6px;">
+                  {% if c.has_github %}<span class="rp-ev-pill rp-ev-gh">GitHub</span>{% endif %}
+                  {% if c.has_demo %}<span class="rp-ev-pill rp-ev-demo">Demo</span>{% endif %}
+                </div>
+                {% for s in c.submissions %}
+                  <div class="muted" style="font-size: 12px; margin-top: 4px;">• {{ s.title }}</div>
+                {% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+          {% for sk_name in sorted_skills %}
+            <tr>
+              <td><span class="chip chip-ai">#{{ sk_name }}</span></td>
+              {% for c in compared %}
+                {% set lvl = c.skill_map.get(sk_name) %}
+                <td>
+                  {% if lvl is not none %}
+                    <strong class="{% if lvl == skill_max.get(sk_name) and lvl > 0 %}text-success{% endif %}">{{ lvl }}/100</strong>
+                    <div class="skill-bar" style="margin-top: 4px; max-width: 140px;">
+                      <div class="skill-bar-fill {% if lvl >= 85 %}match-high{% else %}match-mid{% endif %}" style="width: {{ lvl }}%;"></div>
+                    </div>
+                  {% else %}
+                    <span class="muted">—</span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+          <tr>
+            <td><strong>Thao tác</strong></td>
+            {% for c in compared %}
+              <td>
+                <div class="actions-row">
+                  <a href="/buyer/candidates/{{ c.id }}" class="btn btn-outline btn-sm">Evidence</a>
+                  {% if c.unlocked %}
+                    <a href="/buyer/unlocked/{{ c.id }}" class="btn btn-primary btn-sm">CV &amp; Liên hệ</a>
+                  {% elif c.open_to_work %}
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      data-open-unlock
+                      data-candidate-id="{{ c.id }}"
+                      data-candidate-name="{{ c.display_name }}"
+                    >Mở khóa</button>
+                  {% endif %}
+                </div>
+              </td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <div class="card empty-state">
+    <p style="margin-bottom: 10px;">Hãy lưu ít nhất 2 ứng viên vào Shortlist và tích chọn để so sánh cạnh nhau.</p>
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm ứng viên</a>
+  </div>
+{% endif %}
+{% endblock %}

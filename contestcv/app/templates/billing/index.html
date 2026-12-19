@@ -1,43 +1,42 @@
-{% extends "base.html" %}
+{% extends "buyer/_layout.html" %}
 
-{% block content %}
-<section class="hero-banner">
+{% block portal_content %}
+<section class="rp-page-header">
   <div>
-    <span class="hero-eyebrow">Thanh toán giả lập (Demo)</span>
-    <h1>Gói dịch vụ &amp; Thanh toán</h1>
-    <p>Quản lý gói theo tháng để tìm kiếm, lọc và mở khóa hồ sơ sinh viên <code>open_to_work</code>. Không thu thập thông tin thẻ thật.</p>
+    <span class="rp-eyebrow">Subscription &amp; Usage · Demo Payment Mode</span>
+    <h1>Gói dịch vụ &amp; Hạn mức mở khóa</h1>
+    <p class="muted">Theo dõi hạn mức mở khóa hàng tháng, ngày gia hạn và nâng cấp gói. Môi trường demo dùng <code>FakeProvider</code> (không tích hợp cổng thanh toán thật và không thu thập thông tin thẻ).</p>
   </div>
-  <div class="hero-actions">
-    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Xem hồ sơ đã mở khóa</a>
-    <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm hồ sơ</a>
+  <div class="actions-row">
+    <a href="/buyer/unlocked" class="btn btn-outline btn-sm">Hồ sơ đã mở khóa</a>
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Khám phá nhân tài</a>
   </div>
 </section>
 
-<div class="tabs talent-tabs">
-  <a href="/buyer/search" class="tab-btn">Ứng viên Open to Work</a>
-  <a href="/buyer/unlocked" class="tab-btn">Hồ sơ đã mở khóa</a>
-  <a href="/buyer/jobs" class="tab-btn">Tin tuyển dụng</a>
-  <a href="/billing" class="tab-btn active">Gói dịch vụ</a>
-</div>
-
-<!-- Current Subscription Status -->
+<!-- Current Subscription Status & Visual Usage Meter -->
 <section class="card spaced-bottom">
-  <h2>Trạng thái gói hiện tại</h2>
+  <div class="flex-between spaced-bottom-sm">
+    <h2 style="margin: 0;">Trạng thái gói &amp; Mức sử dụng kỳ hiện tại</h2>
+    <span class="badge badge-open">FakeProvider · Mô phỏng</span>
+  </div>
+
   {% if quota.active %}
     {% set sub = quota.subscription %}
-    <div class="kpi-grid spaced-top" style="margin-bottom: 12px;">
+    <div class="kpi-grid spaced-top" style="margin-bottom: 16px;">
       <div class="kpi-card">
-        <div class="kpi-label">Gói đang dùng</div>
+        <div class="kpi-label">Gói hiện tại</div>
         <div class="kpi-value">{{ sub.plan.name }}</div>
+        <div class="muted small">{{ sub.plan.price_vnd | vnd }} / {{ sub.plan.period_days }} ngày</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Hạn mức mở khóa kỳ này</div>
-        <div class="kpi-value">{{ quota.remaining }}/{{ quota.quota }}</div>
-        <div class="muted small">Đã dùng: {{ quota.used }} lượt</div>
+        <div class="kpi-label">Lượt mở khóa đã dùng</div>
+        <div class="kpi-value">{{ quota.used }}/{{ quota.quota }}</div>
+        <div class="muted small">Còn lại: <strong>{{ quota.remaining }} lượt</strong></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Kỳ hiện tại</div>
-        <strong style="font-size: 14px;">{{ sub.current_period_start.strftime('%Y-%m-%d') }} → {{ sub.current_period_end.strftime('%Y-%m-%d') }}</strong>
+        <div class="kpi-label">Ngày gia hạn / Hết hạn</div>
+        <strong style="font-size: 15px;">{{ sub.current_period_end.strftime('%d/%m/%Y') }}</strong>
+        <div class="muted small">Bắt đầu: {{ sub.current_period_start.strftime('%d/%m/%Y') }}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Trạng thái</div>
@@ -45,11 +44,22 @@
           {% if sub.cancel_at_period_end %}
             <span class="badge badge-pending">Hủy vào cuối kỳ</span>
           {% elif sub.pending_plan %}
-            <span class="badge badge-open">Hạ xuống {{ sub.pending_plan.name }} từ kỳ sau</span>
+            <span class="badge badge-open">Hạ xuống {{ sub.pending_plan.name }} kỳ sau</span>
           {% else %}
             <span class="badge badge-active">Đang hoạt động</span>
           {% endif %}
         </div>
+      </div>
+    </div>
+
+    <!-- Usage Bar -->
+    <div class="card card-nested nested-row-sm spaced-bottom-sm">
+      <div class="flex-between small" style="margin-bottom: 6px;">
+        <span><strong>Tiến độ hạn mức mở khóa kỳ này</strong> ({{ usage_pct }}%)</span>
+        <span>{{ quota.used }} đã dùng · {{ quota.remaining }} còn lại</span>
+      </div>
+      <div class="skill-bar" style="height: 8px;">
+        <div class="skill-bar-fill {% if usage_pct >= 85 %}match-low{% else %}match-high{% endif %}" style="width: {{ usage_pct }}%;"></div>
       </div>
     </div>
 
@@ -100,8 +110,9 @@
       </div>
       <div class="kpi-value">{{ plan.price_vnd | vnd }}<span class="muted small" style="font-weight: 500;"> / kỳ</span></div>
       <ul class="plan-features">
-        <li>Tìm kiếm &amp; lọc hồ sơ theo kỹ năng (AND/OR), lĩnh vực, giải thưởng</li>
+        <li>Tìm kiếm &amp; lọc hồ sơ theo kỹ năng (AND/OR), bằng chứng GitHub/Demo, giải thưởng</li>
         <li>Hạn mức mở khóa: <strong>{{ plan.unlock_quota }} hồ sơ / kỳ</strong></li>
+        <li>Shortlist pipeline, so sánh ứng viên &amp; quản lý phỏng vấn</li>
         <li>Hồ sơ đã mở khóa vẫn xem lại được sau khi hết hạn gói</li>
       </ul>
 
@@ -116,7 +127,7 @@
               <input type="hidden" name="plan_code" value="{{ plan.code }}" />
               <button type="submit" class="btn btn-ai btn-sm">Nâng cấp ngay ({{ plan.price_vnd | vnd }})</button>
             </form>
-            <p class="muted small spaced-top-sm">Nâng cấp có hiệu lực ngay từ lúc thanh toán (kỳ mới {{ plan.period_days }} ngày).</p>
+            <p class="muted small spaced-top-sm">Nâng cấp mô phỏng có hiệu lực ngay (kỳ mới {{ plan.period_days }} ngày).</p>
           {% else %}
             <form method="post" action="/billing/downgrade">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -138,7 +149,7 @@
 
 <!-- Payment History -->
 <section class="card">
-  <h2>Lịch sử thanh toán ({{ payments | length }})</h2>
+  <h2>Lịch sử giao dịch mô phỏng ({{ payments | length }})</h2>
   {% if payments %}
     <div class="table-wrap spaced-top-sm">
       <table>
@@ -160,7 +171,7 @@
               <td><strong>{{ p.amount_vnd | vnd }}</strong></td>
               <td>
                 {% if p.status == 'paid' %}
-                  <span class="badge badge-active">Đã thanh toán</span>
+                  <span class="badge badge-active">Đã xác nhận (Demo)</span>
                 {% elif p.status == 'failed' %}
                   <span class="badge badge-danger">Thất bại</span>
                 {% else %}
@@ -175,7 +186,7 @@
       </table>
     </div>
   {% else %}
-    <p class="muted">Chưa có giao dịch thanh toán nào.</p>
+    <p class="muted">Chưa có giao dịch nào.</p>
   {% endif %}
 </section>
 {% endblock %}

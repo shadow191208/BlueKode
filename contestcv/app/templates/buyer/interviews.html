@@ -1,0 +1,129 @@
+{% extends "buyer/_layout.html" %}
+
+{% block portal_content %}
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">Interview Management · Opt-in Workflow</span>
+    <h1>Quản lý lời mời phỏng vấn ({{ total_invitations }})</h1>
+    <p class="muted">Gửi và theo dõi trạng thái lời mời phỏng vấn với ứng viên. Phiên bản demo quản lý lịch &amp; phản hồi qua hệ thống (không tích hợp video call).</p>
+  </div>
+  <div class="actions-row">
+    <button type="button" class="btn btn-primary btn-sm" id="openNewInterviewBtn">+ Gửi lời mời phỏng vấn</button>
+  </div>
+</section>
+
+<!-- Status Filters -->
+<section class="rp-stage-bar spaced-bottom">
+  <a href="/buyer/interviews" class="rp-stage-pill {% if not selected_status %}active{% endif %}">
+    Tất cả <span>{{ total_invitations }}</span>
+  </a>
+  {% for st in interview_statuses %}
+    <a href="/buyer/interviews?status={{ st }}" class="rp-stage-pill {% if selected_status == st %}active{% endif %}">
+      {{ interview_status_labels.get(st, st) }} <span>{{ status_counts.get(st, 0) }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+{% if invitations %}
+  <div class="stack" style="gap: 12px;">
+    {% for inv in invitations %}
+      <article class="card">
+        <div class="flex-between" style="align-items: flex-start; margin-bottom: 8px;">
+          <div>
+            <div class="flex-row" style="gap: 8px; margin-bottom: 4px;">
+              <a href="/buyer/candidates/{{ inv.candidate_id }}"><strong style="font-size: 16px;">{{ inv.candidate.display_name }}</strong></a>
+              <span class="badge rp-inv-{{ inv.status }}">{{ interview_status_labels.get(inv.status, inv.status) }}</span>
+              {% if inv.proposed_date %}
+                <span class="chip">Đề xuất: {{ inv.proposed_date }}</span>
+              {% endif %}
+            </div>
+            <div class="small">
+              Vị trí: <strong>{{ inv.job_position }}</strong>
+              · Ngày gửi: <span class="muted">{{ inv.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <a href="/buyer/candidates/{{ inv.candidate_id }}" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+            <form method="post" action="/buyer/interviews/{{ inv.id }}/status" class="actions-row">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <select name="status" style="width: auto; padding: 6px 30px 6px 10px;" aria-label="Cập nhật trạng thái lời mời">
+                {% for st in interview_statuses %}
+                  <option value="{{ st }}" {% if inv.status == st %}selected{% endif %}>{{ interview_status_labels.get(st, st) }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-outline btn-sm">Cập nhật</button>
+            </form>
+          </div>
+        </div>
+
+        {% if inv.message %}
+          <div class="card card-nested nested-row-sm small pre-line">{{ inv.message }}</div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <p style="margin-bottom: 10px;">Chưa có lời mời phỏng vấn nào khớp bộ lọc hiện tại.</p>
+    <button type="button" class="btn btn-primary btn-sm" data-trigger-new-interview>+ Gửi lời mời đầu tiên</button>
+  </div>
+{% endif %}
+
+<!-- New Interview Modal (with candidate selector) -->
+<div id="newInterviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newInterviewTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="newInterviewTitle">Tạo lời mời phỏng vấn mới</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <form method="post" action="/buyer/interviews">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next_url" value="/buyer/interviews" />
+      <div class="modal-body">
+        {% if selectable_candidates %}
+          <div class="form-group">
+            <label for="ni_candidate">Chọn ứng viên *</label>
+            <select id="ni_candidate" name="candidate_id" required>
+              {% for c in selectable_candidates %}
+                <option value="{{ c.id }}">{{ c.display_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if own_jobs %}
+            <div class="form-group">
+              <label for="ni_job">Gắn tin tuyển dụng (tùy chọn)</label>
+              <select id="ni_job" name="job_posting_id">
+                <option value="">— Tự nhập vị trí bên dưới —</option>
+                {% for j in own_jobs %}
+                  <option value="{{ j.id }}">{{ j.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <div class="form-group">
+            <label for="ni_position">Tên vị trí phỏng vấn *</label>
+            <input id="ni_position" type="text" name="job_position" required placeholder="VD: Thực tập sinh Backend Python & FastAPI" />
+          </div>
+          <div class="form-group">
+            <label for="ni_date">Ngày &amp; giờ đề xuất</label>
+            <input id="ni_date" type="text" name="proposed_date" placeholder="VD: 2026-12-25 14:00" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="ni_msg">Lời nhắn</label>
+            <textarea id="ni_msg" name="message" placeholder="Chia sẻ dự án bạn ấn tượng và nội dung buổi trao đổi..."></textarea>
+          </div>
+        {% else %}
+          <p class="muted small">Bạn chưa có ứng viên nào trong danh sách có thể mời phỏng vấn. Hãy kích hoạt gói dịch vụ hoặc lưu ứng viên từ Khám phá nhân tài.</p>
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-modal-close>Đóng</button>
+        {% if selectable_candidates %}
+          <button type="submit" class="btn btn-primary btn-sm">Gửi lời mời</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
