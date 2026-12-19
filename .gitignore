@@ -23,6 +23,7 @@ contestcv/data/*.db
 contestcv/data/*.db-journal
 contestcv/data/*.db-wal
 contestcv/data/*.db-shm
+contestcv/data/uploads/
 *.sqlite3
 
 # Node / Build artifacts

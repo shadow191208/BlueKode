@@ -703,3 +703,7 @@
   - `contestcv/tests/test_student_profile_cv.py` (tạo mới)
   - `plans.md`, `process.md` (cập nhật)
 - **Kết quả QA:** `PASS` (36/36 tests pass, live server HTTP 200, giữ nguyên ranh giới riêng tư trên `/u/{id}`).
+- **Cập nhật GitHub (Tác vụ 5):**
+  - Branch: `main`
+  - Commit: `08784cd` — `feat(student-profile): add extended profile editor, tribe, expertise, skills, CV upload & CV integration`
+  - Trạng thái push: `Thành công` (`59e7ff3..08784cd main -> main`)
