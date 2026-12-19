@@ -672,3 +672,34 @@
   - `.\.venv\Scripts\python.exe -m pytest -v` → **34 passed, 0 failed** (30 test cũ + 4 test mới).
   - Smoke probe 12 route Recruiter trên `data/app.db` thật → **12/12 HTTP 200**.
 - **Ghi chú Git:** Môi trường hiện tại không có lệnh `git` trong PATH nên chưa thực hiện `git commit`/`git push`; người dùng có thể commit và push toàn bộ thay đổi trên từ máy có cài Git.
+
+---
+
+## [2026-12-19 15:12] Tác vụ 5 — Cập nhật Hồ sơ Sinh viên & Tích hợp CV theo mẫu 2 ảnh (Lần 1 → QA → Lần 2)
+- **Trạng thái thực hiện:** Đã hoàn tất — QA PASS — Chờ commit & push GitHub
+- **Những gì đã làm:**
+  - **Bước 1 (Schema & Taxonomy):** Mở rộng bảng `profiles` (`first_name`, `last_name`, `tribe`, `instagram_url`, `facebook_url`, `linkedin_url`, `date_of_birth`, `gender`, `province`, `cv_url`, `cv_file_path`, `cv_file_name`, `primary_field`, `sub_fields`, `selected_skills`), tạo 2 bảng `profile_projects` & `profile_contests` cho dự án/cuộc thi tự thêm (`app/models/profile_extras.py`), bổ sung `_ensure_profile_columns()` tự nâng cấp SQLite `data/app.db` an toàn trong `app/db.py`, và tạo `app/services/profile_options.py` chứa đầy đủ 4 Tribe, danh sách Tỉnh/TP, Trường ĐH, Lĩnh vực + 28 sub-fields Công nghệ và kỹ năng phổ biến khớp 2 ảnh mẫu.
+  - **Bước 2 (Routes & CV Generator):** Cập nhật `POST /me/profile` với validate đầy đủ (giới hạn 50/50/750 ký tự, whitelist Tribe/Giới tính, URL `http://`/`https://`, tối đa 5 kỹ năng); thêm `POST /me/cv/upload`, `GET /me/cv/file` (`.pdf`/`.doc`/`.docx` <= 5MB); thêm CRUD `POST /me/projects`, `POST /me/projects/{id}/delete`, `POST /me/contests`, `POST /me/contests/{id}/delete`; tích hợp toàn bộ dữ liệu mới vào `cv_payload.py` và `cv_generator.py` (ghi rõ mục `tự khai báo` để phân biệt với thành tích xác thực), đánh dấu `is_stale=True` mỗi khi thay đổi; cập nhật `public.py` truyền thông tin công khai an toàn lên `/u/{id}`.
+  - **Bước 3 (UI/UX Light & Dark):** Thiết kế lại giao diện chỉnh sửa hồ sơ trong `contestcv/app/templates/candidate/vault.html` khớp bố cục 2 ảnh (Cover/Avatar, Tên/Họ kèm counter `X/50`, Bio `X/750`, chọn Tribe 4 thẻ, 3 ô MXH, card Dự án + modal `+ Thêm dự án`, card Cuộc thi + modal `+ Thêm cuộc thi`, cột phải `GIỚI THIỆU` + `CHUYÊN MÔN` với multi-select sub-field chips, tìm kiếm & chọn tối đa `X/5` kỹ năng, tải CV lên/dán link); bổ sung `.pe-*` vào `style.css` và handler JS vào `app.js`; cập nhật `public/profile.html` (giữ kín `school`, `date_of_birth`, `contact_email`, `contact_phone`, `cv_url` khi chưa mở khóa).
+  - **Bước 4 (Kiểm thử & QA):** Tạo `contestcv/tests/test_student_profile_cv.py` (2 test cases mới).
+    - **Lần 1 (`pytest -v`):** `35 passed, 1 failed` — lỗi `assert 'Phát triển phần mềm' in vault_html` do Jinja2 `tojson` mã hóa UTF-8 thành `\uXXXX` và chip sub-fields/popular skills chưa server-side render ban đầu.
+    - **Khắc phục (Lần 2):** Bổ sung server-side render ban đầu cho `#peSubFieldCloud` và `#peSkillPoolCloud` trong `vault.html`.
+    - **Kiểm chứng lại:** `pytest tests/test_student_profile_cv.py -v` → `2 passed, 1 warning in 4.42s` (tổng 36/36 test pass).
+    - **Kiểm tra server sống (`http://127.0.0.1:8000`):** khởi động lại Uvicorn (PID `7820`), auto-migration `data/app.db` chạy sạch; đăng nhập `sv1@hustlyspace.local` → `/me/vault` HTTP 200 (53,898 bytes), `/me/cv` HTTP 200 (10,972 bytes), `/u/6` HTTP 200 (19,243 bytes).
+- **File đã tạo/sửa:**
+  - `contestcv/app/models/users.py` (chỉnh sửa)
+  - `contestcv/app/models/profile_extras.py` (tạo mới)
+  - `contestcv/app/models/__init__.py` (chỉnh sửa)
+  - `contestcv/app/db.py` (chỉnh sửa)
+  - `contestcv/app/services/profile_options.py` (tạo mới)
+  - `contestcv/app/services/cv_payload.py` (chỉnh sửa)
+  - `contestcv/app/services/cv_generator.py` (chỉnh sửa)
+  - `contestcv/app/routers/candidate.py` (chỉnh sửa)
+  - `contestcv/app/routers/public.py` (chỉnh sửa)
+  - `contestcv/app/templates/candidate/vault.html` (chỉnh sửa)
+  - `contestcv/app/templates/public/profile.html` (chỉnh sửa)
+  - `contestcv/app/static/style.css` (chỉnh sửa)
+  - `contestcv/app/static/app.js` (chỉnh sửa)
+  - `contestcv/tests/test_student_profile_cv.py` (tạo mới)
+  - `plans.md`, `process.md` (cập nhật)
+- **Kết quả QA:** `PASS` (36/36 tests pass, live server HTTP 200, giữ nguyên ranh giới riêng tư trên `/u/{id}`).

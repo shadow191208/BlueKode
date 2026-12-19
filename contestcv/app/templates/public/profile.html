@@ -30,6 +30,9 @@
           {% if profile.visibility == 'private' %}
             <span class="badge badge-pending">Riêng tư</span>
           {% endif %}
+          {% if tribe_info %}
+            <span class="badge" style="border: 1px solid {{ tribe_info.color }}; color: {{ tribe_info.color }};">{{ tribe_info.label }}</span>
+          {% endif %}
         </div>
         {% if profile.headline %}
           <p class="profile-bio-line">{{ profile.headline }}</p>
@@ -95,11 +98,23 @@
   </div>
 
   <!-- Skill Pills Strip (mirrors social pills strip in Image 2) -->
-  {% if top_skills %}
+  {% if top_skills or selected_skills or profile.instagram_url or profile.facebook_url or profile.linkedin_url %}
     <div class="profile-pills-row">
       {% for sk in top_skills %}
         <span class="profile-pill-tag">#{{ sk.name }} · {{ sk.level }}/100</span>
       {% endfor %}
+      {% for sk in selected_skills %}
+        <span class="profile-pill-tag">{{ sk }}</span>
+      {% endfor %}
+      {% if profile.instagram_url %}
+        <a href="{{ profile.instagram_url }}" target="_blank" rel="noopener noreferrer" class="profile-pill-tag">Instagram ↗</a>
+      {% endif %}
+      {% if profile.facebook_url %}
+        <a href="{{ profile.facebook_url }}" target="_blank" rel="noopener noreferrer" class="profile-pill-tag">Facebook ↗</a>
+      {% endif %}
+      {% if profile.linkedin_url %}
+        <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="profile-pill-tag">LinkedIn ↗</a>
+      {% endif %}
     </div>
   {% endif %}
 </section>
@@ -139,6 +154,24 @@
         </div>
       {% else %}
         <p class="muted small">Chưa ghim dự án nào lên hồ sơ công khai.</p>
+      {% endif %}
+      {% if self_projects %}
+        <div class="stack" style="gap: 10px; margin-top: 14px;">
+          {% for proj in self_projects %}
+            <article class="card card-nested nested-row">
+              <div class="flex-between" style="margin-bottom: 4px;">
+                <div class="flex-row" style="gap: 8px;">
+                  <strong>{{ proj.title }}</strong>
+                  <span class="badge badge-info">Tự khai báo</span>
+                  {% if proj.tech_stack %}<span class="chip chip-ai">{{ proj.tech_stack }}</span>{% endif %}
+                </div>
+              </div>
+              {% if proj.role_text %}<p class="small" style="margin-bottom: 4px;">Vai trò: <strong>{{ proj.role_text }}</strong></p>{% endif %}
+              {% if proj.description %}<p class="muted small">{{ proj.description }}</p>{% endif %}
+              {% if proj.url %}<p class="small spaced-top-sm"><a href="{{ proj.url }}" target="_blank" rel="noopener noreferrer">{{ proj.url }} ↗</a></p>{% endif %}
+            </article>
+          {% endfor %}
+        </div>
       {% endif %}
     </div>
 
@@ -229,9 +262,43 @@
         <span class="about-label">Mục ghim công khai</span>
         <strong class="about-value">{{ pinned_items | length }} mục</strong>
       </div>
+      {% if profile.primary_field %}
+        <div class="about-row">
+          <span class="about-label">Lĩnh vực</span>
+          <strong class="about-value">{{ profile.primary_field }}</strong>
+        </div>
+      {% endif %}
+      {% if sub_fields %}
+        <div class="about-row">
+          <span class="about-label">Chuyên môn</span>
+          <div class="tags-row" style="margin-top: 4px;">
+            {% for sf in sub_fields %}
+              <span class="chip">{{ sf }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      {% if profile.province %}
+        <div class="about-row">
+          <span class="about-label">Tỉnh/Thành phố</span>
+          <strong class="about-value">{{ profile.province }}</strong>
+        </div>
+      {% endif %}
 
       {% if show_contact %}
         <hr />
+        {% if profile.date_of_birth %}
+          <div class="about-row">
+            <span class="about-label">Ngày sinh</span>
+            <strong class="about-value">{{ profile.date_of_birth }}</strong>
+          </div>
+        {% endif %}
+        {% if profile.gender %}
+          <div class="about-row">
+            <span class="about-label">Giới tính</span>
+            <strong class="about-value">{{ profile.gender }}</strong>
+          </div>
+        {% endif %}
         <div class="about-row">
           <span class="about-label">
             Trường đại học
@@ -249,6 +316,12 @@
           <span class="about-label">Số điện thoại</span>
           <strong class="about-value">{{ profile.contact_phone or 'Chưa cập nhật' }}</strong>
         </div>
+        {% if profile.cv_url %}
+          <div class="about-row">
+            <span class="about-label">CV đính kèm</span>
+            <a href="{{ profile.cv_url }}" target="_blank" rel="noopener noreferrer" class="small">Xem CV ngoài ↗</a>
+          </div>
+        {% endif %}
       {% else %}
         <hr />
         <div class="about-privacy-note">

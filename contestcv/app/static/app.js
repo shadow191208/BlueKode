@@ -315,5 +315,220 @@
         filterPanel.classList.remove("open");
       });
     }
+
+    // Student Profile Editor (/me/vault)
+    var profileEditor = document.getElementById("studentProfileEditor");
+    if (profileEditor) {
+      // Live char counters
+      document.querySelectorAll("[data-counter-target]").forEach(function (input) {
+        var targetId = input.getAttribute("data-counter-target");
+        var maxLen = parseInt(input.getAttribute("maxlength") || "0", 10);
+        var counterEl = document.getElementById(targetId);
+        if (!counterEl || !maxLen) return;
+        var update = function () {
+          counterEl.textContent = input.value.length + "/" + maxLen;
+        };
+        input.addEventListener("input", update);
+        update();
+      });
+
+      // Tribe selector
+      var tribeInput = document.getElementById("peTribeInput");
+      var tribeCards = profileEditor.querySelectorAll("[data-tribe]");
+      tribeCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          var key = card.getAttribute("data-tribe") || "";
+          var isSame = tribeInput && tribeInput.value === key;
+          tribeCards.forEach(function (c) { c.classList.remove("active"); });
+          if (tribeInput) tribeInput.value = isSame ? "" : key;
+          if (!isSame) card.classList.add("active");
+        });
+      });
+
+      // Sub-fields multi-select chips
+      var subFieldsDataEl = document.getElementById("fieldsSubfieldsData");
+      var primaryFieldSel = document.getElementById("pePrimaryField");
+      var subFieldsInput = document.getElementById("peSubFieldsInput");
+      var subFieldCloud = document.getElementById("peSubFieldCloud");
+      var fieldsMap = {};
+      if (subFieldsDataEl) {
+        try { fieldsMap = JSON.parse(subFieldsDataEl.textContent || "{}"); } catch (e) {}
+      }
+      var selectedSubFields = [];
+      if (subFieldsInput) {
+        try { selectedSubFields = JSON.parse(subFieldsInput.value || "[]"); } catch (e) { selectedSubFields = []; }
+      }
+      function syncSubFieldsInput() {
+        if (subFieldsInput) subFieldsInput.value = JSON.stringify(selectedSubFields);
+      }
+      function renderSubFieldChips() {
+        if (!subFieldCloud || !primaryFieldSel) return;
+        var field = primaryFieldSel.value;
+        var options = fieldsMap[field] || [];
+        var merged = options.slice();
+        selectedSubFields.forEach(function (sf) {
+          if (options.indexOf(sf) === -1 && merged.indexOf(sf) === -1 && field === "Công nghệ") {
+            return;
+          }
+        });
+        subFieldCloud.innerHTML = "";
+        merged.forEach(function (label) {
+          var isSelected = selectedSubFields.indexOf(label) !== -1;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pe-chip" + (isSelected ? " selected" : "");
+          btn.textContent = label;
+          if (isSelected) {
+            var xSpan = document.createElement("span");
+            xSpan.className = "pe-chip-x";
+            xSpan.textContent = "×";
+            btn.appendChild(xSpan);
+          }
+          btn.addEventListener("click", function () {
+            var idx = selectedSubFields.indexOf(label);
+            if (idx === -1) selectedSubFields.push(label);
+            else selectedSubFields.splice(idx, 1);
+            syncSubFieldsInput();
+            renderSubFieldChips();
+          });
+          subFieldCloud.appendChild(btn);
+        });
+      }
+      if (primaryFieldSel) {
+        primaryFieldSel.addEventListener("change", renderSubFieldChips);
+        renderSubFieldChips();
+      }
+
+      // Skills search + max 5 selector
+      var maxSkills = parseInt(profileEditor.getAttribute("data-max-skills") || "5", 10);
+      var skillsInput = document.getElementById("peSelectedSkillsInput");
+      var skillsSearch = document.getElementById("peSkillSearch");
+      var skillsCounter = document.getElementById("peSkillsCounter");
+      var selectedSkillsRow = document.getElementById("peSelectedSkillsRow");
+      var skillPoolCloud = document.getElementById("peSkillPoolCloud");
+      var popularSkillsEl = document.getElementById("allSkillsData");
+      var allSkills = [];
+      if (popularSkillsEl) {
+        try { allSkills = JSON.parse(popularSkillsEl.textContent || "[]"); } catch (e) {}
+      }
+      var selectedSkills = [];
+      if (skillsInput) {
+        try { selectedSkills = JSON.parse(skillsInput.value || "[]"); } catch (e) { selectedSkills = []; }
+      }
+      function syncSkillsInput() {
+        if (skillsInput) skillsInput.value = JSON.stringify(selectedSkills);
+      }
+      function toggleSkill(name) {
+        var clean = (name || "").trim();
+        if (!clean) return;
+        var idx = selectedSkills.indexOf(clean);
+        if (idx !== -1) {
+          selectedSkills.splice(idx, 1);
+        } else if (selectedSkills.length < maxSkills) {
+          selectedSkills.push(clean);
+        } else if (window.showToast) {
+          window.showToast("Chỉ được chọn tối đa " + maxSkills + " kỹ năng.");
+        }
+        syncSkillsInput();
+        renderSkillsUI();
+      }
+      function renderSkillsUI() {
+        if (skillsCounter) {
+          skillsCounter.textContent = "Đã chọn " + selectedSkills.length + "/" + maxSkills + " kỹ năng";
+        }
+        if (selectedSkillsRow) {
+          selectedSkillsRow.innerHTML = "";
+          if (selectedSkills.length === 0) {
+            var hint = document.createElement("span");
+            hint.className = "muted small";
+            hint.textContent = "Chưa chọn kỹ năng nào.";
+            selectedSkillsRow.appendChild(hint);
+          } else {
+            selectedSkills.forEach(function (sk) {
+              var chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "pe-chip selected";
+              chip.textContent = sk;
+              var x = document.createElement("span");
+              x.className = "pe-chip-x";
+              x.textContent = "×";
+              chip.appendChild(x);
+              chip.addEventListener("click", function () { toggleSkill(sk); });
+              selectedSkillsRow.appendChild(chip);
+            });
+          }
+        }
+        if (skillPoolCloud) {
+          var q = skillsSearch ? skillsSearch.value.trim().toLowerCase() : "";
+          var list = q
+            ? allSkills.filter(function (s) { return s.toLowerCase().indexOf(q) !== -1; })
+            : allSkills.slice(0, 12);
+          skillPoolCloud.innerHTML = "";
+          list.forEach(function (sk) {
+            var isSelected = selectedSkills.indexOf(sk) !== -1;
+            var atCap = !isSelected && selectedSkills.length >= maxSkills;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pe-chip" + (isSelected ? " selected" : "") + (atCap ? " disabled-cap" : "");
+            btn.textContent = sk;
+            btn.addEventListener("click", function () { toggleSkill(sk); });
+            skillPoolCloud.appendChild(btn);
+          });
+          if (q && list.length === 0) {
+            var addCustom = document.createElement("button");
+            addCustom.type = "button";
+            addCustom.className = "pe-chip";
+            addCustom.textContent = "+ Thêm \"" + skillsSearch.value.trim() + "\"";
+            addCustom.addEventListener("click", function () {
+              toggleSkill(skillsSearch.value.trim());
+              skillsSearch.value = "";
+              renderSkillsUI();
+            });
+            skillPoolCloud.appendChild(addCustom);
+          }
+        }
+      }
+      if (skillsSearch) {
+        skillsSearch.addEventListener("input", renderSkillsUI);
+        skillsSearch.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            var val = skillsSearch.value.trim();
+            if (val) {
+              toggleSkill(val);
+              skillsSearch.value = "";
+              renderSkillsUI();
+            }
+          }
+        });
+      }
+      renderSkillsUI();
+
+      // Add Project & Add Contest modals
+      var addProjectModal = document.getElementById("addProjectModal");
+      var addContestModal = document.getElementById("addContestModal");
+      document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("data-open-modal"));
+          if (target) target.classList.add("open");
+        });
+      });
+      if (addProjectModal || addContestModal) {
+        // already handled by closeAllModals / [data-modal-close]
+      }
+
+      // CV file upload auto-display name & submit button enable
+      var cvFileInput = document.getElementById("peCvFileInput");
+      var cvFileLabel = document.getElementById("peCvFileLabel");
+      var cvUploadBtn = document.getElementById("peCvUploadBtn");
+      if (cvFileInput && cvFileLabel) {
+        cvFileInput.addEventListener("change", function () {
+          if (cvFileInput.files && cvFileInput.files.length > 0) {
+            cvFileLabel.textContent = cvFileInput.files[0].name;
+            if (cvUploadBtn) cvUploadBtn.style.display = "inline-flex";
+          }
+        });
+      }
+    }
   });
 })();

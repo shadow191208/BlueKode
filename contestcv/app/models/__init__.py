@@ -5,6 +5,7 @@ from app.models.contests import Contest, ContestEntry, EntrySkill
 from app.models.cvs import GeneratedCV
 from app.models.jobs import Application, JobPosting, JobPostingSkill
 from app.models.pins import PinnedItem
+from app.models.profile_extras import ProfileContest, ProfileProject
 from app.models.recruiter import (
     INTERVIEW_STATUSES,
     SHORTLIST_STATUSES,
@@ -28,6 +29,8 @@ __all__ = [
     "PinnedItem",
     "Plan",
     "Profile",
+    "ProfileContest",
+    "ProfileProject",
     "SHORTLIST_STATUSES",
     "ShortlistEntry",
     "Skill",

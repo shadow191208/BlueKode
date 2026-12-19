@@ -101,14 +101,38 @@ def render_template_cv(payload: dict) -> str:
     """Render deterministic Vietnamese Markdown CV completely offline."""
     cand = payload.get("candidate", {})
     name = cand.get("display_name") or "Ứng viên"
+    full_custom = " ".join(p for p in [cand.get("last_name") or "", cand.get("first_name") or ""] if p).strip()
+    if full_custom and not cand.get("display_name"):
+        name = full_custom
     headline = cand.get("headline") or ""
     school = cand.get("school") or ""
     bio = (payload.get("bio") or "").strip()
+    links = payload.get("links") or {}
+    expertise = payload.get("expertise") or {}
 
     lines: list[str] = [f"# CV — {name}"]
-    meta_parts = [p for p in [headline, school] if p]
+    meta_parts = [p for p in [headline, school, cand.get("province") or "", f"Tribe {cand['tribe']}" if cand.get("tribe") else ""] if p]
     if meta_parts:
         lines.append(" · ".join(meta_parts))
+    personal_bits = [
+        f"Ngày sinh: {cand['date_of_birth']}" if cand.get("date_of_birth") else "",
+        f"Giới tính: {cand['gender']}" if cand.get("gender") else "",
+        f"Khu vực: {cand['province']}" if cand.get("province") else "",
+    ]
+    personal_bits = [b for b in personal_bits if b]
+    if personal_bits:
+        lines.append(" | ".join(personal_bits))
+    link_bits = [
+        f"[LinkedIn]({links['linkedin']})" if links.get("linkedin") else "",
+        f"[Facebook]({links['facebook']})" if links.get("facebook") else "",
+        f"[Instagram]({links['instagram']})" if links.get("instagram") else "",
+        f"[CV đính kèm]({links['cv_url']})" if links.get("cv_url") else "",
+    ]
+    link_bits = [b for b in link_bits if b]
+    if link_bits:
+        lines.append(" · ".join(link_bits))
+    if links.get("cv_file_name"):
+        lines.append(f"Tệp CV đã tải lên: {links['cv_file_name']}")
     lines.append("")
 
     # 1. Giới thiệu (giữ nguyên bio của sinh viên)
@@ -116,7 +140,21 @@ def render_template_cv(payload: dict) -> str:
     lines.append(bio if bio else "Chưa cập nhật phần giới thiệu cá nhân.")
     lines.append("")
 
-    # 2. Kỹ năng
+    # 1b. Chuyên môn & Lĩnh vực
+    primary_field = expertise.get("primary_field") or ""
+    sub_fields = expertise.get("sub_fields") or []
+    selected_skills = expertise.get("selected_skills") or []
+    if primary_field or sub_fields or selected_skills:
+        lines.append("## Chuyên môn")
+        if primary_field:
+            lines.append(f"- **Lĩnh vực chính:** {primary_field}")
+        if sub_fields:
+            lines.append(f"- **Chuyên ngành / Hướng phát triển:** {', '.join(sub_fields)}")
+        if selected_skills:
+            lines.append(f"- **Kỹ năng nổi bật tự chọn:** {', '.join(selected_skills)}")
+        lines.append("")
+
+    # 2. Kỹ năng (từ bài thi đã ghim)
     lines.append("## Kỹ năng")
     skills = payload.get("skills") or []
     if skills:
@@ -131,6 +169,7 @@ def render_template_cv(payload: dict) -> str:
     # 3. Thành tích cuộc thi
     lines.append("## Thành tích cuộc thi")
     entries = payload.get("entries") or []
+    self_contests = payload.get("self_contests") or []
     if entries:
         for e in entries:
             parts = [f"Điểm {_fmt_score(e['score'])}"]
@@ -146,20 +185,40 @@ def render_template_cv(payload: dict) -> str:
                 parts.append("Đã xác thực bởi Hustlyspace")
             skills_str = f" — Kỹ năng: {', '.join(e['skills'])}" if e.get("skills") else ""
             lines.append(f"- **{e['contest']}** ({e['field']}): {', '.join(parts)}{skills_str}")
-    else:
+    if self_contests:
+        for sc in self_contests:
+            role_label = "Tổ chức" if sc.get("role_type") == "organizer" else "Tham gia"
+            extra = [role_label]
+            if sc.get("field"):
+                extra.append(sc["field"])
+            if sc.get("year"):
+                extra.append(sc["year"])
+            if sc.get("award"):
+                extra.append(f"Giải thưởng: {sc['award']}")
+            desc_part = f" — {sc['description']}" if sc.get("description") else ""
+            lines.append(f"- **{sc['title']}** ({', '.join(extra)}, tự khai báo){desc_part}")
+    if not entries and not self_contests:
         lines.append("- Chưa ghim kết quả cuộc thi nào.")
     lines.append("")
 
-    # 4. Sản phẩm
+    # 4. Sản phẩm & Dự án
     lines.append("## Sản phẩm")
     submissions = payload.get("submissions") or []
+    self_projects = payload.get("self_projects") or []
     if submissions:
         for sub in submissions:
             role_part = f" — Vai trò: {sub['role']}" if sub.get("role") else ""
             desc_part = f": {sub['description']}" if sub.get("description") else ""
             url_part = f" ({sub['url']})" if sub.get("url") else ""
             lines.append(f"- **{sub['title']}** [{sub['kind']}]{role_part}{desc_part}{url_part}")
-    else:
+    if self_projects:
+        for sp in self_projects:
+            role_part = f" — Vai trò: {sp['role']}" if sp.get("role") else ""
+            tech_part = f" [{sp['tech_stack']}]" if sp.get("tech_stack") else ""
+            desc_part = f": {sp['description']}" if sp.get("description") else ""
+            url_part = f" ({sp['url']})" if sp.get("url") else ""
+            lines.append(f"- **{sp['title']}** (tự khai báo){tech_part}{role_part}{desc_part}{url_part}")
+    if not submissions and not self_projects:
         lines.append("- Chưa ghim sản phẩm dự thi nào.")
     lines.append("")
 

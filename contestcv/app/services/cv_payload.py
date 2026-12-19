@@ -10,10 +10,13 @@ from app.models import (
     ContestEntry,
     PinnedItem,
     Profile,
+    ProfileContest,
+    ProfileProject,
     Submission,
     SubmissionMember,
     User,
 )
+from app.services.profile_options import TRIBE_BY_KEY, parse_json_list
 from app.services.skill_stats import (
     get_pinned_entry_stats,
     get_pinned_skill_stats,
@@ -94,15 +97,70 @@ def build(db: Session, user_id: int) -> dict:
 
     totals = get_pinned_totals(db, user_id)
 
+    sub_fields = parse_json_list(profile.sub_fields) if profile else []
+    selected_skills = parse_json_list(profile.selected_skills) if profile else []
+    tribe_key = (profile.tribe or "").strip().lower() if profile else ""
+    tribe_label = TRIBE_BY_KEY[tribe_key]["label"] if tribe_key in TRIBE_BY_KEY else ""
+
+    self_projects = db.scalars(
+        select(ProfileProject)
+        .where(ProfileProject.user_id == user_id)
+        .order_by(ProfileProject.created_at.desc(), ProfileProject.id.desc())
+    ).all()
+    self_contests = db.scalars(
+        select(ProfileContest)
+        .where(ProfileContest.user_id == user_id)
+        .order_by(ProfileContest.created_at.desc(), ProfileContest.id.desc())
+    ).all()
+
     return {
         "candidate": {
             "display_name": user.display_name,
+            "first_name": profile.first_name if profile else "",
+            "last_name": profile.last_name if profile else "",
             "headline": profile.headline if profile else "",
             "school": profile.school if profile else "",
+            "date_of_birth": profile.date_of_birth if profile else "",
+            "gender": profile.gender if profile else "",
+            "province": profile.province if profile else "",
+            "tribe": tribe_label,
+        },
+        "links": {
+            "instagram": profile.instagram_url if profile else "",
+            "facebook": profile.facebook_url if profile else "",
+            "linkedin": profile.linkedin_url if profile else "",
+            "cv_url": profile.cv_url if profile else "",
+            "cv_file_name": profile.cv_file_name if profile else "",
+        },
+        "expertise": {
+            "primary_field": profile.primary_field if profile else "",
+            "sub_fields": sub_fields,
+            "selected_skills": selected_skills,
         },
         "bio": profile.bio if profile else "",
         "entries": entries_payload,
         "submissions": submissions_payload,
+        "self_projects": [
+            {
+                "title": p.title,
+                "role": p.role_text,
+                "tech_stack": p.tech_stack,
+                "description": p.description,
+                "url": p.url,
+            }
+            for p in self_projects
+        ],
+        "self_contests": [
+            {
+                "title": c.title,
+                "role_type": c.role_type,
+                "field": c.field,
+                "award": c.award,
+                "year": c.year,
+                "description": c.description,
+            }
+            for c in self_contests
+        ],
         "skills": skills_payload,
         "totals": totals,
     }

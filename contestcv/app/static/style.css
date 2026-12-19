@@ -2741,3 +2741,404 @@ html.dark select { color-scheme: dark; }
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   Student Profile Editor (.pe-*) — Matches uploaded 2-screenshot spec
+   Uses existing :root / html.dark tokens (100% offline, Light & Dark)
+   ===================================================================== */
+
+.pe-shell {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.pe-cover {
+  height: 150px;
+  background:
+    radial-gradient(120% 100% at 15% 20%, rgba(56, 189, 248, 0.35), transparent 55%),
+    radial-gradient(90% 100% at 85% 30%, rgba(99, 102, 241, 0.32), transparent 60%),
+    linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0b1120 100%);
+  position: relative;
+}
+
+html:not(.dark) .pe-cover {
+  background:
+    radial-gradient(120% 100% at 15% 20%, rgba(56, 189, 248, 0.32), transparent 55%),
+    radial-gradient(90% 100% at 85% 30%, rgba(99, 102, 241, 0.25), transparent 60%),
+    linear-gradient(135deg, #e0f2fe 0%, #ede9fe 52%, #f1f5f9 100%);
+}
+
+.pe-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 22px 18px;
+  margin-top: -36px;
+  position: relative;
+  z-index: 2;
+}
+
+.pe-identity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  flex: 1 1 420px;
+}
+
+.pe-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px #22c55e, var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  flex-shrink: 0;
+}
+
+.pe-name-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 150px;
+  flex: 0 1 200px;
+}
+
+.pe-name-field.pe-last {
+  flex: 0 1 140px;
+  min-width: 110px;
+}
+
+.pe-name-field input {
+  width: 100%;
+  padding-right: 44px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.pe-counter {
+  position: absolute;
+  right: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.pe-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 26px;
+}
+
+.pe-body {
+  padding: 6px 22px 24px;
+}
+
+.pe-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pe-main,
+.pe-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pe-bio-wrap {
+  position: relative;
+}
+
+.pe-bio-wrap textarea {
+  width: 100%;
+  min-height: 118px;
+  resize: vertical;
+  padding-bottom: 26px;
+  border-radius: 12px;
+}
+
+.pe-bio-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pe-section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Tribe 4-card selector */
+.pe-tribe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pe-tribe-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+  text-align: left;
+  font-family: inherit;
+}
+
+.pe-tribe-card:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.pe-tribe-card .pe-tribe-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.pe-tribe-card.active[data-tribe="ferno"] {
+  border-color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.pe-tribe-card.active[data-tribe="ocea"] {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.pe-tribe-card.active[data-tribe="jade"] {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.pe-tribe-card.active[data-tribe="aura"] {
+  border-color: #eab308;
+  background: rgba(234, 179, 8, 0.12);
+}
+
+.pe-tribe-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Social links 3-column strip */
+.pe-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pe-social-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.pe-social-field input {
+  width: 100%;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+/* Section cards inside editor */
+.pe-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  padding: 16px;
+}
+
+.pe-card-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.pe-list-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pe-list-card-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.pe-list-card-head p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pe-item-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* CV Upload dashed drop box */
+.pe-cv-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pe-cv-upload-box:hover {
+  border-color: var(--brand);
+}
+
+.pe-cv-upload-box input[type="file"] {
+  display: none;
+}
+
+/* Sub-field chips & skill chips */
+.pe-subfield-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+}
+
+.pe-chip-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.pe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+
+.pe-chip:hover {
+  border-color: var(--brand);
+}
+
+.pe-chip.selected {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+}
+
+.pe-chip.disabled-cap {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pe-chip .pe-chip-x {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.pe-selected-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 28px;
+  margin: 8px 0;
+}
+
+.pe-skill-search-wrap {
+  position: relative;
+}
+
+.pe-skill-search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.pe-skill-search-wrap input {
+  width: 100%;
+  padding-left: 34px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 980px) {
+  .pe-grid {
+    grid-template-columns: 1fr;
+  }
+  .pe-tribe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pe-social-grid {
+    grid-template-columns: 1fr;
+  }
+  .pe-header-actions {
+    padding-top: 0;
+  }
+}

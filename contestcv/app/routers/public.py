@@ -17,12 +17,15 @@ from app.models import (
     GeneratedCV,
     PinnedItem,
     Profile,
+    ProfileContest,
+    ProfileProject,
     Skill,
     Submission,
     SubmissionMember,
     User,
 )
 from app.security import get_current_user_optional, render_template
+from app.services.profile_options import TRIBE_BY_KEY, parse_json_list
 from app.services.skill_stats import get_pinned_skill_evidence, get_pinned_skill_stats
 from app.services.access import (
     can_view_contact,
@@ -316,6 +319,19 @@ def public_profile(
     }
     top_skills = get_pinned_skill_stats(db, candidate.id)[:6]
     skill_evidences = get_pinned_skill_evidence(db, candidate.id)
+    tribe_info = TRIBE_BY_KEY.get((profile.tribe or "").strip().lower()) if profile else None
+    sub_fields = parse_json_list(profile.sub_fields) if profile else []
+    selected_skills = parse_json_list(profile.selected_skills) if profile else []
+    self_projects = db.scalars(
+        select(ProfileProject)
+        .where(ProfileProject.user_id == candidate.id)
+        .order_by(ProfileProject.created_at.desc(), ProfileProject.id.desc())
+    ).all()
+    self_contests = db.scalars(
+        select(ProfileContest)
+        .where(ProfileContest.user_id == candidate.id)
+        .order_by(ProfileContest.created_at.desc(), ProfileContest.id.desc())
+    ).all()
 
     return render_template(
         request,
@@ -325,6 +341,11 @@ def public_profile(
             "active_nav": "profile",
             "candidate": candidate,
             "profile": profile,
+            "tribe_info": tribe_info,
+            "sub_fields": sub_fields,
+            "selected_skills": selected_skills,
+            "self_projects": self_projects,
+            "self_contests": self_contests,
             "pinned_items": pinned_items,
             "pinned_entries": pinned_entries,
             "pinned_submissions": pinned_submissions,

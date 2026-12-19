@@ -219,3 +219,50 @@
   - [x] 100% test cũ và test mới pass không lỗi.
   - [x] Server chạy thật trả HTTP 200 trên toàn bộ route Recruiter, không lỗi console, không lộ contact trước khi mở khóa.
   - [x] Hoàn thiện `RECRUITER_PORTAL_CHANGELOG.md` và đầy đủ 8 deliverables.
+
+
+---
+
+# Kế Hoạch Thực Hiện (Plans) — Tác vụ 5: Cập Nhật Hồ Sơ Sinh Viên & Tích Hợp CV Theo Mẫu Mới
+
+- **Tác vụ:** Cập nhật toàn diện trang chỉnh sửa hồ sơ sinh viên (`/me/vault`), mô hình dữ liệu `Profile` (+ dự án/cuộc thi tự thêm), trang công khai `/u/{id}` và luồng tạo CV (`/me/cv`) để hỗ trợ đầy đủ các trường mới: Tên/Họ (giới hạn 50 ký tự), Bio (750 ký tự), Tribe (`Ferno`, `Ocea`, `Jade`, `Aura`), Mạng xã hội (`Instagram`, `Facebook`, `LinkedIn`), Ngày sinh, Giới tính, Tỉnh/Thành phố, Trường đại học, Tải/Dán link CV, Chuyên môn (`Lĩnh vực` + multi-select chip `sub_fields` theo mẫu `Công nghệ`), Kỹ năng nổi bật (tìm kiếm + tối đa 5/5 kỹ năng từ danh sách phổ biến), cùng `+ Thêm dự án` và `+ Thêm cuộc thi`.
+- **Ngày tạo:** 2026-12-19
+- **Trạng thái tổng thể:** Hoàn thành
+
+## Danh Sách Các Bước
+
+### Bước 1: Mở rộng Schema DB, Auto-migration SQLite & Taxonomy Chuyên môn/Kỹ năng
+- **Trạng thái:** [x]
+- **Mục tiêu:** Thêm các cột mới cho bảng `profiles`, tạo 2 bảng `profile_projects` và `profile_contests` cho dự án/cuộc thi sinh viên tự thêm, bổ sung migration nhẹ idempotent trong `app/db.py` để tự nâng cấp `data/app.db` hiện có mà không mất dữ liệu, và tạo `app/services/profile_options.py` chứa đầy đủ danh sách Tribe, Tỉnh/Thành phố, Trường đại học, Lĩnh vực/Sub-fields (đủ 28 tag Công nghệ theo ảnh) và Kỹ năng phổ biến.
+- **Phạm vi file:** `contestcv/app/models/users.py`, `contestcv/app/models/profile_extras.py`, `contestcv/app/models/__init__.py`, `contestcv/app/db.py`, `contestcv/app/services/profile_options.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Model mới có đầy đủ cột, kiểu dữ liệu, khóa ngoại và index.
+  - [x] `init_db()` tự động thêm các cột mới cho bảng `profiles` trên SQLite cũ mà không gây lỗi hoặc mất dữ liệu.
+  - [x] `profile_options.py` có đủ 4 Tribe, danh sách Tỉnh/TP, Trường ĐH, Lĩnh vực + 28 sub-fields Công nghệ và danh sách kỹ năng phổ biến khớp 2 ảnh mẫu.
+
+### Bước 2: Cập nhật Route Sinh viên, Tải CV, Dự án/Cuộc thi tự thêm & Tích hợp CV Generator
+- **Trạng thái:** [x]
+- **Mục tiêu:** Cập nhật `POST /me/profile`, thêm upload file CV (`POST /me/cv/upload`, `GET /me/cv/file`), thêm CRUD `+ Thêm dự án` (`POST /me/projects`, xóa) và `+ Thêm cuộc thi` (`POST /me/contests`, xóa), đồng thời đưa toàn bộ thông tin mới vào `cv_payload.py` và `cv_generator.py` (template CV tiếng Việt + `validate_cv_numbers` + đánh dấu `is_stale`).
+- **Phạm vi file:** `contestcv/app/routers/candidate.py`, `contestcv/app/services/cv_payload.py`, `contestcv/app/services/cv_generator.py`, `contestcv/app/routers/public.py`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Validate đầy đủ giới hạn ký tự (`50`, `50`, `750`), tối đa 5 kỹ năng, whitelist Tribe/Giới tính, URL `http://`/`https://` an toàn, file CV `.pdf`/`.doc`/`.docx` <= 5MB.
+  - [x] Đổi thông tin hồ sơ, upload CV hoặc thêm/xóa dự án/cuộc thi đều đánh dấu CV cũ `is_stale=True`.
+  - [x] `cv_payload` & `render_template_cv()` hiển thị đầy đủ các trường mới, phân biệt rõ mục tự khai báo vs xác thực từ cuộc thi; `validate_cv_numbers()` pass 100%.
+  - [x] Giữ nguyên ranh giới riêng tư trên `/u/{id}`: không lộ email, SĐT, trường học, ngày sinh và file CV cho người chưa mở khóa.
+
+### Bước 3: Giao diện Chỉnh sửa Hồ sơ Sinh viên theo mẫu 2 ảnh (Light/Dark + Responsive)
+- **Trạng thái:** [x]
+- **Mục tiêu:** Thiết kế lại khu vực chỉnh sửa hồ sơ trong `candidate/vault.html` khớp bố cục 2 ảnh (Cover/Avatar, Tên/Họ kèm counter `X/50`, Bio `X/750`, chọn Tribe 4 thẻ, 3 ô MXH Instagram/Facebook/LinkedIn, khối Dự án + `+ Thêm dự án` modal, khối Cuộc thi + `+ Thêm cuộc thi` modal, cột phải `GIỚI THIỆU` + `CHUYÊN MÔN` với dropdown lĩnh vực, multi-select sub-field chips, tìm kiếm & chọn tối đa `X/5` kỹ năng, tải CV lên/dán link), và cập nhật hiển thị phù hợp trên `public/profile.html`.
+- **Phạm vi file:** `contestcv/app/templates/candidate/vault.html`, `contestcv/app/templates/public/profile.html`, `contestcv/app/static/style.css`, `contestcv/app/static/app.js`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Đầy đủ mọi thành phần giao diện theo đúng 2 ảnh mẫu, hỗ trợ mượt mà cả Light & Dark mode, không CDN ngoài.
+  - [x] Tương tác JS: đếm ký tự live, chọn Tribe, toggle/xóa chip sub-field, tìm kiếm & chọn tối đa 5 kỹ năng (khóa khi đạt 5/5), mở/đóng modal Thêm dự án & Thêm cuộc thi, hiển thị tên file CV khi chọn upload.
+
+### Bước 4: Kiểm thử Tự động, QA Gate Tổng Thể & Đồng bộ GitHub
+- **Trạng thái:** [x]
+- **Mục tiêu:** Bổ sung bộ test `tests/test_student_profile_cv.py` kiểm chứng toàn bộ trường mới, giới hạn 5 kỹ năng, upload CV, CRUD dự án/cuộc thi tự thêm, tích hợp CV & ranh giới riêng tư; chạy toàn bộ `pytest` (đảm bảo tất cả test cũ + mới PASS); kiểm tra trực tiếp trên server Uvicorn sống; ghi `process.md` và commit/push lên GitHub.
+- **Phạm vi file:** `contestcv/tests/test_student_profile_cv.py`, `plans.md`, `process.md`
+- **Tiêu chí hoàn thành (QA Criteria):**
+  - [x] Toàn bộ test cũ và mới (`pytest -v`) pass 100%.
+  - [x] Server sống trả HTTP 200 trên `/me/vault`, `/me/cv`, `/u/{id}`, migration `data/app.db` sạch không lỗi.
+  - [x] Đã cập nhật `process.md`, đánh dấu `[x]` toàn bộ `plans.md` và push lên `origin/main`.

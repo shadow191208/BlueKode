@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.config import BASE_DIR
 from app.db import get_db
 from app.models import (
     Application,
@@ -18,16 +22,32 @@ from app.models import (
     JobPosting,
     PinnedItem,
     Profile,
+    ProfileContest,
+    ProfileProject,
     Submission,
     SubmissionMember,
     Unlock,
     User,
     utcnow,
 )
-from app.security import flash, render_template, require_roles, verify_csrf
+from app.security import flash, is_safe_http_url, render_template, require_roles, verify_csrf
 from app.services.access import mark_candidate_cvs_stale
 from app.services.cv_generator import generate_and_save_cv
 from app.services import matching as matching_service
+from app.services.profile_options import (
+    ALL_SUGGESTED_SKILLS,
+    FIELDS_AND_SUBFIELDS,
+    GENDERS,
+    MAX_SELECTED_SKILLS,
+    POPULAR_SKILLS,
+    PROVINCES,
+    TRIBES,
+    UNIVERSITIES,
+    VALID_GENDERS,
+    VALID_TRIBES,
+    dump_json_list,
+    parse_json_list,
+)
 from app.services.skill_stats import (
     get_pinned_entry_stats,
     get_pinned_skill_stats,
@@ -38,6 +58,9 @@ router = APIRouter(prefix="/me")
 
 VALID_PIN_TYPES = {"entry", "submission", "contest"}
 VALID_VISIBILITIES = {"public", "private"}
+VALID_CV_EXTENSIONS = {".pdf", ".doc", ".docx"}
+MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
+CV_UPLOAD_DIR = BASE_DIR / "data" / "uploads" / "cv"
 
 
 def _get_or_create_profile(db: Session, user: User) -> Profile:
@@ -117,6 +140,17 @@ def _load_vault_context(db: Session, user: User) -> dict:
         elif p.item_type == "contest" and p.item_id in contests_map:
             pinned_resolved.append({"pin": p, "kind": "contest", "obj": contests_map[p.item_id]})
 
+    self_projects = db.scalars(
+        select(ProfileProject)
+        .where(ProfileProject.user_id == user.id)
+        .order_by(ProfileProject.created_at.desc(), ProfileProject.id.desc())
+    ).all()
+    self_contests = db.scalars(
+        select(ProfileContest)
+        .where(ProfileContest.user_id == user.id)
+        .order_by(ProfileContest.created_at.desc(), ProfileContest.id.desc())
+    ).all()
+
     return {
         "profile": profile,
         "entries": entries,
@@ -124,6 +158,18 @@ def _load_vault_context(db: Session, user: User) -> dict:
         "contests": contests,
         "pinned_lookup": pinned_lookup,
         "pinned_resolved": pinned_resolved,
+        "self_projects": self_projects,
+        "self_contests": self_contests,
+        "profile_sub_fields": parse_json_list(profile.sub_fields),
+        "profile_selected_skills": parse_json_list(profile.selected_skills),
+        "tribes": TRIBES,
+        "genders": GENDERS,
+        "provinces": PROVINCES,
+        "universities": UNIVERSITIES,
+        "fields_and_subfields": FIELDS_AND_SUBFIELDS,
+        "popular_skills": POPULAR_SKILLS,
+        "all_suggested_skills": ALL_SUGGESTED_SKILLS,
+        "max_selected_skills": MAX_SELECTED_SKILLS,
     }
 
 
@@ -143,15 +189,37 @@ def vault_page(
     return render_template(request, "candidate/vault.html", ctx, current_user=current_user)
 
 
+def _clean_optional_url(raw: str, label: str) -> tuple[str, str | None]:
+    val = (raw or "").strip()
+    if not val:
+        return "", None
+    if len(val) > 500 or not is_safe_http_url(val):
+        return "", f"Liên kết {label} phải bắt đầu bằng http:// hoặc https://."
+    return val, None
+
+
 @router.post("/profile")
 def update_profile(
     request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("candidate")),
     csrf_token: str = Form(""),
+    first_name: str = Form(""),
+    last_name: str = Form(""),
     bio: str = Form(""),
     school: str = Form(""),
     headline: str = Form(""),
+    tribe: str = Form(""),
+    instagram_url: str = Form(""),
+    facebook_url: str = Form(""),
+    linkedin_url: str = Form(""),
+    date_of_birth: str = Form(""),
+    gender: str = Form(""),
+    province: str = Form(""),
+    cv_url: str = Form(""),
+    primary_field: str = Form("Công nghệ"),
+    sub_fields_json: str = Form("[]"),
+    selected_skills_json: str = Form("[]"),
     contact_email: str = Form(""),
     contact_phone: str = Form(""),
     visibility: str = Form("public"),
@@ -165,23 +233,281 @@ def update_profile(
         flash(request, "Chế độ hiển thị không hợp lệ.", "error")
         return RedirectResponse("/me/vault", status_code=303)
 
+    fn_clean = first_name.strip()[:50]
+    ln_clean = last_name.strip()[:50]
     new_bio = bio.strip()
-    bio_changed = new_bio != (profile.bio or "")
+    if len(new_bio) > 750:
+        flash(request, "Phần giới thiệu bản thân tối đa 750 ký tự.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
 
+    tribe_clean = tribe.strip().lower()
+    if tribe_clean and tribe_clean not in VALID_TRIBES:
+        flash(request, "Tribe không hợp lệ.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    gender_clean = gender.strip()
+    if gender_clean and gender_clean not in VALID_GENDERS:
+        flash(request, "Giới tính không hợp lệ.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    ig_clean, err = _clean_optional_url(instagram_url, "Instagram")
+    if err:
+        flash(request, err, "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    fb_clean, err = _clean_optional_url(facebook_url, "Facebook")
+    if err:
+        flash(request, err, "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    li_clean, err = _clean_optional_url(linkedin_url, "LinkedIn")
+    if err:
+        flash(request, err, "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    cv_link_clean, err = _clean_optional_url(cv_url, "CV")
+    if err:
+        flash(request, err, "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    primary_field_clean = primary_field.strip()[:80] or "Công nghệ"
+    if primary_field_clean not in FIELDS_AND_SUBFIELDS:
+        primary_field_clean = "Công nghệ"
+
+    sub_fields_list = parse_json_list(sub_fields_json)[:30]
+    selected_skills_list = parse_json_list(selected_skills_json)
+    if len(selected_skills_list) > MAX_SELECTED_SKILLS:
+        flash(request, f"Bạn chỉ được chọn tối đa {MAX_SELECTED_SKILLS} kỹ năng.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    new_sub_fields_raw = dump_json_list(sub_fields_list)
+    new_skills_raw = dump_json_list(selected_skills_list)
+    dob_clean = date_of_birth.strip()[:20]
+    province_clean = province.strip()[:80]
+    school_clean = school.strip()[:180]
+    headline_clean = headline.strip()[:200]
+
+    cv_affecting_changed = any(
+        [
+            new_bio != (profile.bio or ""),
+            fn_clean != (profile.first_name or ""),
+            ln_clean != (profile.last_name or ""),
+            school_clean != (profile.school or ""),
+            headline_clean != (profile.headline or ""),
+            tribe_clean != (profile.tribe or ""),
+            ig_clean != (profile.instagram_url or ""),
+            fb_clean != (profile.facebook_url or ""),
+            li_clean != (profile.linkedin_url or ""),
+            dob_clean != (profile.date_of_birth or ""),
+            gender_clean != (profile.gender or ""),
+            province_clean != (profile.province or ""),
+            cv_link_clean != (profile.cv_url or ""),
+            primary_field_clean != (profile.primary_field or ""),
+            new_sub_fields_raw != (profile.sub_fields or "[]"),
+            new_skills_raw != (profile.selected_skills or "[]"),
+        ]
+    )
+
+    profile.first_name = fn_clean
+    profile.last_name = ln_clean
     profile.bio = new_bio
-    profile.school = school.strip()
-    profile.headline = headline.strip()
+    profile.school = school_clean
+    profile.headline = headline_clean
+    profile.tribe = tribe_clean
+    profile.instagram_url = ig_clean
+    profile.facebook_url = fb_clean
+    profile.linkedin_url = li_clean
+    profile.date_of_birth = dob_clean
+    profile.gender = gender_clean
+    profile.province = province_clean
+    profile.cv_url = cv_link_clean
+    profile.primary_field = primary_field_clean
+    profile.sub_fields = new_sub_fields_raw
+    profile.selected_skills = new_skills_raw
     profile.contact_email = contact_email.strip()
     profile.contact_phone = contact_phone.strip()
     profile.visibility = vis_clean
     profile.open_to_work = open_to_work == "1"
     profile.updated_at = utcnow()
 
-    if bio_changed:
+    if cv_affecting_changed:
         mark_candidate_cvs_stale(db, current_user.id)
 
     db.commit()
     flash(request, "Đã cập nhật hồ sơ cá nhân.", "success")
+    return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.post("/cv/upload")
+async def upload_cv_file(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+    cv_file: UploadFile = File(...),
+):
+    verify_csrf(request, csrf_token)
+    original_name = Path(cv_file.filename or "").name
+    ext = Path(original_name).suffix.lower()
+    if ext not in VALID_CV_EXTENSIONS:
+        flash(request, "Chỉ hỗ trợ tệp CV định dạng .pdf, .doc hoặc .docx.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    content = await cv_file.read()
+    if not content:
+        flash(request, "Tệp CV rỗng.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    if len(content) > MAX_CV_UPLOAD_BYTES:
+        flash(request, "Tệp CV vượt quá dung lượng tối đa 5 MB.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    CV_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    stored_name = f"cv_{current_user.id}_{uuid4().hex[:12]}{ext}"
+    dest = CV_UPLOAD_DIR / stored_name
+    dest.write_bytes(content)
+
+    profile = _get_or_create_profile(db, current_user)
+    if profile.cv_file_path:
+        old_path = CV_UPLOAD_DIR / Path(profile.cv_file_path).name
+        if old_path.is_file():
+            old_path.unlink(missing_ok=True)
+
+    profile.cv_file_path = stored_name
+    profile.cv_file_name = original_name[:200]
+    profile.updated_at = utcnow()
+    mark_candidate_cvs_stale(db, current_user.id)
+    db.commit()
+
+    flash(request, f"Đã tải lên tệp CV: {profile.cv_file_name}", "success")
+    return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.get("/cv/file")
+def download_own_cv_file(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+):
+    profile = db.get(Profile, current_user.id)
+    if not profile or not profile.cv_file_path:
+        raise HTTPException(status_code=404, detail="Chưa có tệp CV nào được tải lên.")
+    file_path = CV_UPLOAD_DIR / Path(profile.cv_file_path).name
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy tệp CV.")
+    return FileResponse(
+        path=str(file_path),
+        filename=profile.cv_file_name or file_path.name,
+    )
+
+
+@router.post("/projects")
+def add_profile_project(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+    title: str = Form(""),
+    role_text: str = Form(""),
+    tech_stack: str = Form(""),
+    description: str = Form(""),
+    url: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    title_clean = title.strip()[:160]
+    if not title_clean:
+        flash(request, "Vui lòng nhập tên dự án.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    url_clean, err = _clean_optional_url(url, "dự án")
+    if err:
+        flash(request, err, "error")
+        return RedirectResponse("/me/vault", status_code=303)
+
+    db.add(
+        ProfileProject(
+            user_id=current_user.id,
+            title=title_clean,
+            role_text=role_text.strip()[:120],
+            tech_stack=tech_stack.strip()[:255],
+            description=description.strip()[:1000],
+            url=url_clean,
+        )
+    )
+    mark_candidate_cvs_stale(db, current_user.id)
+    db.commit()
+    flash(request, "Đã thêm dự án vào hồ sơ.", "success")
+    return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.post("/projects/{project_id}/delete")
+def delete_profile_project(
+    project_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    proj = db.get(ProfileProject, project_id)
+    if not proj or proj.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Không tìm thấy dự án.")
+    db.delete(proj)
+    mark_candidate_cvs_stale(db, current_user.id)
+    db.commit()
+    flash(request, "Đã xóa dự án khỏi hồ sơ.", "success")
+    return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.post("/contests")
+def add_profile_contest(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+    title: str = Form(""),
+    role_type: str = Form("participant"),
+    field: str = Form(""),
+    award: str = Form(""),
+    year: str = Form(""),
+    description: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    title_clean = title.strip()[:180]
+    if not title_clean:
+        flash(request, "Vui lòng nhập tên cuộc thi.", "error")
+        return RedirectResponse("/me/vault", status_code=303)
+    role_clean = role_type.strip().lower()
+    if role_clean not in {"participant", "organizer"}:
+        role_clean = "participant"
+
+    db.add(
+        ProfileContest(
+            user_id=current_user.id,
+            title=title_clean,
+            role_type=role_clean,
+            field=field.strip()[:80],
+            award=award.strip()[:160],
+            year=year.strip()[:10],
+            description=description.strip()[:1000],
+        )
+    )
+    mark_candidate_cvs_stale(db, current_user.id)
+    db.commit()
+    flash(request, "Đã thêm cuộc thi vào hồ sơ.", "success")
+    return RedirectResponse("/me/vault", status_code=303)
+
+
+@router.post("/contests/{contest_id}/delete")
+def delete_profile_contest(
+    contest_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("candidate")),
+    csrf_token: str = Form(""),
+):
+    verify_csrf(request, csrf_token)
+    item = db.get(ProfileContest, contest_id)
+    if not item or item.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cuộc thi.")
+    db.delete(item)
+    mark_candidate_cvs_stale(db, current_user.id)
+    db.commit()
+    flash(request, "Đã xóa cuộc thi khỏi hồ sơ.", "success")
     return RedirectResponse("/me/vault", status_code=303)
 
 
