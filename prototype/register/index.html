@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký — hustlyspace</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          <a href="/login" class="btn btn-outline btn-sm">Đăng nhập</a>
+          <a href="/register" class="btn btn-contrast btn-sm">Đăng ký miễn phí</a>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="auth-wrap" style="grid-template-columns: minmax(0, 1fr) minmax(0, 560px); max-width: 1120px;">
+  <aside class="auth-aside">
+    <div class="auth-aside-card">
+      <span class="hero-eyebrow">Bắt đầu trong 1 phút</span>
+      <h1>Tạo tài khoản hustlyspace</h1>
+      <p>Kết nối hệ sinh thái cuộc thi, Portfolio xác thực và tuyển dụng B2B dựa trên năng lực thực tế.</p>
+      <ul class="auth-points">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Sinh viên</strong> sử dụng miễn phí 100% — tự chủ chọn mục ghim &amp; tạo CV</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span><strong>Doanh nghiệp</strong> tìm ứng viên Open to Work theo kỹ năng đã được Hustlyspace xác thực</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Bảo vệ quyền riêng tư: thông tin liên hệ chỉ mở khi sinh viên bật Open to Work</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="card auth-card">
+    <h2>Đăng ký tài khoản</h2>
+    <p class="muted spaced-bottom-sm">Chọn vai trò của bạn: <strong>Sinh viên</strong> hoặc <strong>Doanh nghiệp</strong>.</p>
+
+    <form method="post" action="/register">
+      <input type="hidden" name="csrf_token" value="nq86fMLo9zy39RFannH8GO5Mp9V7E9k5DVDGcpLwdoU" />
+
+      <div class="form-group">
+        <label for="registerRole">Vai trò</label>
+        <select id="registerRole" name="role">
+          <option value="candidate" selected>Sinh viên (Miễn phí)</option>
+          <option value="recruiter" >Doanh nghiệp (Tuyển dụng B2B)</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="display_name">Tên hiển thị</label>
+          <input id="display_name" type="text" name="display_name" value="" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" value="" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mật khẩu (tối thiểu 8 ký tự)</label>
+        <input id="password" type="password" name="password" minlength="8" required />
+      </div>
+
+      <div id="orgFields" style="display: none;">
+        <div class="form-group">
+          <label for="org_name">Tên doanh nghiệp / Công ty</label>
+          <input id="org_name" type="text" name="org_name" value="" placeholder="VD: TechCorp Vietnam" />
+        </div>
+      </div>
+
+      <div id="candidateFields">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="school">Trường học</label>
+            <input id="school" type="text" name="school" value="" placeholder="VD: ĐH Bách khoa Hà Nội" />
+          </div>
+          <div class="form-group">
+            <label for="headline">Tiêu đề hồ sơ (Headline)</label>
+            <input id="headline" type="text" name="headline" value="" placeholder="VD: Sinh viên CNTT · Yêu thích AI &amp; Data" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bio">Giới thiệu bản thân (Bio — hiển thị công khai và dùng để tổng hợp CV)</label>
+          <textarea id="bio" name="bio" placeholder="Viết ngắn gọn về mục tiêu học tập, định hướng nghề nghiệp của bạn..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Đăng ký tài khoản</button>
+    </form>
+
+    <p class="muted small spaced-top" style="text-align: center;">
+      Đã có tài khoản? <a href="/login" style="font-weight: 600;">Đăng nhập →</a>
+    </p>
+  </section>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị hệ thống — hustlyspace</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/admin/contests" class="nav-link ">QL Cuộc thi</a>
+            <a href="/admin" class="nav-link active">Quản trị</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/admin/contests" class="btn btn-nav-accent btn-sm">+ Đăng cuộc thi</a>
+          
+          <a
+            href="/admin"
+            class="user-pill"
+            title="Hustlyspace Admin · Admin · Hustlyspace"
+          >
+            <span class="user-avatar">H</span>
+            <span class="user-name">Hustlyspace Admin</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Admin · Hustlyspace Team</span>
+    <h1>Quản trị hệ thống hustlyspace</h1>
+    <p>Tổng quan người dùng (Sinh viên · Doanh nghiệp · Admin Hustlyspace), doanh thu theo tháng, đăng ký sắp hết hạn và cấu hình gói B2B.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/admin/contests" class="btn btn-primary btn-sm">Quản lý cuộc thi &amp; Xác thực</a>
+    <a href="/contests" class="btn btn-outline btn-sm">Xem cuộc thi công khai</a>
+  </div>
+</section>
+
+<!-- System Overview KPIs -->
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-value">1.897.000 VND</div>
+    <div class="kpi-label">Tổng doanh thu đã thanh toán</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value">8</div>
+    <div class="kpi-label">Sinh viên (4 Doanh nghiệp · 2 Admin Hustly)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value">4 / 23</div>
+    <div class="kpi-label">Cuộc thi / Kết quả bài thi</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value">2 / 4</div>
+    <div class="kpi-label">Lượt mở khóa / Tin tuyển dụng mở</div>
+  </div>
+</section>
+
+<div class="grid-2 spaced-bottom">
+  <section class="card">
+    <h2>Doanh thu theo tháng (Payments: paid)</h2>
+    
+      <div class="table-wrap spaced-top-sm">
+        <table>
+          <thead>
+            <tr>
+              <th>Tháng</th>
+              <th>Số giao dịch</th>
+              <th>Doanh thu</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td><strong>2026-12</strong></td>
+                <td>1</td>
+                <td><strong>799.000 VND</strong></td>
+              </tr>
+            
+              <tr>
+                <td><strong>2026-11</strong></td>
+                <td>2</td>
+                <td><strong>1.098.000 VND</strong></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    
+  </section>
+
+  <section class="card">
+    <h2>Đăng ký đang hoạt động theo gói</h2>
+    <div class="table-wrap spaced-top-sm">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã gói</th>
+            <th>Tên gói</th>
+            <th>Đang hoạt động</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td><code>basic</code></td>
+              <td><strong>Basic</strong></td>
+              <td><span class="badge badge-active">1</span></td>
+            </tr>
+          
+            <tr>
+              <td><code>pro</code></td>
+              <td><strong>Pro</strong></td>
+              <td><span class="badge badge-active">1</span></td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Expiring within 7 days -->
+<section class="card spaced-bottom">
+  <h2>Đăng ký sắp hết hạn trong 7 ngày tới (1)</h2>
+  
+    <div class="table-wrap spaced-top-sm">
+      <table>
+        <thead>
+          <tr>
+            <th>Bên mua</th>
+            <th>Vai trò</th>
+            <th>Gói</th>
+            <th>Hết hạn vào</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td><strong>FinNova Labs</strong> (hr@finnova.local)</td>
+              <td><span class="chip">Doanh nghiệp</span></td>
+              <td><span class="badge badge-open">Basic</span></td>
+              <td><strong>2026-12-22 07:37</strong></td>
+              <td>
+                
+                  <span class="badge badge-pending">Cần nhắc gia hạn</span>
+                
+              </td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  
+</section>
+
+<!-- Manage Plans -->
+<section class="card spaced-bottom">
+  <h2>Quản lý gói dịch vụ (Giá &amp; Hạn mức)</h2>
+  <div class="grid-2 spaced-top">
+    
+      <form method="post" action="/admin/plans/1" class="card card-nested">
+        <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+        <h3>Gói <code>basic</code></h3>
+
+        <div class="form-group">
+          <label>Tên gói</label>
+          <input type="text" name="name" value="Basic" required />
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Giá (VND)</label>
+            <input type="number" min="0" name="price_vnd" value="299000" required />
+          </div>
+          <div class="form-group">
+            <label>Số ngày/kỳ</label>
+            <input type="number" min="1" name="period_days" value="30" required />
+          </div>
+          <div class="form-group">
+            <label>Hạn mức mở khóa</label>
+            <input type="number" min="0" name="unlock_quota" value="20" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" name="is_active" value="1" checked />
+            <span>Đang mở bán (is_active)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Cập nhật gói Basic</button>
+      </form>
+    
+      <form method="post" action="/admin/plans/2" class="card card-nested">
+        <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+        <h3>Gói <code>pro</code></h3>
+
+        <div class="form-group">
+          <label>Tên gói</label>
+          <input type="text" name="name" value="Pro" required />
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Giá (VND)</label>
+            <input type="number" min="0" name="price_vnd" value="799000" required />
+          </div>
+          <div class="form-group">
+            <label>Số ngày/kỳ</label>
+            <input type="number" min="1" name="period_days" value="30" required />
+          </div>
+          <div class="form-group">
+            <label>Hạn mức mở khóa</label>
+            <input type="number" min="0" name="unlock_quota" value="100" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" name="is_active" value="1" checked />
+            <span>Đang mở bán (is_active)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Cập nhật gói Pro</button>
+      </form>
+    
+  </div>
+</section>
+
+<!-- Recent Subscriptions -->
+<section class="card">
+  <h2>Danh sách đăng ký gần đây (2)</h2>
+  
+    <div class="table-wrap spaced-top-sm">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Bên mua</th>
+            <th>Gói</th>
+            <th>Trạng thái</th>
+            <th>Kỳ hiệu lực</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td>#1</td>
+              <td>TechCorp Vietnam</td>
+              <td>Pro</td>
+              <td>
+                <span class="badge badge-active">
+                  active
+                </span>
+              </td>
+              <td class="small">2026-12-14 → 2027-01-13</td>
+              <td class="small">
+                
+                
+              </td>
+            </tr>
+          
+            <tr>
+              <td>#2</td>
+              <td>FinNova Labs</td>
+              <td>Basic</td>
+              <td>
+                <span class="badge badge-active">
+                  active
+                </span>
+              </td>
+              <td class="small">2026-11-22 → 2026-12-22</td>
+              <td class="small">
+                
+                
+              </td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

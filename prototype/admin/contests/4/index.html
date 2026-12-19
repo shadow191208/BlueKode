@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý: Internal AI Security Cup 2026 (Nội bộ) — Hustlyspace Admin</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/admin/contests" class="nav-link active">QL Cuộc thi</a>
+            <a href="/admin" class="nav-link ">Quản trị</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/admin/contests" class="btn btn-nav-accent btn-sm">+ Đăng cuộc thi</a>
+          
+          <a
+            href="/admin"
+            class="user-pill"
+            title="Hustlyspace Admin · Admin · Hustlyspace"
+          >
+            <span class="user-avatar">H</span>
+            <span class="user-name">Hustlyspace Admin</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="breadcrumb">
+  <a href="/admin/contests">← Quản lý cuộc thi Hustlyspace</a>
+  <span>/</span>
+  <span>Internal AI Security Cup 2026 (Nội bộ)</span>
+</div>
+
+<section class="hero-banner">
+  <div>
+    <div class="comp-meta" style="margin-bottom: 6px;">
+      <span class="badge badge-closed">
+        Đã kết thúc
+      </span>
+      <span class="chip">An ninh mạng &amp; AI</span>
+      
+        <span class="badge badge-pending">Không cho phép ghim công khai</span>
+      
+    </div>
+    <h1>Quản lý: Internal AI Security Cup 2026 (Nội bộ)</h1>
+    <p>Cuộc thi đánh giá bảo mật mô hình nội bộ. Hustlyspace tạm tắt quyền ghim kết quả công khai theo quy định bảo mật.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/contests/4" class="btn btn-outline btn-sm">Xem trang công khai</a>
+  </div>
+</section>
+
+
+
+<div class="grid-2 spaced-bottom">
+  <!-- Manual Entry Form -->
+  <div class="card">
+    <h2>Nhập / Cập nhật kết quả thủ công</h2>
+    <form method="post" action="/admin/contests/4/entries">
+      <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+
+      <div class="form-group">
+        <label for="candidate_email">Email sinh viên</label>
+        <input id="candidate_email" type="email" name="candidate_email" required placeholder="sv1@hustlyspace.local" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="score">Điểm số</label>
+          <input id="score" type="number" step="0.1" name="score" required value="85" />
+        </div>
+        <div class="form-group">
+          <label for="rank">Thứ hạng (tùy chọn)</label>
+          <input id="rank" type="number" min="1" name="rank" placeholder="1" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="award">Giải thưởng (tùy chọn)</label>
+        <input id="award" type="text" name="award" placeholder="VD: Giải Nhất" />
+      </div>
+
+      <div class="form-group">
+        <label for="skills_text">Kỹ năng &amp; mức điểm (0–100, định dạng <code>Python:90;SQL:80</code>)</label>
+        <input id="skills_text" type="text" name="skills_text" placeholder="Python:90;SQL:80" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Lưu kết quả</button>
+    </form>
+  </div>
+
+  <!-- CSV Import Form -->
+  <div class="card">
+    <h2>Import kết quả từ CSV</h2>
+    <p class="muted small spaced-bottom-sm">
+      Các cột chuẩn: <code>candidate_email,score,rank,award,skills</code> (ví dụ <code>skills</code>: <code>Python:90;SQL:80</code>).
+      Email chưa có tài khoản sẽ được bỏ qua và báo lỗi chi tiết theo từng dòng.
+    </p>
+    <form method="post" action="/admin/contests/4/import-csv" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+
+      <div class="form-group">
+        <label for="csv_file">Tải file CSV</label>
+        <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" />
+      </div>
+
+      <div class="form-group">
+        <label for="csv_text">Hoặc dán trực tiếp nội dung CSV</label>
+        <textarea id="csv_text" name="csv_text" placeholder="candidate_email,score,rank,award,skills&#10;sv1@hustlyspace.local,95,1,Giải Nhất,Python:92;SQL:85"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Import CSV</button>
+    </form>
+  </div>
+</div>
+
+<!-- Entries Table -->
+<section class="card spaced-bottom">
+  <h2>Danh sách kết quả (5)</h2>
+  
+    <div class="table-wrap spaced-top-sm">
+      <table>
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Thí sinh</th>
+            <th>Email</th>
+            <th>Điểm</th>
+            <th>Giải thưởng</th>
+            <th>Kỹ năng</th>
+            <th>Xác thực</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td>1</td>
+              <td><strong>Nguyễn Minh Nhật</strong></td>
+              <td class="small">sv1@hustlyspace.local</td>
+              <td><strong>91.0</strong></td>
+              <td>Top 1 Nội bộ</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  
+                    <span class="chip chip-ai">Python: 95</span>
+                  
+                    <span class="chip chip-ai">Machine Learning: 90</span>
+                  
+                </div>
+              </td>
+              <td>
+                
+                  <span class="badge badge-active">Đã xác thực Hustlyspace</span>
+                
+              </td>
+              <td>
+                <form method="post" action="/admin/contests/4/entries/19/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    Bỏ xác thực
+                  </button>
+                </form>
+              </td>
+            </tr>
+          
+            <tr>
+              <td>2</td>
+              <td><strong>Đỗ Đức Anh</strong></td>
+              <td class="small">sv5@hustlyspace.local</td>
+              <td><strong>87.0</strong></td>
+              <td>—</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  
+                    <span class="chip chip-ai">Python: 85</span>
+                  
+                    <span class="chip chip-ai">Machine Learning: 89</span>
+                  
+                </div>
+              </td>
+              <td>
+                
+                  <span class="badge badge-active">Đã xác thực Hustlyspace</span>
+                
+              </td>
+              <td>
+                <form method="post" action="/admin/contests/4/entries/20/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    Bỏ xác thực
+                  </button>
+                </form>
+              </td>
+            </tr>
+          
+            <tr>
+              <td>3</td>
+              <td><strong>Lê Quang Huy</strong></td>
+              <td class="small">sv3@hustlyspace.local</td>
+              <td><strong>83.0</strong></td>
+              <td>—</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  
+                    <span class="chip chip-ai">Python: 81</span>
+                  
+                    <span class="chip chip-ai">SQL: 82</span>
+                  
+                </div>
+              </td>
+              <td>
+                
+                  <span class="badge badge-active">Đã xác thực Hustlyspace</span>
+                
+              </td>
+              <td>
+                <form method="post" action="/admin/contests/4/entries/21/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    Bỏ xác thực
+                  </button>
+                </form>
+              </td>
+            </tr>
+          
+            <tr>
+              <td>4</td>
+              <td><strong>Bùi Gia Bảo</strong></td>
+              <td class="small">sv7@hustlyspace.local</td>
+              <td><strong>79.5</strong></td>
+              <td>—</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  
+                    <span class="chip chip-ai">JavaScript: 78</span>
+                  
+                    <span class="chip chip-ai">FastAPI: 76</span>
+                  
+                </div>
+              </td>
+              <td>
+                
+                  <span class="badge badge-closed">Chưa xác thực</span>
+                
+              </td>
+              <td>
+                <form method="post" action="/admin/contests/4/entries/22/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    Xác thực Hustlyspace
+                  </button>
+                </form>
+              </td>
+            </tr>
+          
+            <tr>
+              <td>5</td>
+              <td><strong>Vũ Khánh Linh</strong></td>
+              <td class="small">sv6@hustlyspace.local</td>
+              <td><strong>76.0</strong></td>
+              <td>—</td>
+              <td>
+                <div class="tags-row" style="margin-top: 0;">
+                  
+                    <span class="chip chip-ai">Data Analysis: 79</span>
+                  
+                </div>
+              </td>
+              <td>
+                
+                  <span class="badge badge-closed">Chưa xác thực</span>
+                
+              </td>
+              <td>
+                <form method="post" action="/admin/contests/4/entries/23/verify" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    Xác thực Hustlyspace
+                  </button>
+                </form>
+              </td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  
+</section>
+
+<!-- Submissions + Edit Contest -->
+<div class="grid-2">
+  <section class="card">
+    <h2>Thêm sản phẩm thi (Hỗ trợ bài nhóm)</h2>
+    
+      <form method="post" action="/admin/contests/4/submissions">
+        <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+
+        <div class="form-group">
+          <label for="entry_id">Gắn với bài thi của thí sinh</label>
+          <select id="entry_id" name="entry_id" required>
+            
+              <option value="19">Nguyễn Minh Nhật (sv1@hustlyspace.local) — Điểm 91.0</option>
+            
+              <option value="20">Đỗ Đức Anh (sv5@hustlyspace.local) — Điểm 87.0</option>
+            
+              <option value="21">Lê Quang Huy (sv3@hustlyspace.local) — Điểm 83.0</option>
+            
+              <option value="22">Bùi Gia Bảo (sv7@hustlyspace.local) — Điểm 79.5</option>
+            
+              <option value="23">Vũ Khánh Linh (sv6@hustlyspace.local) — Điểm 76.0</option>
+            
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sub_title">Tên sản phẩm</label>
+          <input id="sub_title" type="text" name="title" required placeholder="VD: FinPulse AI" />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="kind">Loại sản phẩm</label>
+            <select id="kind" name="kind">
+              <option value="code">Code</option>
+              <option value="design">Design</option>
+              <option value="report">Report</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="role_text">Vai trò tác giả chính</label>
+            <input id="role_text" type="text" name="role_text" value="Team Lead" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sub_url">Link sản phẩm (chỉ http:// hoặc https://)</label>
+          <input id="sub_url" type="url" name="url" placeholder="https://github.com/..." />
+        </div>
+
+        <div class="form-group">
+          <label for="sub_desc">Mô tả sản phẩm</label>
+          <textarea id="sub_desc" name="description"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="member_emails">Email đồng đội (tùy chọn, ngăn cách bởi dấu phẩy — mỗi thành viên đều ghim được)</label>
+          <input id="member_emails" type="text" name="member_emails" placeholder="sv2@hustlyspace.local, sv3@hustlyspace.local" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Thêm sản phẩm</button>
+      </form>
+    
+
+    
+  </section>
+
+  <section class="card">
+    <h2>Cập nhật cấu hình cuộc thi</h2>
+    <form method="post" action="/admin/contests/4/edit">
+      <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+
+      <div class="form-group">
+        <label for="edit_title">Tên cuộc thi</label>
+        <input id="edit_title" type="text" name="title" value="Internal AI Security Cup 2026 (Nội bộ)" required />
+      </div>
+
+      <div class="form-group">
+        <label for="edit_field">Lĩnh vực</label>
+        <input id="edit_field" type="text" name="field" value="An ninh mạng &amp; AI" required />
+      </div>
+
+      <div class="form-group">
+        <label for="edit_desc">Mô tả</label>
+        <textarea id="edit_desc" name="description">Cuộc thi đánh giá bảo mật mô hình nội bộ. Hustlyspace tạm tắt quyền ghim kết quả công khai theo quy định bảo mật.</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="edit_start">Ngày bắt đầu</label>
+          <input id="edit_start" type="date" name="start_date" value="2026-07-01" />
+        </div>
+        <div class="form-group">
+          <label for="edit_end">Ngày kết thúc</label>
+          <input id="edit_end" type="date" name="end_date" value="2026-07-15" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit_status">Trạng thái</label>
+        <select id="edit_status" name="status">
+          <option value="draft" >Bản nháp (draft)</option>
+          <option value="open" >Đang mở (open)</option>
+          <option value="closed" selected>Đã kết thúc (closed)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="allow_public_pin" value="1"  />
+          <span>Cho phép ghim công khai lên trang cá nhân thí sinh</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-outline btn-sm">Lưu thay đổi</button>
+    </form>
+  </section>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

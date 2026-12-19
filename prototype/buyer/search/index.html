@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá nhân tài — BlueKode Recruiter Portal</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/buyer/overview" class="nav-link ">Tổng quan</a>
+            <a href="/buyer/search" class="nav-link active">Khám phá nhân tài</a>
+            <a href="/buyer/shortlist" class="nav-link ">Shortlist</a>
+            <a href="/buyer/interviews" class="nav-link ">Phỏng vấn</a>
+            <a href="/buyer/jobs" class="nav-link ">Tin tuyển dụng</a>
+            <a href="/billing" class="nav-link ">Gói dịch vụ</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/dashboard" class="btn btn-nav-ghost btn-sm">Tổng quan</a>
+          
+          <a
+            href="/dashboard"
+            class="user-pill"
+            title="Lê Minh Tuấn · Doanh nghiệp"
+          >
+            <span class="user-avatar">L</span>
+            <span class="user-name">Lê Minh Tuấn</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="rp-shell">
+  <!-- Recruiter B2B SaaS Sidebar Navigation -->
+  <aside class="rp-sidebar" aria-label="Điều hướng Recruiter Portal">
+    <div class="rp-org-card">
+      <div class="rp-org-avatar">T</div>
+      <div class="rp-org-meta">
+        <strong class="rp-org-name">TechCorp Vietnam</strong>
+        <span class="rp-org-sub">BlueKode Recruiter</span>
+      </div>
+    </div>
+
+    <nav class="rp-nav">
+      <a href="/buyer/overview" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Tổng quan</span>
+      </a>
+      <a href="/buyer/search" class="rp-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Khám phá nhân tài</span>
+      </a>
+      <a href="/buyer/shortlist" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span>Shortlist</span>
+        
+          <span class="rp-nav-count">3</span>
+        
+      </a>
+      <a href="/buyer/unlocked" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        <span>Đã mở khóa</span>
+        
+          <span class="rp-nav-count">2</span>
+        
+      </a>
+      <a href="/buyer/interviews" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span>Phỏng vấn</span>
+        
+          <span class="rp-nav-count rp-nav-count-warn">1</span>
+        
+      </a>
+      <a href="/buyer/jobs" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        <span>Tin tuyển dụng</span>
+        
+          <span class="rp-nav-count">2</span>
+        
+      </a>
+      <a href="/billing" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        <span>Gói &amp; Hạn mức</span>
+      </a>
+    </nav>
+
+    
+      <div class="rp-usage-box">
+        
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <span class="rp-usage-plan">Gói Pro</span>
+            <span class="badge badge-active" style="font-size: 11px;">Đang hoạt động</span>
+          </div>
+          <div class="rp-usage-numbers">
+            <span>Lượt mở khóa kỳ này</span>
+            <strong>2/100</strong>
+          </div>
+          <div class="skill-bar" style="margin: 6px 0 8px;">
+            <div class="skill-bar-fill match-high" style="width: 2%;"></div>
+          </div>
+          <div class="muted" style="font-size: 11.5px; margin-bottom: 8px;">
+            Còn <strong>98</strong> lượt · Hết hạn 13/01/2027
+          </div>
+          <a href="/billing" class="btn btn-outline btn-sm btn-block">Quản lý gói</a>
+        
+      </div>
+    
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="rp-main">
+    
+
+
+
+
+<!-- Header -->
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">Discover Talent · Evidence-First Search</span>
+    <h1>Khám phá nhân tài qua sản phẩm thực tế</h1>
+    <p class="muted">
+      Tìm kiếm ứng viên <code>open_to_work</code> theo kỹ năng, dự án, cuộc thi và bằng chứng đã xác thực bởi Hustlyspace.
+      Thông tin liên hệ và trường học chỉ hiển thị sau khi bạn mở khóa.
+    </p>
+  </div>
+  <div class="actions-row">
+    <span class="badge badge-winner talent-plan-pill">
+      Gói Pro · còn 98/100 lượt
+    </span>
+  </div>
+</section>
+
+<!-- Search & Quick Hints Bar -->
+<section class="card talent-search-card spaced-bottom">
+  <form method="get" action="/buyer/search" class="talent-search-row">
+    <div class="rp-search-input-wrap">
+      <svg class="rp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="text"
+        name="q"
+        value=""
+        class="talent-search-input rp-search-padded"
+        placeholder="Tìm theo tên, kỹ năng (Python, SQL, Figma...), tên dự án (FinPulse, CareFlow) hoặc cuộc thi..."
+        aria-label="Tìm ứng viên"
+      />
+      
+    </div>
+    
+    
+    
+    
+    
+    
+    
+    <input type="hidden" name="sort" value="skill_level" />
+    <button type="submit" class="btn btn-primary">Tìm ứng viên</button>
+    <button type="button" class="btn btn-outline rp-mobile-filter-btn" id="openFilterDrawer">
+      Bộ lọc
+    </button>
+  </form>
+
+  <div class="talent-quick-hints">
+    <span class="muted small">Gợi ý nhanh:</span>
+    <a href="/buyer/search?q=Python" class="chip chip-ai">Python</a>
+    <a href="/buyer/search?q=FinPulse" class="chip chip-ai">Dự án FinPulse AI</a>
+    <a href="/buyer/search?q=Figma" class="chip chip-ai">UI/UX &amp; Figma</a>
+    <a href="/buyer/search?q=Machine+Learning" class="chip chip-ai">Machine Learning</a>
+    <a href="/buyer/search?verified_only=1&has_github=1" class="chip">Đã xác thực + GitHub</a>
+  </div>
+</section>
+
+<div class="rp-discover-grid">
+  <!-- Filter Sidebar (Desktop sticky · Mobile slide-in drawer) -->
+  <aside class="card filter-panel rp-filter-drawer" id="discoverFilterPanel">
+    <div class="filter-header">
+      <h3>Bộ lọc nâng cao </h3>
+      <div class="flex-row" style="gap: 8px;">
+        <a href="/buyer/search" class="filter-clear">Đặt lại</a>
+        <button type="button" class="modal-close rp-mobile-filter-close" id="closeFilterDrawer" aria-label="Đóng bộ lọc">×</button>
+      </div>
+    </div>
+
+    <form method="get" action="/buyer/search">
+      <input type="hidden" name="q" value="" />
+
+      <!-- Real Match Score by Job Posting -->
+      
+        <div class="filter-group" style="border-top: none; padding-top: 0;">
+          <span class="filter-label">So khớp theo tin tuyển dụng</span>
+          <div class="form-group" style="margin-bottom: 4px;">
+            <select id="job_id" name="job_id" aria-label="Chọn tin tuyển dụng để tính điểm phù hợp">
+              <option value="">Không tính điểm so khớp</option>
+              
+                <option value="1" >Thực tập sinh Backend Python &amp; FastAPI</option>
+              
+                <option value="2" >Product Designer Intern (UI/UX &amp; Figma)</option>
+              
+            </select>
+          </div>
+          <p class="muted" style="font-size: 11.5px;">Dùng thuật toán thực tế đối chiếu kỹ năng đã ghim với yêu cầu tin tuyển dụng.</p>
+        </div>
+      
+
+      <!-- Evidence Filters -->
+      <div class="filter-group" >
+        <span class="filter-label">Bằng chứng &amp; Xác thực</span>
+        <div class="stack" style="gap: 6px; margin-bottom: 10px;">
+          <label class="checkbox-row">
+            <input type="checkbox" name="verified_only" value="1"  />
+            <span class="small">Đã xác thực Hustlyspace</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_project" value="1"  />
+            <span class="small">Có dự án / sản phẩm đã ghim</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_github" value="1"  />
+            <span class="small">Có mã nguồn GitHub</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="has_demo" value="1"  />
+            <span class="small">Có link Demo / Thiết kế</span>
+          </label>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="award_filter">Giải thưởng cuộc thi</label>
+          <select id="award_filter" name="award_filter">
+            <option value="" selected>Tất cả ứng viên</option>
+            <option value="yes" >Đã đạt giải thưởng (Winner)</option>
+            <option value="no" >Chưa có giải thưởng</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Skills Filter -->
+      <div class="filter-group">
+        <span class="filter-label">Kỹ năng &amp; mức tối thiểu</span>
+        <div class="form-group">
+          <select id="skill_mode" name="skill_mode" aria-label="Chế độ lọc kỹ năng">
+            <option value="and" selected>AND — Đạt tất cả kỹ năng chọn</option>
+            <option value="or" >OR — Đạt ít nhất 1 kỹ năng</option>
+          </select>
+        </div>
+        <div class="filter-scroll">
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="6"  />
+                <span class="small">Data Analysis</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_6"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="7"  />
+                <span class="small">FastAPI</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_7"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="10"  />
+                <span class="small">Figma</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_10"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="8"  />
+                <span class="small">Financial Modeling</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_8"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="3"  />
+                <span class="small">JavaScript</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_3"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="4"  />
+                <span class="small">Machine Learning</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_4"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="9"  />
+                <span class="small">Market Sizing</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_9"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="12"  />
+                <span class="small">Pitching</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_12"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="11"  />
+                <span class="small">Product Strategy</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_11"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="1"  />
+                <span class="small">Python</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_1"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="2"  />
+                <span class="small">SQL</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_2"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+            <div class="filter-skill-item">
+              <label class="checkbox-row" style="margin: 0;">
+                <input type="checkbox" name="skill_ids" value="5"  />
+                <span class="small">UI/UX</span>
+              </label>
+              <input
+                type="number"
+                name="min_level_5"
+                min="0"
+                max="100"
+                placeholder="Min"
+                value=""
+              />
+            </div>
+          
+        </div>
+      </div>
+
+      <!-- Experience & Sort -->
+      <div class="filter-group">
+        <span class="filter-label">Lĩnh vực, Kinh nghiệm &amp; Sắp xếp</span>
+        <div class="form-group">
+          <label for="field">Lĩnh vực cuộc thi</label>
+          <select id="field" name="field">
+            <option value="">Tất cả lĩnh vực</option>
+            
+              <option value="An ninh mạng &amp; AI" >An ninh mạng &amp; AI</option>
+            
+              <option value="Công nghệ &amp; AI" >Công nghệ &amp; AI</option>
+            
+              <option value="Fintech" >Fintech</option>
+            
+              <option value="Thiết kế &amp; UI/UX" >Thiết kế &amp; UI/UX</option>
+            
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="min_contests">Số cuộc thi tối thiểu</label>
+          <input id="min_contests" type="number" min="0" name="min_contests" value="" placeholder="0" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="sort">Sắp xếp theo</label>
+          <select id="sort" name="sort">
+            <option value="skill_level" selected>Mức kỹ năng cao nhất</option>
+            
+            <option value="projects" >Nhiều dự án thực tế nhất</option>
+            <option value="top_percent" >Top % xuất sắc nhất</option>
+            <option value="updated" >Mới cập nhật gần đây</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions-row spaced-top">
+        <button type="submit" class="btn btn-primary btn-sm" style="flex: 1;">Áp dụng lọc</button>
+        <a href="/buyer/search" class="btn btn-outline btn-sm">Đặt lại</a>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Candidate Results Feed -->
+  <section class="stack">
+    <div class="feed-meta-bar">
+      <span class="muted small">
+        Hiển thị <strong>5</strong> / <strong>5</strong> ứng viên <code>open_to_work</code>
+        
+      </span>
+      <span class="muted small">Hạn gói: <strong>13/01/2027</strong></span>
+    </div>
+
+    
+      
+        
+        
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
+            <div class="candidate-main">
+              <span class="avatar avatar-md avatar-amber">LA</span>
+              <div style="min-width: 0; flex: 1;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/7">Trần Lan Anh</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  
+                    <span class="badge badge-winner">2x WINNER</span>
+                  
+                  
+                    <span class="badge badge-open">Xác thực Hustlyspace (2)</span>
+                  
+                  
+                </div>
+
+                <p class="muted small" style="margin-bottom: 8px;">
+                  Product &amp; UI/UX Designer · Nghiên cứu người dùng
+                </p>
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>2</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>2</strong> cuộc thi</span>
+                  
+                    <span class="rp-ev-stat">Top <strong>20%</strong></span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-demo">Demo / Thiết kế</span>
+                  
+                  
+                    <span class="badge rp-stage-contacted" style="font-size: 11px;">
+                      Đã liên hệ
+                    </span>
+                  
+                </div>
+
+                
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>CareFlow UX — Đặt lịch khám 3 chạm</strong>
+                    
+                      <span class="muted">(Lead UX Designer)</span>
+                    
+                  </div>
+                
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  
+                    <span class="chip chip-ai">#UI/UX 94</span>
+                  
+                    <span class="chip chip-ai">#Figma 92</span>
+                  
+                    <span class="chip chip-ai">#Product Strategy 90</span>
+                  
+                    <span class="chip chip-ai">#Pitching 88</span>
+                  
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/7" class="inline-form">
+                <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+                <input type="hidden" name="next_url" value="/buyer/search" />
+                <button type="submit" class="btn btn-sm btn-saved" title="Bỏ lưu khỏi Shortlist">
+                  ★ Đã lưu
+                </button>
+              </form>
+              <a href="/buyer/candidates/7" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+              
+                <a href="/buyer/unlocked/7" class="btn btn-primary btn-sm">CV &amp; Liên hệ</a>
+              
+            </div>
+          </div>
+        </article>
+      
+        
+        
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
+            <div class="candidate-main">
+              <span class="avatar avatar-md avatar-teal">MN</span>
+              <div style="min-width: 0; flex: 1;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/6">Nguyễn Minh Nhật</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  
+                    <span class="badge badge-winner">3x WINNER</span>
+                  
+                  
+                    <span class="badge badge-open">Xác thực Hustlyspace (3)</span>
+                  
+                  
+                </div>
+
+                <p class="muted small" style="margin-bottom: 8px;">
+                  Sinh viên Khoa học Máy tính · Backend &amp; AI
+                </p>
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>2</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>3</strong> cuộc thi</span>
+                  
+                    <span class="rp-ev-stat">Top <strong>15%</strong></span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  
+                  
+                  
+                    <span class="badge rp-stage-interviewing" style="font-size: 11px;">
+                      Đang phỏng vấn
+                    </span>
+                  
+                </div>
+
+                
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>FinPulse AI — Chấm điểm tín dụng SME</strong>
+                    
+                      <span class="muted">(Team Lead &amp; ML Engineer)</span>
+                    
+                  </div>
+                
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  
+                    <span class="chip chip-ai">#Python 92</span>
+                  
+                    <span class="chip chip-ai">#FastAPI 88</span>
+                  
+                    <span class="chip chip-ai">#SQL 86</span>
+                  
+                    <span class="chip chip-ai">#Machine Learning 85</span>
+                  
+                  
+                    <span class="chip">+3 kỹ năng</span>
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/6" class="inline-form">
+                <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+                <input type="hidden" name="next_url" value="/buyer/search" />
+                <button type="submit" class="btn btn-sm btn-saved" title="Bỏ lưu khỏi Shortlist">
+                  ★ Đã lưu
+                </button>
+              </form>
+              <a href="/buyer/candidates/6" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+              
+                <a href="/buyer/unlocked/6" class="btn btn-primary btn-sm">CV &amp; Liên hệ</a>
+              
+            </div>
+          </div>
+        </article>
+      
+        
+        
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
+            <div class="candidate-main">
+              <span class="avatar avatar-md avatar-violet">TV</span>
+              <div style="min-width: 0; flex: 1;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/9">Phạm Thảo Vy</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  
+                    <span class="badge badge-winner">1x WINNER</span>
+                  
+                  
+                    <span class="badge badge-open">Xác thực Hustlyspace (2)</span>
+                  
+                  
+                </div>
+
+                <p class="muted small" style="margin-bottom: 8px;">
+                  Business Analyst &amp; Financial Modeling
+                </p>
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>1</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>2</strong> cuộc thi</span>
+                  
+                    <span class="rp-ev-stat">Top <strong>34%</strong></span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  
+                  
+                  
+                </div>
+
+                
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>FinPulse AI — Chấm điểm tín dụng SME</strong>
+                    
+                      <span class="muted">(Financial Analyst)</span>
+                    
+                  </div>
+                
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  
+                    <span class="chip chip-ai">#Financial Modeling 92</span>
+                  
+                    <span class="chip chip-ai">#Market Sizing 88</span>
+                  
+                    <span class="chip chip-ai">#Data Analysis 86</span>
+                  
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/9" class="inline-form">
+                <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+                <input type="hidden" name="next_url" value="/buyer/search" />
+                <button type="submit" class="btn btn-sm btn-outline" title="Lưu vào Shortlist">
+                  ☆ Lưu
+                </button>
+              </form>
+              <a href="/buyer/candidates/9" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+              
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-unlock
+                  data-candidate-id="9"
+                  data-candidate-name="Phạm Thảo Vy"
+                  title="Còn 98/100 lượt mở khóa trong kỳ này"
+                >
+                  Mở khóa
+                </button>
+              
+            </div>
+          </div>
+        </article>
+      
+        
+        
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
+            <div class="candidate-main">
+              <span class="avatar avatar-md avatar-blue">QH</span>
+              <div style="min-width: 0; flex: 1;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/8">Lê Quang Huy</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  
+                    <span class="badge badge-winner">2x WINNER</span>
+                  
+                  
+                    <span class="badge badge-open">Xác thực Hustlyspace (2)</span>
+                  
+                  
+                </div>
+
+                <p class="muted small" style="margin-bottom: 8px;">
+                  Full-stack &amp; Data Engineering
+                </p>
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>1</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>2</strong> cuộc thi</span>
+                  
+                    <span class="rp-ev-stat">Top <strong>43%</strong></span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  
+                  
+                  
+                    <span class="badge rp-stage-discovered" style="font-size: 11px;">
+                      Đã phát hiện
+                    </span>
+                  
+                </div>
+
+                
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>FinPulse AI — Chấm điểm tín dụng SME</strong>
+                    
+                      <span class="muted">(Data &amp; SQL Engineer)</span>
+                    
+                  </div>
+                
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  
+                    <span class="chip chip-ai">#SQL 90</span>
+                  
+                    <span class="chip chip-ai">#Python 86</span>
+                  
+                    <span class="chip chip-ai">#Data Analysis 82</span>
+                  
+                    <span class="chip chip-ai">#JavaScript 80</span>
+                  
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/8" class="inline-form">
+                <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+                <input type="hidden" name="next_url" value="/buyer/search" />
+                <button type="submit" class="btn btn-sm btn-saved" title="Bỏ lưu khỏi Shortlist">
+                  ★ Đã lưu
+                </button>
+              </form>
+              <a href="/buyer/candidates/8" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+              
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-unlock
+                  data-candidate-id="8"
+                  data-candidate-name="Lê Quang Huy"
+                  title="Còn 98/100 lượt mở khóa trong kỳ này"
+                >
+                  Mở khóa
+                </button>
+              
+            </div>
+          </div>
+        </article>
+      
+        
+        
+        <article class="card card-hover rp-cand-card">
+          <div class="rp-cand-top">
+            <div class="candidate-main">
+              <span class="avatar avatar-md avatar-teal">ĐA</span>
+              <div style="min-width: 0; flex: 1;">
+                <div class="comp-meta" style="margin-bottom: 4px;">
+                  <strong style="font-size: 17px;"><a href="/buyer/candidates/10">Đỗ Đức Anh</a></strong>
+                  <span class="badge badge-openwork">Open to Work</span>
+                  
+                  
+                    <span class="badge badge-open">Xác thực Hustlyspace (1)</span>
+                  
+                  
+                </div>
+
+                <p class="muted small" style="margin-bottom: 8px;">
+                  Machine Learning &amp; NLP Enthusiast
+                </p>
+
+                <!-- 5-Second Evidence Strip -->
+                <div class="rp-evidence-strip">
+                  <span class="rp-ev-stat"><strong>1</strong> dự án</span>
+                  <span class="rp-ev-stat"><strong>2</strong> cuộc thi</span>
+                  
+                    <span class="rp-ev-stat">Top <strong>67%</strong></span>
+                  
+                  
+                    <span class="rp-ev-pill rp-ev-gh">GitHub</span>
+                  
+                  
+                  
+                </div>
+
+                
+                  <div class="rp-featured-proj">
+                    <span class="muted">Dự án tiêu biểu:</span>
+                    <strong>VietNLP Resume Classifier</strong>
+                    
+                      <span class="muted">(Tác giả chính)</span>
+                    
+                  </div>
+                
+
+                <div class="tags-row" style="margin-top: 8px;">
+                  
+                    <span class="chip chip-ai">#Machine Learning 88</span>
+                  
+                    <span class="chip chip-ai">#Data Analysis 80</span>
+                  
+                    <span class="chip chip-ai">#Python 80</span>
+                  
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Column -->
+            <div class="rp-cand-actions">
+              <form method="post" action="/buyer/shortlist/toggle/10" class="inline-form">
+                <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+                <input type="hidden" name="next_url" value="/buyer/search" />
+                <button type="submit" class="btn btn-sm btn-outline" title="Lưu vào Shortlist">
+                  ☆ Lưu
+                </button>
+              </form>
+              <a href="/buyer/candidates/10" class="btn btn-outline btn-sm">Xem hồ sơ</a>
+              
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-unlock
+                  data-candidate-id="10"
+                  data-candidate-name="Đỗ Đức Anh"
+                  title="Còn 98/100 lượt mở khóa trong kỳ này"
+                >
+                  Mở khóa
+                </button>
+              
+            </div>
+          </div>
+        </article>
+      
+
+      
+    
+  </section>
+</div>
+
+  </div>
+</div>
+
+<!-- Reusable Unlock Contact Confirmation Modal -->
+<div id="unlockConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="unlockModalTitle">Xác nhận mở khóa hồ sơ</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="spaced-bottom-sm">
+        Bạn sắp mở khóa thông tin liên hệ và bản CV đầy đủ của <strong id="unlockModalName">ứng viên</strong>.
+      </p>
+      <div class="card card-nested nested-row-sm spaced-bottom-sm">
+        <div class="small"><strong>Quyền lợi sau khi mở khóa:</strong></div>
+        <ul class="plan-features spaced-top-sm" style="font-size: 13px;">
+          <li>Xem Email liên hệ, Số điện thoại và Trường đại học.</li>
+          <li>Đọc bản CV tổng hợp đầy đủ mới nhất từ dữ liệu đã ghim.</li>
+          <li>Giữ quyền xem lại vĩnh viễn (không trừ thêm lượt khi mở lại).</li>
+        </ul>
+      </div>
+      
+        <p class="muted small">
+          Hạn mức kỳ hiện tại: còn <strong>98/100</strong> lượt mở khóa
+          (Gói Pro). Thao tác này sẽ dùng <strong>1 lượt</strong>.
+        </p>
+      
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy bỏ</button>
+      <form id="unlockModalForm" method="post" action="/buyer/unlock/0" class="inline-form">
+        <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+        <button type="submit" class="btn btn-primary btn-sm">Xác nhận mở khóa (-1 lượt)</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reusable Send Interview Invitation Modal -->
+<div id="inviteInterviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="inviteModalTitle">Gửi lời mời phỏng vấn</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <form method="post" action="/buyer/interviews">
+      <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+      <input type="hidden" name="candidate_id" id="inviteModalCandidateId" value="" />
+      <input type="hidden" name="next_url" id="inviteModalNextUrl" value="/buyer/interviews" />
+      <div class="modal-body">
+        <p class="muted small spaced-bottom-sm">
+          Ứng viên: <strong id="inviteModalCandidateName">—</strong> · Lời mời được lưu vào hệ thống quản lý phỏng vấn (không tích hợp video call trong bản demo).
+        </p>
+        <div class="form-group">
+          <label for="inviteModalPosition">Vị trí phỏng vấn *</label>
+          <input id="inviteModalPosition" type="text" name="job_position" required placeholder="VD: Thực tập sinh Backend Python & FastAPI" />
+        </div>
+        <div class="form-group">
+          <label for="inviteModalDate">Thời gian đề xuất</label>
+          <input id="inviteModalDate" type="text" name="proposed_date" placeholder="VD: 2026-12-24 10:00 (30 phút)" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="inviteModalMessage">Lời nhắn gửi ứng viên</label>
+          <textarea id="inviteModalMessage" name="message" placeholder="Nêu rõ dự án hoặc thành tích khiến bạn ấn tượng và nội dung buổi trao đổi..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Gửi lời mời phỏng vấn</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

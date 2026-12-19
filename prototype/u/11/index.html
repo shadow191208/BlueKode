@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vũ Khánh Linh — Hồ sơ hustlyspace</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          <a href="/login" class="btn btn-outline btn-sm">Đăng nhập</a>
+          <a href="/register" class="btn btn-contrast btn-sm">Đăng ký miễn phí</a>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+
+
+
+
+<!-- Profile Cover + Overlapping Avatar Header (matches Reference Image 2) -->
+<section class="profile-shell">
+  <div class="profile-cover g4"></div>
+
+  <div class="profile-header-row">
+    <div class="profile-identity">
+      <span class="avatar avatar-xl profile-avatar-ring  avatar-amber">
+        KL
+      </span>
+      <div class="profile-name-block">
+        <div class="flex-row" style="gap: 10px;">
+          <h1 class="profile-display-name">Vũ Khánh Linh</h1>
+          
+            <span class="badge badge-closed">Chưa tìm việc</span>
+          
+          
+          
+          
+        </div>
+        
+          <p class="profile-bio-line">Sinh viên Khoa học Dữ liệu</p>
+        
+      </div>
+    </div>
+
+    <div class="actions-row profile-actions">
+      <button type="button" class="btn btn-outline btn-pill btn-sm" data-copy-url="/u/11">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+        Chia sẻ hồ sơ
+      </button>
+      
+    </div>
+  </div>
+
+  
+    <p class="profile-bio-italic pre-line">Đang nghiên cứu chuyên sâu về thống kê ứng dụng và khai phá dữ liệu học thuật.</p>
+  
+
+  <!-- 4-Column Stat Cards Row (exact match to Reference Image 2) -->
+  <div class="profile-stat-grid">
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+        Trạng thái
+      </span>
+      <strong class="profile-stat-val">Chưa tìm việc</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        Xác thực Hustlyspace
+      </span>
+      <strong class="profile-stat-val">0 thành tích</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        Dự án
+      </span>
+      <strong class="profile-stat-val">0</strong>
+    </div>
+    <div class="profile-stat-card">
+      <span class="profile-stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Cuộc thi
+      </span>
+      <strong class="profile-stat-val">0</strong>
+    </div>
+  </div>
+
+  <!-- Skill Pills Strip (mirrors social pills strip in Image 2) -->
+  
+</section>
+
+<!-- 2-Column Profile Content (matches Reference Image 2: Projects/Contests left · GIỚI THIỆU right) -->
+<div class="two-col-right">
+  <section class="stack">
+    <!-- Card 1: Dự án / Sản phẩm đã ghim -->
+    <div class="card">
+      <div class="section-header" style="margin-bottom: 6px;">
+        <h2 style="margin: 0;">Dự án (0)</h2>
+      </div>
+      <p class="muted small spaced-bottom-sm">Các sản phẩm thi bạn đã tham gia và chọn giới thiệu trong hồ sơ.</p>
+
+      
+        <p class="muted small">Chưa ghim dự án nào lên hồ sơ công khai.</p>
+      
+      
+    </div>
+
+    <!-- Card 2: Cuộc thi & Thành tích đã ghim -->
+    <div class="card">
+      <div class="section-header" style="margin-bottom: 6px;">
+        <h2 style="margin: 0;">Cuộc thi &amp; Thành tích (0)</h2>
+      </div>
+      <p class="muted small spaced-bottom-sm">Các kết quả cuộc thi được thí sinh ghim công khai theo thứ tự ưu tiên.</p>
+
+      
+        <p class="muted small">Chưa ghim thành tích cuộc thi nào.</p>
+      
+    </div>
+
+    
+  </section>
+
+  <!-- Right Sidebar: GIỚI THIỆU (matches Reference Image 2) -->
+  <aside class="card profile-about-card">
+    <h2 class="profile-about-title">GIỚI THIỆU</h2>
+
+    <div class="about-list">
+      <div class="about-row">
+        <span class="about-label">Tiêu đề hồ sơ</span>
+        <strong class="about-value">Sinh viên Khoa học Dữ liệu</strong>
+      </div>
+      <div class="about-row">
+        <span class="about-label">Trạng thái tuyển dụng</span>
+        <strong class="about-value">Chưa bật tìm việc</strong>
+      </div>
+      <div class="about-row">
+        <span class="about-label">Mục ghim công khai</span>
+        <strong class="about-value">0 mục</strong>
+      </div>
+      
+        <div class="about-row">
+          <span class="about-label">Lĩnh vực</span>
+          <strong class="about-value">Công nghệ</strong>
+        </div>
+      
+      
+      
+
+      
+        <hr />
+        <div class="about-privacy-note">
+          <span class="about-label">Thông tin học vấn &amp; liên hệ</span>
+          <p class="muted small">Được bảo vệ theo cơ chế opt-in. Chỉ hiển thị với chủ hồ sơ và Doanh nghiệp đã mở khóa.</p>
+        </div>
+      
+    </div>
+  </aside>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

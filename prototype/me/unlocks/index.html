@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai đã mở khóa hồ sơ của tôi — ContestCV</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/me/vault" class="nav-link active">Kho thành tích</a>
+            <a href="/me/cv" class="nav-link ">CV của tôi <span class="nav-badge">Mới</span></a>
+            <a href="/me/jobs" class="nav-link ">Việc làm</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/u/6" class="btn btn-nav-ghost btn-sm">Hồ sơ</a>
+          
+          <a
+            href="/u/6"
+            class="user-pill"
+            title="Nguyễn Minh Nhật · Sinh viên"
+          >
+            <span class="user-avatar">N</span>
+            <span class="user-name">Nguyễn Minh Nhật</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="qNv7rieNpXOhk9EYPUrsEE7ZhcDBLT8hcUUZ0c_ZVuE" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Minh bạch quyền riêng tư</span>
+    <h1>Ai đã mở khóa hồ sơ của tôi</h1>
+    <p>Danh sách các doanh nghiệp đã mở khóa thông tin liên hệ và CV đầy đủ của bạn.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/me/vault" class="btn btn-outline btn-sm">Quay lại Kho thành tích</a>
+  </div>
+</section>
+
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tổ chức / Doanh nghiệp</th>
+            <th>Người đại diện</th>
+            <th>Vai trò</th>
+            <th>Ngày mở khóa</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td><strong>TechCorp Vietnam</strong></td>
+              <td>Lê Minh Tuấn</td>
+              <td><span class="badge badge-open">Doanh nghiệp</span></td>
+              <td class="small">2026-12-17 07:37</td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

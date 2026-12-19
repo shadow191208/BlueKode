@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HACK@HUSTLY 2026 — Product &amp; AI Challenge — hustlyspace</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="home-surface">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link active">Cuộc thi</a>
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          <a href="/login" class="btn btn-outline btn-sm">Đăng nhập</a>
+          <a href="/register" class="btn btn-contrast btn-sm">Đăng ký miễn phí</a>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="breadcrumb">
+  <a href="/contests">← Danh sách cuộc thi</a>
+  <span>/</span>
+  <span>HACK@HUSTLY 2026 — Product &amp; AI Challenge</span>
+</div>
+
+<!-- Detail Hero Card (mirrors hustlyspace-ui/project-detail.html) -->
+<section class="card project-detail-hero">
+  <div class="project-cover project-cover-lg g1">
+    <span class="comp-thumb-tag">Công nghệ &amp; AI</span>
+    <span class="project-cover-title">HACK@HUSTLY 2026 — Product &amp; AI Challenge</span>
+  </div>
+  <div class="project-detail-body">
+    <div class="comp-meta">
+      
+        <span class="badge badge-active">Đang mở</span>
+      
+      <span class="chip">Công nghệ &amp; AI</span>
+      
+        <span class="chip chip-ai">Cho phép ghim công khai</span>
+      
+    </div>
+
+    <h1 style="margin: 8px 0;">HACK@HUSTLY 2026 — Product &amp; AI Challenge</h1>
+    <p class="muted hero-copy-compact">Thử thách xây dựng sản phẩm AI giải quyết bài toán giáo dục và tuyển dụng sinh viên trong 48 giờ do Hustlyspace điều phối.</p>
+
+    <div class="meta-row spaced-top">
+      <span class="meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        Điều phối: <strong>Hustlyspace Core Team</strong>
+      </span>
+      <span class="meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        7 thí sinh
+      </span>
+      
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          01/11/2026 → 20/12/2026
+        </span>
+      
+    </div>
+
+    
+  </div>
+</section>
+
+<!-- Tabbed Results & Showcase Gallery -->
+<section class="card">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab-results">Bảng kết quả (7)</button>
+    <button type="button" class="tab-btn" data-tab="tab-showcase">Sản phẩm Showcase (2)</button>
+  </div>
+
+  <div id="tab-results" class="tab-panel active">
+    
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Thí sinh</th>
+              <th>Điểm</th>
+              <th>Giải thưởng</th>
+              <th>Kỹ năng chứng minh</th>
+              <th>Xác thực</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>
+                  
+                    <span class="rank-badge rank-1">#1</span>
+                  
+                </td>
+                <td><a href="/u/6"><strong>Nguyễn Minh Nhật</strong></a></td>
+                <td><strong>94.5</strong></td>
+                <td>
+                  
+                    <span class="badge badge-winner">Giải Nhất</span>
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">Python: 92</span>
+                    
+                      <span class="chip chip-ai">Machine Learning: 85</span>
+                    
+                      <span class="chip chip-ai">FastAPI: 88</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-active">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
+                      Đã xác thực bởi Hustlyspace
+                    </span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    <span class="rank-badge rank-top">#2</span>
+                  
+                </td>
+                <td><a href="/u/7"><strong>Trần Lan Anh</strong></a></td>
+                <td><strong>91.0</strong></td>
+                <td>
+                  
+                    <span class="badge badge-member">Giải Nhì</span>
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">UI/UX: 86</span>
+                    
+                      <span class="chip chip-ai">Product Strategy: 90</span>
+                    
+                      <span class="chip chip-ai">Pitching: 88</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-active">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
+                      Đã xác thực bởi Hustlyspace
+                    </span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    <span class="rank-badge rank-top">#3</span>
+                  
+                </td>
+                <td><a href="/u/8"><strong>Lê Quang Huy</strong></a></td>
+                <td><strong>88.5</strong></td>
+                <td>
+                  
+                    <span class="badge badge-member">Giải Ba</span>
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">Python: 86</span>
+                    
+                      <span class="chip chip-ai">SQL: 90</span>
+                    
+                      <span class="chip chip-ai">JavaScript: 80</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-active">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
+                      Đã xác thực bởi Hustlyspace
+                    </span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    4
+                  
+                </td>
+                <td><a href="/u/9"><strong>Phạm Thảo Vy</strong></a></td>
+                <td><strong>84.0</strong></td>
+                <td>
+                  
+                    —
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">Data Analysis: 82</span>
+                    
+                      <span class="chip chip-ai">Market Sizing: 85</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-active">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4Z"/></svg>
+                      Đã xác thực bởi Hustlyspace
+                    </span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    5
+                  
+                </td>
+                <td><a href="/u/10"><strong>Đỗ Đức Anh</strong></a></td>
+                <td><strong>82.0</strong></td>
+                <td>
+                  
+                    —
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">Python: 80</span>
+                    
+                      <span class="chip chip-ai">Machine Learning: 88</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-closed">Chưa xác thực</span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    6
+                  
+                </td>
+                <td><a href="/u/11"><strong>Vũ Khánh Linh</strong></a></td>
+                <td><strong>78.5</strong></td>
+                <td>
+                  
+                    —
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">SQL: 78</span>
+                    
+                      <span class="chip chip-ai">Data Analysis: 84</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-closed">Chưa xác thực</span>
+                  
+                </td>
+              </tr>
+            
+              <tr>
+                <td>
+                  
+                    7
+                  
+                </td>
+                <td><a href="/u/12"><strong>Bùi Gia Bảo</strong></a></td>
+                <td><strong>75.0</strong></td>
+                <td>
+                  
+                    —
+                  
+                </td>
+                <td>
+                  <div class="tags-row" style="margin-top: 0;">
+                    
+                      <span class="chip chip-ai">JavaScript: 82</span>
+                    
+                      <span class="chip chip-ai">FastAPI: 75</span>
+                    
+                  </div>
+                </td>
+                <td>
+                  
+                    <span class="badge badge-closed">Chưa xác thực</span>
+                  
+                </td>
+              </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    
+  </div>
+
+  <div id="tab-showcase" class="tab-panel">
+    
+      <div class="toolbar">
+        <span class="muted small">Thư viện <strong>2</strong> sản phẩm dự thi</span>
+        <div class="view-switcher">
+          <button type="button" class="view-btn active" data-view="grid">Lưới</button>
+          <button type="button" class="view-btn" data-view="list">Chi tiết</button>
+          <button type="button" class="view-btn" data-view="compact">Thu gọn</button>
+        </div>
+      </div>
+      <div class="showcase-grid" data-view-grid>
+        
+          <article class="card project-card">
+            <div class="project-cover g1">
+              <span class="comp-thumb-tag">code</span>
+              <span class="project-cover-title">Hustly Showcase &amp; Talent Prototype</span>
+            </div>
+            <div class="project-body">
+              <div class="comp-meta">
+                <span class="badge badge-open">code</span>
+                <span class="chip">Công nghệ &amp; AI</span>
+              </div>
+              <h3 style="margin: 0;">Hustly Showcase &amp; Talent Prototype</h3>
+              <p class="muted small project-desc">Nền tảng biến bài dự thi thành CV xác thực và cổng tìm kiếm ứng viên cho doanh nghiệp.</p>
+              
+                <p class="small">
+                  <a href="https://github.com/bluekode-demo/hustly-showcase" target="_blank" rel="noopener noreferrer">https://github.com/bluekode-demo/hustly-showcase ↗</a>
+                </p>
+              
+              <div class="comp-footer" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);">
+                <span>
+                  Thành viên:
+                  
+                    <a href="/u/6">Nguyễn Minh Nhật</a> (Backend Architect), 
+                  
+                    <a href="/u/7">Trần Lan Anh</a> (Product &amp; UX Lead)
+                  
+                </span>
+              </div>
+            </div>
+          </article>
+        
+          <article class="card project-card">
+            <div class="project-cover g2">
+              <span class="comp-thumb-tag">report</span>
+              <span class="project-cover-title">VietNLP Resume Classifier</span>
+            </div>
+            <div class="project-body">
+              <div class="comp-meta">
+                <span class="badge badge-open">report</span>
+                <span class="chip">Công nghệ &amp; AI</span>
+              </div>
+              <h3 style="margin: 0;">VietNLP Resume Classifier</h3>
+              <p class="muted small project-desc">Báo cáo và mã nguồn phân loại kỹ năng từ mô tả dự án sinh viên tiếng Việt.</p>
+              
+                <p class="small">
+                  <a href="https://github.com/bluekode-demo/vietnlp-classifier" target="_blank" rel="noopener noreferrer">https://github.com/bluekode-demo/vietnlp-classifier ↗</a>
+                </p>
+              
+              <div class="comp-footer" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);">
+                <span>
+                  Thành viên:
+                  
+                    <a href="/u/10">Đỗ Đức Anh</a> (Tác giả chính)
+                  
+                </span>
+              </div>
+            </div>
+          </article>
+        
+      </div>
+    
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý cuộc thi — Hustlyspace Admin</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/admin/contests" class="nav-link active">QL Cuộc thi</a>
+            <a href="/admin" class="nav-link ">Quản trị</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/admin/contests" class="btn btn-nav-accent btn-sm">+ Đăng cuộc thi</a>
+          
+          <a
+            href="/admin"
+            class="user-pill"
+            title="Hustlyspace Admin · Admin · Hustlyspace"
+          >
+            <span class="user-avatar">H</span>
+            <span class="user-name">Hustlyspace Admin</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Admin · Hustlyspace</span>
+    <h1>Quản lý cuộc thi Hustlyspace</h1>
+    <p>Tạo và điều phối cuộc thi trên toàn hệ thống, nhập kết quả thủ công hoặc import CSV và cấp xác thực Hustlyspace cho thí sinh.</p>
+  </div>
+  <div class="hero-actions">
+    <a href="/admin" class="btn btn-outline btn-sm">Tổng quan doanh thu &amp; Gói</a>
+    <a href="/contests" class="btn btn-outline btn-sm">Xem danh sách công khai</a>
+  </div>
+</section>
+
+<div class="two-col-left">
+  <aside class="card filter-panel">
+    <h2 style="font-size: 17px;">Tạo cuộc thi mới</h2>
+    <form method="post" action="/admin/contests">
+      <input type="hidden" name="csrf_token" value="AiGXhB90DzAJMw7kG6hrDUcm1IMWrOByhuBY407N_m8" />
+
+      <div class="form-group">
+        <label for="title">Tên cuộc thi</label>
+        <input id="title" type="text" name="title" required placeholder="VD: Hackathon AI 2026" />
+      </div>
+
+      <div class="form-group">
+        <label for="field">Lĩnh vực</label>
+        <input id="field" type="text" name="field" required placeholder="VD: Công nghệ &amp; AI" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Mô tả</label>
+        <textarea id="description" name="description" placeholder="Thể lệ, mục tiêu, đối tượng..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="start_date">Ngày bắt đầu</label>
+          <input id="start_date" type="date" name="start_date" />
+        </div>
+        <div class="form-group">
+          <label for="end_date">Ngày kết thúc</label>
+          <input id="end_date" type="date" name="end_date" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Trạng thái</label>
+        <select id="status" name="status">
+          <option value="open">Đang mở (open)</option>
+          <option value="draft">Bản nháp (draft)</option>
+          <option value="closed">Đã kết thúc (closed)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="allow_public_pin" value="1" checked />
+          <span>Cho phép thí sinh ghim công khai lên hồ sơ</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-sm">Tạo cuộc thi</button>
+    </form>
+  </aside>
+
+  <section class="stack">
+    
+      
+        <article class="card card-hover comp-card" data-href="/admin/contests/1">
+          <div class="comp-thumb g1">
+            <span class="comp-thumb-tag">Công nghệ &amp; AI</span>
+            <span class="comp-thumb-title">HACK@HUSTLY 2026 — Product &amp; AI Challenge</span>
+          </div>
+          <div class="comp-body">
+            <div class="comp-head">
+              <div>
+                <h3 class="comp-title"><a href="/admin/contests/1">HACK@HUSTLY 2026 — Product &amp; AI Challenge</a></h3>
+                <div class="comp-org">Điều phối: Hustlyspace Core Team</div>
+              </div>
+              <span class="badge badge-active">
+                Đang mở
+              </span>
+            </div>
+            <p class="comp-desc">Thử thách xây dựng sản phẩm AI giải quyết bài toán giáo dục và tuyển dụng sinh viên trong 48 giờ do Hustlyspace điều phối.</p>
+            <div class="comp-footer">
+              <div class="tags-row" style="margin-top: 0;">
+                <span class="chip">Công nghệ &amp; AI</span>
+                <span class="chip">7 kết quả</span>
+                
+              </div>
+              <span class="actions-row">
+                <a href="/contests/1" class="btn btn-outline btn-sm">Xem công khai</a>
+                <a href="/admin/contests/1" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+              </span>
+            </div>
+          </div>
+        </article>
+      
+        <article class="card card-hover comp-card" data-href="/admin/contests/2">
+          <div class="comp-thumb g2">
+            <span class="comp-thumb-tag">Fintech</span>
+            <span class="comp-thumb-title">Vietnam Fintech Challenge 2026</span>
+          </div>
+          <div class="comp-body">
+            <div class="comp-head">
+              <div>
+                <h3 class="comp-title"><a href="/admin/contests/2">Vietnam Fintech Challenge 2026</a></h3>
+                <div class="comp-org">Điều phối: Hustlyspace Core Team</div>
+              </div>
+              <span class="badge badge-closed">
+                Đã kết thúc
+              </span>
+            </div>
+            <p class="comp-desc">Cuộc thi xây dựng mô hình chấm điểm tín dụng và giải pháp tài chính số cho hộ kinh doanh nhỏ.</p>
+            <div class="comp-footer">
+              <div class="tags-row" style="margin-top: 0;">
+                <span class="chip">Fintech</span>
+                <span class="chip">6 kết quả</span>
+                
+              </div>
+              <span class="actions-row">
+                <a href="/contests/2" class="btn btn-outline btn-sm">Xem công khai</a>
+                <a href="/admin/contests/2" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+              </span>
+            </div>
+          </div>
+        </article>
+      
+        <article class="card card-hover comp-card" data-href="/admin/contests/3">
+          <div class="comp-thumb g3">
+            <span class="comp-thumb-tag">Thiết kế &amp; UI/UX</span>
+            <span class="comp-thumb-title">Designathon 2026 — Healthcare UX</span>
+          </div>
+          <div class="comp-body">
+            <div class="comp-head">
+              <div>
+                <h3 class="comp-title"><a href="/admin/contests/3">Designathon 2026 — Healthcare UX</a></h3>
+                <div class="comp-org">Điều phối: Hustlyspace Contest Ops</div>
+              </div>
+              <span class="badge badge-closed">
+                Đã kết thúc
+              </span>
+            </div>
+            <p class="comp-desc">48 giờ nghiên cứu người dùng và thiết kế lại trải nghiệm đặt lịch khám y tế cho người cao tuổi.</p>
+            <div class="comp-footer">
+              <div class="tags-row" style="margin-top: 0;">
+                <span class="chip">Thiết kế &amp; UI/UX</span>
+                <span class="chip">5 kết quả</span>
+                
+              </div>
+              <span class="actions-row">
+                <a href="/contests/3" class="btn btn-outline btn-sm">Xem công khai</a>
+                <a href="/admin/contests/3" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+              </span>
+            </div>
+          </div>
+        </article>
+      
+        <article class="card card-hover comp-card" data-href="/admin/contests/4">
+          <div class="comp-thumb g4">
+            <span class="comp-thumb-tag">An ninh mạng &amp; AI</span>
+            <span class="comp-thumb-title">Internal AI Security Cup 2026 (Nội bộ)</span>
+          </div>
+          <div class="comp-body">
+            <div class="comp-head">
+              <div>
+                <h3 class="comp-title"><a href="/admin/contests/4">Internal AI Security Cup 2026 (Nội bộ)</a></h3>
+                <div class="comp-org">Điều phối: Hustlyspace Contest Ops</div>
+              </div>
+              <span class="badge badge-closed">
+                Đã kết thúc
+              </span>
+            </div>
+            <p class="comp-desc">Cuộc thi đánh giá bảo mật mô hình nội bộ. Hustlyspace tạm tắt quyền ghim kết quả công khai theo quy định bảo mật.</p>
+            <div class="comp-footer">
+              <div class="tags-row" style="margin-top: 0;">
+                <span class="chip">An ninh mạng &amp; AI</span>
+                <span class="chip">5 kết quả</span>
+                
+                  <span class="badge badge-pending">Không cho ghim công khai</span>
+                
+              </div>
+              <span class="actions-row">
+                <a href="/contests/4" class="btn btn-outline btn-sm">Xem công khai</a>
+                <a href="/admin/contests/4" class="btn btn-primary btn-sm">Quản lý &amp; Nhập kết quả</a>
+              </span>
+            </div>
+          </div>
+        </article>
+      
+    
+  </section>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

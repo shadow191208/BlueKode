@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ đã mở khóa — BlueKode Recruiter Portal</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/buyer/overview" class="nav-link ">Tổng quan</a>
+            <a href="/buyer/search" class="nav-link ">Khám phá nhân tài</a>
+            <a href="/buyer/shortlist" class="nav-link ">Shortlist</a>
+            <a href="/buyer/interviews" class="nav-link ">Phỏng vấn</a>
+            <a href="/buyer/jobs" class="nav-link ">Tin tuyển dụng</a>
+            <a href="/billing" class="nav-link ">Gói dịch vụ</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/dashboard" class="btn btn-nav-ghost btn-sm">Tổng quan</a>
+          
+          <a
+            href="/dashboard"
+            class="user-pill"
+            title="Lê Minh Tuấn · Doanh nghiệp"
+          >
+            <span class="user-avatar">L</span>
+            <span class="user-name">Lê Minh Tuấn</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="rp-shell">
+  <!-- Recruiter B2B SaaS Sidebar Navigation -->
+  <aside class="rp-sidebar" aria-label="Điều hướng Recruiter Portal">
+    <div class="rp-org-card">
+      <div class="rp-org-avatar">T</div>
+      <div class="rp-org-meta">
+        <strong class="rp-org-name">TechCorp Vietnam</strong>
+        <span class="rp-org-sub">BlueKode Recruiter</span>
+      </div>
+    </div>
+
+    <nav class="rp-nav">
+      <a href="/buyer/overview" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Tổng quan</span>
+      </a>
+      <a href="/buyer/search" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Khám phá nhân tài</span>
+      </a>
+      <a href="/buyer/shortlist" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span>Shortlist</span>
+        
+          <span class="rp-nav-count">3</span>
+        
+      </a>
+      <a href="/buyer/unlocked" class="rp-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        <span>Đã mở khóa</span>
+        
+          <span class="rp-nav-count">2</span>
+        
+      </a>
+      <a href="/buyer/interviews" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span>Phỏng vấn</span>
+        
+          <span class="rp-nav-count rp-nav-count-warn">1</span>
+        
+      </a>
+      <a href="/buyer/jobs" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        <span>Tin tuyển dụng</span>
+        
+          <span class="rp-nav-count">2</span>
+        
+      </a>
+      <a href="/billing" class="rp-nav-item ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        <span>Gói &amp; Hạn mức</span>
+      </a>
+    </nav>
+
+    
+      <div class="rp-usage-box">
+        
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <span class="rp-usage-plan">Gói Pro</span>
+            <span class="badge badge-active" style="font-size: 11px;">Đang hoạt động</span>
+          </div>
+          <div class="rp-usage-numbers">
+            <span>Lượt mở khóa kỳ này</span>
+            <strong>2/100</strong>
+          </div>
+          <div class="skill-bar" style="margin: 6px 0 8px;">
+            <div class="skill-bar-fill match-high" style="width: 2%;"></div>
+          </div>
+          <div class="muted" style="font-size: 11.5px; margin-bottom: 8px;">
+            Còn <strong>98</strong> lượt · Hết hạn 13/01/2027
+          </div>
+          <a href="/billing" class="btn btn-outline btn-sm btn-block">Quản lý gói</a>
+        
+      </div>
+    
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="rp-main">
+    
+<section class="rp-page-header">
+  <div>
+    <span class="rp-eyebrow">Quyền xem vĩnh viễn</span>
+    <h1>Hồ sơ ứng viên đã mở khóa (2)</h1>
+    <p class="muted">Bạn luôn có thể xem lại các hồ sơ đã mở khóa kể cả sau khi gói dịch vụ hết hạn (chỉ cần gói còn hạn khi mở khóa hồ sơ mới).</p>
+  </div>
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Tìm thêm hồ sơ</a>
+    <a href="/billing" class="btn btn-outline btn-sm">Gói dịch vụ</a>
+  </div>
+</section>
+
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <div class="table-wrap" style="border: none; border-radius: 0;">
+      <table>
+        <thead>
+          <tr>
+            <th>Ứng viên</th>
+            <th>Tiêu đề</th>
+            <th>Ngày mở khóa</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td><a href="/buyer/candidates/7"><strong>Trần Lan Anh</strong></a></td>
+              <td class="small">Product &amp; UI/UX Designer · Nghiên cứu người dùng</td>
+              <td class="small">2026-12-19 07:53</td>
+              <td>
+                <div class="actions-row">
+                  <a href="/buyer/unlocked/7" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ</a>
+                  <a href="/buyer/candidates/7" class="btn btn-outline btn-sm">Evidence Viewer</a>
+                  <a href="/u/7" class="btn btn-outline btn-sm">Trang công khai</a>
+                </div>
+              </td>
+            </tr>
+          
+            <tr>
+              <td><a href="/buyer/candidates/6"><strong>Nguyễn Minh Nhật</strong></a></td>
+              <td class="small">Sinh viên Khoa học Máy tính · Backend &amp; AI</td>
+              <td class="small">2026-12-17 07:37</td>
+              <td>
+                <div class="actions-row">
+                  <a href="/buyer/unlocked/6" class="btn btn-primary btn-sm">Xem CV &amp; Liên hệ</a>
+                  <a href="/buyer/candidates/6" class="btn btn-outline btn-sm">Evidence Viewer</a>
+                  <a href="/u/6" class="btn btn-outline btn-sm">Trang công khai</a>
+                </div>
+              </td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  </div>
+</div>
+
+<!-- Reusable Unlock Contact Confirmation Modal -->
+<div id="unlockConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="unlockModalTitle">Xác nhận mở khóa hồ sơ</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="spaced-bottom-sm">
+        Bạn sắp mở khóa thông tin liên hệ và bản CV đầy đủ của <strong id="unlockModalName">ứng viên</strong>.
+      </p>
+      <div class="card card-nested nested-row-sm spaced-bottom-sm">
+        <div class="small"><strong>Quyền lợi sau khi mở khóa:</strong></div>
+        <ul class="plan-features spaced-top-sm" style="font-size: 13px;">
+          <li>Xem Email liên hệ, Số điện thoại và Trường đại học.</li>
+          <li>Đọc bản CV tổng hợp đầy đủ mới nhất từ dữ liệu đã ghim.</li>
+          <li>Giữ quyền xem lại vĩnh viễn (không trừ thêm lượt khi mở lại).</li>
+        </ul>
+      </div>
+      
+        <p class="muted small">
+          Hạn mức kỳ hiện tại: còn <strong>98/100</strong> lượt mở khóa
+          (Gói Pro). Thao tác này sẽ dùng <strong>1 lượt</strong>.
+        </p>
+      
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy bỏ</button>
+      <form id="unlockModalForm" method="post" action="/buyer/unlock/0" class="inline-form">
+        <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+        <button type="submit" class="btn btn-primary btn-sm">Xác nhận mở khóa (-1 lượt)</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reusable Send Interview Invitation Modal -->
+<div id="inviteInterviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="inviteModalTitle">Gửi lời mời phỏng vấn</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Đóng">×</button>
+    </div>
+    <form method="post" action="/buyer/interviews">
+      <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+      <input type="hidden" name="candidate_id" id="inviteModalCandidateId" value="" />
+      <input type="hidden" name="next_url" id="inviteModalNextUrl" value="/buyer/interviews" />
+      <div class="modal-body">
+        <p class="muted small spaced-bottom-sm">
+          Ứng viên: <strong id="inviteModalCandidateName">—</strong> · Lời mời được lưu vào hệ thống quản lý phỏng vấn (không tích hợp video call trong bản demo).
+        </p>
+        <div class="form-group">
+          <label for="inviteModalPosition">Vị trí phỏng vấn *</label>
+          <input id="inviteModalPosition" type="text" name="job_position" required placeholder="VD: Thực tập sinh Backend Python & FastAPI" />
+        </div>
+        <div class="form-group">
+          <label for="inviteModalDate">Thời gian đề xuất</label>
+          <input id="inviteModalDate" type="text" name="proposed_date" placeholder="VD: 2026-12-24 10:00 (30 phút)" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="inviteModalMessage">Lời nhắn gửi ứng viên</label>
+          <textarea id="inviteModalMessage" name="message" placeholder="Nêu rõ dự án hoặc thành tích khiến bạn ấn tượng và nội dung buổi trao đổi..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-modal-close>Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Gửi lời mời phỏng vấn</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>

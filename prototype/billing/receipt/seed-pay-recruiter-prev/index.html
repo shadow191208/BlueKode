@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kết quả thanh toán — ContestCV</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply saved/OS theme before first paint (no flash). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("cv-theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="icon" href="/static/img/favicon.ico" />
+  <link rel="preload" href="/static/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="">
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand-link" aria-label="hustlyspace — Trang chủ">
+        <img src="/static/img/logo-icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-wordmark">hustlyspace</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/" class="nav-link ">Trang chủ</a>
+        <a href="/contests" class="nav-link ">Cuộc thi</a>
+        
+          
+            <a href="/buyer/overview" class="nav-link ">Tổng quan</a>
+            <a href="/buyer/search" class="nav-link ">Khám phá nhân tài</a>
+            <a href="/buyer/shortlist" class="nav-link ">Shortlist</a>
+            <a href="/buyer/interviews" class="nav-link ">Phỏng vấn</a>
+            <a href="/buyer/jobs" class="nav-link ">Tin tuyển dụng</a>
+            <a href="/billing" class="nav-link active">Gói dịch vụ</a>
+          
+        
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        
+          
+            <a href="/dashboard" class="btn btn-nav-ghost btn-sm">Tổng quan</a>
+          
+          <a
+            href="/dashboard"
+            class="user-pill"
+            title="Lê Minh Tuấn · Doanh nghiệp"
+          >
+            <span class="user-avatar">L</span>
+            <span class="user-name">Lê Minh Tuấn</span>
+          </a>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="Wuo6e_yBqzN27DLCc2Pfpg9drLJkWvpMEPjdt3SI4hA" />
+            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+          </form>
+        
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+
+    
+<div class="card auth-card" style="max-width: 620px; margin: 20px auto;">
+  
+    <span class="badge badge-active spaced-bottom-sm">Thanh toán thành công (Giả lập)</span>
+    <h1>Đã kích hoạt gói dịch vụ!</h1>
+  
+
+  <div class="card card-nested nested-row stack spaced-top spaced-bottom" style="gap: 8px;">
+    <div>Mã giao dịch: <code>seed-pay-recruiter-prev</code></div>
+    <div>Gói đăng ký: <strong>pro</strong></div>
+    <div>Số tiền: <strong>799.000 VND</strong></div>
+    <div>Cổng thanh toán: fake (không lưu thông tin thẻ)</div>
+    
+      <div>
+        Hiệu lực kỳ hiện tại:
+        <strong>2026-12-14 → 2027-01-13</strong>
+      </div>
+    
+  </div>
+
+  <div class="actions-row">
+    <a href="/buyer/search" class="btn btn-primary btn-sm">Bắt đầu tìm hồ sơ</a>
+    <a href="/billing" class="btn btn-outline btn-sm">Quay lại Gói dịch vụ</a>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="/static/img/logo-icon.svg" alt="" width="20" height="20" />
+        hustlyspace
+      </span>
+      <span class="footer-meta">
+        © 2026 <strong>hustlyspace</strong> · Cuộc thi → Portfolio xác thực → Tuyển dụng B2B
+        
+          · <a href="/admin/login" class="footer-staff-link">Cổng thành viên Hustlyspace (Admin)</a>
+        
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+<script src="/static/prototype.js" defer></script>
+</body>
+</html>
