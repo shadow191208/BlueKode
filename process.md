@@ -45,3 +45,37 @@
   - [x] Không có secrets, DB local, uploads, `.venv/` hay `__pycache__/` trong danh sách commit
   - [x] Bộ test `pytest` đạt `36/36 passed`
   - [x] `plans.md` và `process.md` đầy đủ
+
+---
+
+## [2026-12-19 19:52] Bước 3: Commit và Push lên GitHub (Lần 1)
+- **Trạng thái thực hiện:** Hoàn tất commit & push thành công
+- **Những gì đã làm:**
+  - Stage toàn bộ thay đổi bằng `git add -A` và kiểm tra regex đảm bảo không có file `.env`, `.venv/`, `__pycache__/`, `data/uploads/`, `*.db`, `*.sqlite3` bị stage.
+  - Commit và push lên `origin main`.
+- **Cập nhật GitHub:**
+  - Branch: `main`
+  - Commit: `afc8e9b` — `chore: move ContestCV app to repo root, update .gitignore and docs`
+  - Trạng thái push: `Thành công` (`ce7fea6..afc8e9b  main -> main`)
+
+### Kết Quả QA — Bước 3 (Lần 1)
+- **Trạng thái QA:** `PASS`
+- **Chi tiết kiểm tra:**
+  - [x] Không có file nhạy cảm hay DB local trong commit
+  - [x] Push lên `https://github.com/shadow191208/BlueKode.git` thành công
+
+---
+
+## [2026-12-19 19:52] Bước 4: Xác nhận chương trình đang chạy & QA tổng thể cuối (Lần 1)
+- **Trạng thái thực hiện:** Đã kiểm chứng thực tế — PASS
+- **Kiểm chứng kỹ thuật:**
+  - Server nền (`uvicorn app.main:app --host 127.0.0.1 --port 8000`) đang chạy ổn định.
+  - Kiểm tra HTTP: `/`, `/login`, `/register`, `/admin/login`, `/contests`, `/static/style.css`, `/static/app.js` đều trả về `HTTP 200`.
+
+### Kết Quả QA Tổng Thể Cuối
+- **Trạng thái QA:** `PASS`
+- **Chi tiết kiểm tra:**
+  - [x] Toàn bộ bước trong `plans.md` đạt `[x]`
+  - [x] Bộ kiểm thử `pytest`: `36/36 passed`
+  - [x] Server chạy ổn định tại `http://127.0.0.1:8000`
+  - [x] Đã đồng bộ lên GitHub (`afc8e9b`)
