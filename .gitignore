@@ -19,6 +19,11 @@ htmlcov/
 *.key
 
 # SQLite local databases
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/uploads/
 contestcv/data/*.db
 contestcv/data/*.db-journal
 contestcv/data/*.db-wal

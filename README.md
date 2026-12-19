@@ -1,77 +1,116 @@
-# BlueKode — Hustly Showcase & Talent ("Cuộc thi → CV → Tuyển dụng")
+# hustlyspace (ContestCV) — Nền tảng "Cuộc thi → CV → Tuyển dụng" (Local Demo)
 
-> Dự án của **Team BlueKode** tại **HACK@HUSTLY 2026** (Phương án 02 — **Expand**): giữ nguyên luồng thi hiện tại của `hustlyspace`, mở rộng thành **Hustly Showcase & Talent** nhằm biến bài dự thi sinh viên thành **Portfolio / CV xác thực** và **Cổng săn nhân tài B2B**.
-
----
-
-## 1. Bối cảnh & Vấn đề (Tổng hợp từ bộ tài liệu tìm hiểu)
-
-Qua khảo sát thực tế nền tảng `hustlyspace.com` và đối sánh với mô hình quốc tế **Devpost**, nhóm xác định điểm đứt gãy lớn nhất hiện nay:
-
-- **165+ cuộc thi kết thúc đang bị bỏ phí dữ liệu:** Mục `/projects` tách rời khỏi cuộc thi (chủ yếu là bảng tin lập nhóm dự án phụ gồm 5 loại: Sản phẩm, Tình nguyện, Nghiên cứu, Sáng tạo, Khác). Khi sự kiện kết thúc, toàn bộ bài nộp (PDF, slide, mã nguồn, video) gần như biến mất thay vì trở thành thư viện sản phẩm (**Project Gallery**) chứng minh năng lực thực chiến.
-- **Sinh viên:** Làm sản phẩm thật nhưng không chuyển hóa thành bằng chứng xin việc dài hạn; phải tự lưu rời trên Drive/GitHub, gõ lại CV hoặc đăng mạng xã hội nhưng thiếu cơ chế xác thực từ Ban tổ chức (BTC).
-- **Doanh nghiệp / Nhà tuyển dụng:** Tốn nhiều thời gian lọc hàng trăm CV tự khai na ná nhau; tài trợ hackathon chỉ đổi được hiển thị logo vài ngày, muốn tiếp cận ứng viên phải xin danh sách Excel/form rời từ BTC.
-- **BTC & Nền tảng:** Các mùa thi tách rời khiến khó giữ chân thí sinh sau sự kiện và phải tìm lại nhà tài trợ từng đợt thay vì khai thác kho dữ liệu thí sinh có sẵn.
-
-### Vòng lặp tăng trưởng 3 bên & Định hướng kiếm tiền (theo `02_Expand_Hustlyspace_v2.pdf` & `Founder memo.docx`)
-
-1. **Sinh viên (miễn phí):** Tham gia cuộc thi → lưu sản phẩm & kết quả vào kho thành tích → ghim các mục tiêu biểu kèm huy hiệu xác thực BTC → sinh CV tổng hợp từ dữ liệu đã ghim → bật `Open to Work` (opt-in) để nhận cơ hội việc làm.
-2. **Doanh nghiệp & BTC (trả phí B2B):** Đăng ký gói theo tháng (Recruiter SaaS) để tìm, lọc ứng viên theo kỹ năng/thành tích thực chiến và mở khóa hồ sơ trong hạn mức; mở rộng thêm hướng **Sponsored Mini-Challenge (48h–7 ngày)** và **Hustly Mentor Network**.
-3. **Chiến lược mở màn (`Ý tưởng quảng bá và tính năng cần thêm_.docx`):** Cho 3–5 doanh nghiệp đầu tiên trải nghiệm miễn phí để đo lường tỷ lệ thí sinh bật công khai hồ sơ, thời gian HR tiết kiệm được và phản hồi thực tế; đồng thời nhấn mạnh quyền kiểm soát ẩn/công khai hồ sơ và xác thực đóng góp cá nhân trong bài thi nhóm.
+Ứng dụng web chạy hoàn toàn trên máy cá nhân (Python 3.11+ + FastAPI + SQLAlchemy 2.x + SQLite + Jinja2), không cần Internet, không cần CDN, không cần Docker và không cần API key để chạy mặc định.
 
 ---
 
-## 2. Cấu trúc kho mã nguồn `BlueKode`
+## 1. Tính năng chính
 
-```text
-BlueKode/
-├── README.md                  # Tài liệu giới thiệu & tóm tắt toàn bộ dự án (file này)
-├── AGENTS.md                  # Quy tắc làm việc bắt buộc (plans.md, process.md, QA Gate, GitHub)
-├── GEMINI.md                  # Điểm nạp quy tắc cho Gemini, tham chiếu sang AGENTS.md
-├── plans.md                   # Kế hoạch thực hiện từng bước & tiêu chí nghiệm thu QA
-├── process.md                 # Nhật ký tiến trình, biên bản QA và lịch sử commit
-├── hustlyspace-ui/            # Prototype giao diện tĩnh HTML/CSS/JS tái tạo phong cách hustlyspace.com
-├── tài liệu tìm hiểu/         # Bộ tài liệu nghiên cứu, đối sánh Devpost, Founder Memo, ảnh chụp & video mẫu
-└── contestcv/                 # Ứng dụng web full-stack local "Cuộc thi → CV → Tuyển dụng" (Python + SQLite)
+- **Sinh viên (`candidate`) — Miễn phí:**
+  - Tự động tập hợp toàn bộ kết quả cuộc thi, sản phẩm thi (hỗ trợ bài nhóm qua `submission_members`) và cuộc thi đã tham gia vào **Kho thành tích** (`/me/vault`).
+  - Chủ động **ghim / bỏ ghim / đổi thứ tự** các mục muốn hiển thị công khai tại `/u/{id}` (tự động chặn ghim cuộc thi có `allow_public_pin = false` và ẩn hoàn toàn cuộc thi bản nháp `draft`).
+  - Bật/tắt `open_to_work` và chế độ công khai/riêng tư (`visibility`).
+  - **Tổng hợp CV** (`/me/cv`) từ bio và các mục đã ghim với số liệu tính bằng SQL (`top_percent`, `level = MAX`, `evidence_count`), lưu lịch sử phiên bản và tự đánh dấu `is_stale` khi hồ sơ thay đổi.
+  - Xem danh sách doanh nghiệp đã mở khóa hồ sơ của mình (`/me/unlocks`).
+  - Xem **Gợi ý việc làm** (`/me/jobs`) xếp theo % phù hợp kỹ năng, xem kỹ năng còn thiếu và ứng tuyển (1 lần/tin).
+- **Doanh nghiệp (`recruiter`):**
+  - Đăng ký gói theo tháng (**Basic** / **Pro**) qua cổng thanh toán giả lập (`FakeProvider`).
+  - Tìm kiếm & lọc ứng viên `open_to_work` trên cổng **Hustly Talent (B2B)** (`/buyer/search`) theo từ khóa công khai, nhiều kỹ năng (AND/OR + mức tối thiểu), lĩnh vực, số cuộc thi, xác thực Hustlyspace, giải thưởng, sắp xếp và phân trang.
+  - Mở khóa hồ sơ trong hạn mức của kỳ hiện tại (idempotent, 1 transaction), xem thông tin liên hệ và bản CV đầy đủ (`/buyer/unlocked/{id}`), giữ quyền xem hồ sơ đã mở ngay cả khi gói hết hạn.
+  - Đăng tin tuyển dụng kèm kỹ năng yêu cầu và quản lý trạng thái ứng viên (`/buyer/jobs`).
+- **Admin · Thành viên Hustlyspace (`admin`) — Cổng đăng nhập nội bộ riêng `/admin/login`:**
+  - Đăng nhập tách biệt tại **`/admin/login`** (hoặc `/hustly/login`). Tài khoản Admin Hustlyspace bị chặn đăng nhập qua cổng công khai `/login`, ngược lại tài khoản Sinh viên/Doanh nghiệp bị chặn `403` tại `/admin/login`.
+  - **Quản lý cuộc thi Hustlyspace (`/admin/contests`):** tạo/sửa cuộc thi, nhập kết quả thủ công hoặc **Import CSV** (`candidate_email,score,rank,award,skills` dạng `Python:90;SQL:80`) kèm báo cáo dòng lỗi chi tiết, thêm sản phẩm thi nhóm và cấp huy hiệu **Đã xác thực bởi Hustlyspace**.
+  - **Quản trị hệ thống (`/admin`):** xem tổng quan người dùng 3 vai trò, **doanh thu theo tháng** (`SUM(amount_vnd)` của payments `paid`), số đăng ký đang hoạt động theo gói, danh sách đăng ký hết hạn trong 7 ngày tới, và cập nhật giá/hạn mức gói.
+
+---
+
+## 2. Yêu cầu & Cài đặt nhanh (1 lệnh)
+
+Chỉ cần **Python 3.11+** cài sẵn trên máy.
+
+### Windows
+```bat
+cd contestcv
+run.bat
 ```
 
-### 2.1. Thư mục `hustlyspace-ui/` (Prototype giao diện tĩnh)
-Tái hiện hệ thống giao diện của `hustlyspace.com` (màu thương hiệu `#2563EB`, nền gradient `--home-wash`, bố cục 3 cột + ngăn kéo xem nhanh + 3 tab chi tiết) và mô phỏng luồng tương tác Hướng 02 (Expand):
-- `index.html`: Khám phá cuộc thi, bộ lọc trạng thái/danh mục/đối tượng, thanh tìm kiếm và slide-over drawer xem nhanh.
-- `showcase.html`: Thư viện Hustly Showcase hợp nhất bài nộp & `/projects`, 3 chế độ xem (Lưới / Chi tiết / Thu gọn), bộ lọc `is:winner` / `has:demo`, modal mô phỏng AI tự điền từ link GitHub/Slide.
-- `project-detail.html`: Trang chi tiết dự án 3 tab (`Chi tiết`, `Dòng thời gian`, `Đội nhóm`) kèm AI Coach & khung tóm tắt 5 điểm cần chú ý cho Mentor.
-- `portfolio.html`: Hồ sơ năng lực sinh viên ghim 4 dự án tiêu biểu, công tắc `Open to Work` và hộp thư lời mời phỏng vấn opt-in.
-- `recruiter.html`: Cổng Nhà tuyển dụng B2B với tìm kiếm tiếng Việt, bộ lọc xác thực, modal mời phỏng vấn opt-in và tab Sponsored Mini-Challenge.
-- `css/styles.css`, `js/app.js`, `imgs/`: Toàn bộ style, tương tác UI và bộ SVG/icon minh họa.
+### macOS / Linux
+```bash
+cd contestcv
+bash run.sh
+```
 
-### 2.2. Thư mục `tài liệu tìm hiểu/` (Nghiên cứu & Khảo sát)
-- `02_Expand_Hustlyspace_v2.pdf`: Bản đề xuất chi tiết **Hướng 02 — Expand: Hustly Showcase & Talent**, vòng lặp tăng trưởng 3 bên, 3 dòng doanh thu (Recruiter SaaS B2B, Sponsored Mini-Challenge, Freemium AI Coach) và lộ trình 3 tháng.
-- `thamkhaongoai.pdf`: Phân tích đối sánh nền tảng **Devpost** (UI/UX, quản trị cuộc thi, Project Gallery & Portfolio, Devpost for Teams, đánh giá tính khả thi và 3 cơ hội tạo khác biệt).
-- `d.huy/Founder memo.docx`: Bản Founder Memo của Team BlueKode trình bày vấn đề, đối tượng chịu ảnh hưởng, giải pháp MVP và vai trò cốt lõi của AI.
-- `d.huy/Ý tưởng quảng bá và tính năng cần thêm_.docx`: Chiến lược pilot 3–5 doanh nghiệp đầu tiên và đề xuất tính năng ẩn/công khai hồ sơ, xác thực đóng góp cá nhân.
-- `screenshots/`: 9 ảnh chụp màn hình khảo sát giao diện desktop/mobile thực tế của `hustlyspace.com` (trang chủ, đăng nhập, hoạt động BTC, tạo cuộc thi & lỗi validation, danh sách/chi tiết dự án).
-- `video mẫu/`: 2 video giới thiệu dài 3 phút (`02_Expand_Hustlyspace_3min.mp4`, `02_Expand_PencilSketch_3min.mp4`).
+Script tự động tạo môi trường ảo `.venv`, cài thư viện trong `requirements.txt`, chạy `scripts/seed.py` nếu chưa có `data/app.db`, và khởi động server tại:
 
-### 2.3. Thư mục `contestcv/` (Ứng dụng Full-Stack Local — Python + SQLite)
-Bản dựng ứng dụng web chạy hoàn toàn trên máy cá nhân (**offline 100%**, không cần Docker, không cần CDN, không cần API key hay tài khoản dịch vụ ngoài), hiện thực hóa trọn vẹn luồng **"Cuộc thi → CV → Tuyển dụng"**:
-
-- **Công nghệ:** Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.x (`Mapped[]`), SQLite (`PRAGMA foreign_keys=ON`, sẵn sàng chuyển sang PostgreSQL chỉ bằng chuỗi kết nối), Jinja2, CSS/JS tự viết (responsive + sáng/tối), Argon2, SessionMiddleware + CSRF, `pytest` + `httpx`.
-- **Nguyên tắc kiến trúc cốt lõi:**
-  1. **SQL/Python tính số liệu, AI chỉ viết lời:** Điểm, thứ hạng, `top_percent`, mức kỹ năng (`MAX`), `evidence_count` tính bằng SQL/Python. Provider `template` mặc định chạy offline; provider `llm` (Anthropic, tùy chọn) qua bộ kiểm tra số liệu nghiêm ngặt và tự động fallback về `template` nếu phát sinh số liệu không có trong payload.
-  2. **Kiểm soát quyền riêng tư tập trung (`services/access.py`):** Chỉ mục đã ghim + bio hiển thị công khai tại `/u/{id}`; email/SĐT/trường học và bản CV đầy đủ chỉ mở cho bên mua đã mở khóa khi ứng viên bật `open_to_work`.
-  3. **Paywall & Hạn mức gói theo tháng (`services/billing.py`, `services/payments.py`):** Cổng thanh toán giả `FakeProvider` (idempotent theo `provider_ref`), gói Basic/Pro, kiểm tra hết hạn lazy, giới hạn tìm kiếm và mở khóa trong một transaction.
-  4. **So khớp việc làm (`services/matching.py`):** Tính điểm phù hợp theo kỹ năng yêu cầu & `min_level`, gợi ý việc làm theo thứ tự giảm dần và cho phép ứng tuyển 1 lần/tin.
-- **3 vai trò gọn rõ (bỏ vai trò Ban tổ chức riêng):**
-  - **Sinh viên (`candidate`):** Kho thành tích tự động, ghim/bỏ ghim/sắp xếp, bật `open_to_work`, sinh & xem lịch sử phiên bản CV, xem ai đã mở khóa hồ sơ, xem gợi ý việc làm & ứng tuyển.
-  - **Doanh nghiệp (`recruiter`):** Đăng ký gói theo tháng (Basic/Pro), tìm/lọc/sắp xếp hồ sơ `open_to_work` trên **Hustly Talent (B2B)**, mở khóa trong hạn mức, đăng tin tuyển dụng & quản lý trạng thái ứng viên.
-  - **Admin · Thành viên Hustlyspace (`admin`):** Đăng nhập qua cổng nội bộ riêng **`/admin/login`** (tách biệt khỏi `/login`), quản lý toàn bộ cuộc thi (`/admin/contests*`: tạo/sửa, nhập điểm thủ công & import CSV, sản phẩm nhóm, xác thực **Đã xác thực bởi Hustlyspace**) cùng quản trị tổng quan doanh thu, đăng ký sắp hết hạn 7 ngày và cấu hình giá/hạn mức gói (`/admin`).
+**http://127.0.0.1:8000**
 
 ---
 
-## 3. Khởi chạy nhanh
+## 3. Chạy thủ công & Chạy kiểm thử (`pytest`)
 
-- **Xem prototype giao diện tĩnh:** Mở trực tiếp `hustlyspace-ui/index.html` trên trình duyệt.
-- **Chạy ứng dụng full-stack `contestcv`:**
-  - Windows: chạy `contestcv\run.bat`
-  - macOS / Linux: chạy `bash contestcv/run.sh`
-  - Truy cập `http://127.0.0.1:8000` (chi tiết cài đặt, tài khoản demo và cấu hình LLM tùy chọn xem tại `contestcv/README.md`).
+```bash
+cd contestcv
+python -m venv .venv
+
+# Windows PowerShell:
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scripts.seed
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Chạy toàn bộ bộ test (dùng SQLite tạm, không đụng data/app.db):
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+> Lưu ý: Để reset toàn bộ dữ liệu mẫu về trạng thái ban đầu bất kỳ lúc nào, chạy lại:
+> `.\.venv\Scripts\python.exe -m scripts.seed`
+
+---
+
+## 4. Cấu hình tùy chọn (`.env`, LLM Provider, Giả lập lỗi thanh toán, PostgreSQL)
+
+Sao chép `.env.example` thành `.env` để tùy chỉnh:
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///data/app.db` | Chuỗi kết nối DB. Đổi sang `postgresql+psycopg://user:pass@host/db` khi chuyển PostgreSQL. |
+| `SECRET_KEY` | Khóa dev (có cảnh báo log) | Khóa ký session cookie (`itsdangerous`). |
+| `CV_PROVIDER` | `template` | `template` (mặc định, offline 100%) hoặc `llm` (gọi Anthropic Claude). |
+| `CV_MODEL` | `claude-3-5-haiku-latest` | Tên model khi bật `CV_PROVIDER=llm`. |
+| `ANTHROPIC_API_KEY` | *(rỗng)* | Chỉ cần khi đặt `CV_PROVIDER=llm` (cài thêm `pip install anthropic`). |
+| `FAKE_PAYMENT_FAIL` | `0` | Đặt `1` để giả lập cổng thanh toán thất bại khi test. |
+
+**Cơ chế kiểm soát AI khi bật `CV_PROVIDER=llm`:**
+Mọi số liệu đều do SQL/Python tính trước và truyền qua `cv_payload`. Sau khi LLM trả về Markdown, hàm `validate_cv_numbers()` kiểm tra mọi con số trong văn bản CV; nếu LLM tự thêm số liệu không có trong payload (hoặc gọi API bị lỗi/timeout), hệ thống tự động hủy kết quả đó và quay về provider `template` cục bộ.
+
+### Giao diện Hustlyspace Sáng/Tối (100% Offline, đồng nhất 3 màn hình chuẩn)
+- Hệ thống màu, `--home-wash`, `--hero-wash`, bo góc, bóng đổ, badge trạng thái và bố cục được chuẩn hóa rõ ràng, tương phản cao và đồng nhất trực tiếp trên cả 2 chế độ **Sáng (`:root`)** và **Tối (`html.dark`)**:
+  - **Trang chủ & Danh sách cuộc thi (`/`, `/contests`):** Thanh tìm kiếm toàn chiều ngang ở đầu trang, bố cục 3 cột (Bộ lọc checkbox + count pill · Danh sách thẻ cuộc thi thumbnail gọn + badge `Đang mở` góc phải trên + pill đếm ngược + `• hustly verified` · Cột phải `Đang thịnh hành` & `Hạn nộp sắp tới`), kèm ngăn kéo xem nhanh (**Quick-View Drawer**).
+  - **Trang hồ sơ công khai (`/u/{id}`):** Cover banner rộng + avatar tròn chồng mép có viền xanh lá khi `Open to Work`, hàng 4 thẻ chỉ số ngang (`Trạng thái`, `Xác thực Hustlyspace`, `Dự án`, `Cuộc thi`), hàng pill kỹ năng nổi bật và bố cục 2 cột (`Dự án` / `Cuộc thi & Thành tích` trái · `GIỚI THIỆU` phải).
+  - **Cổng Hustly Talent B2B (`/buyer/search`, `/buyer/unlocked`, `/buyer/jobs`, `/billing`):** Hero pastel tím-xanh kèm pill gói vàng góc phải, khung tìm kiếm nhanh + chip gợi ý kỹ năng, thanh tab gạch chân đồng nhất 4 trang B2B, bộ lọc `TIÊU CHÍ XÁC THỰC` và thẻ ứng viên rộng rãi với 2 nút hành động gọn.
+- Font **Be Vietnam Pro** & **Plus Jakarta Sans** (18 file `.woff2`, 288 KB) cùng logo `logo-icon.svg` & `favicon.ico` được đóng gói cục bộ trong `app/static/` — không gọi CDN bên ngoài. Chế độ Sáng/Tối mặc định theo `prefers-color-scheme`, chuyển nhanh bằng nút trên navbar và lưu vào `localStorage("cv-theme")`.
+
+---
+
+## 5. Tài khoản Demo (Mật khẩu chung: `demo1234`)
+
+| Email | Vai trò | Cổng đăng nhập | Ghi chú |
+|---|---|---|---|
+| `admin@hustlyspace.local` | `admin` | `/admin/login` | Thành viên Hustlyspace Core Team — Quản trị hệ thống & cuộc thi |
+| `ops@hustlyspace.local` | `admin` | `/admin/login` | Thành viên Hustlyspace Operations — Điều phối & xác thực cuộc thi |
+| `recruiter@hustlyspace.local` | `recruiter` | `/login` | TechCorp Vietnam — Doanh nghiệp gói **Pro** đang hoạt động, đã mở khóa `sv1` |
+| `hr@finnova.local` | `recruiter` | `/login` | FinNova Labs — Doanh nghiệp gói **Basic** sắp hết hạn (còn 3 ngày) |
+| `talent@nexgen.local` | `recruiter` | `/login` | NexGen Studio — Doanh nghiệp **chưa đăng ký gói** (dùng để thử Paywall) |
+| `sv1@hustlyspace.local` | `candidate` | `/login` | Nguyễn Minh Nhật — `open_to_work`, đã ghim bài & có CV v1 |
+| `sv2@hustlyspace.local` | `candidate` | `/login` | Trần Lan Anh — `open_to_work`, đã ghim bài & có CV v1 |
+| `sv3@hustlyspace.local` | `candidate` | `/login` | Lê Quang Huy — `open_to_work`, đã ghim bài & có CV v1 |
+| `sv4@hustlyspace.local` | `candidate` | `/login` | Phạm Thảo Vy — `open_to_work`, đã ghim |
+| `sv5@hustlyspace.local` | `candidate` | `/login` | Đỗ Đức Anh — `open_to_work`, đã ghim |
+| `sv6@hustlyspace.local` | `candidate` | `/login` | Vũ Khánh Linh — `open_to_work = false` |
+| `sv7@hustlyspace.local` | `candidate` | `/login` | Bùi Gia Bảo — `open_to_work = false` |
+| `sv8@hustlyspace.local` | `candidate` | `/login` | Hoàng Mai Chi — `open_to_work = false` |
+
+### Gợi ý kịch bản trải nghiệm trọn luồng
+1. Đăng nhập thành viên Hustlyspace tại **`/admin/login`** (`admin@hustlyspace.local`) → mở `/admin/contests` → tạo/chọn cuộc thi, import CSV và bấm **Xác thực Hustlyspace**; mở `/admin` xem doanh thu theo tháng, gói đang hoạt động, `FinNova Labs` sắp hết hạn trong 7 ngày và cập nhật giá/hạn mức gói.
+2. Đăng nhập Sinh viên tại **`/login`** (`sv1@hustlyspace.local`) → mở `/me/vault` để ghim/sắp xếp mục (thử ghim cuộc thi nội bộ để thấy lỗi tiếng Việt rõ ràng) → mở `/u/6` xem hồ sơ công khai → mở `/me/cv` bấm **Tạo lại CV phiên bản mới** → mở `/me/jobs` để xem điểm phù hợp & bấm **Ứng tuyển**.
+3. Đăng nhập Doanh nghiệp tại **`/login`** (`talent@nexgen.local`) → vào `/buyer/search` thấy màn hình **Nâng cấp để tìm hồ sơ** (chặn hoàn toàn dữ liệu) → chọn đăng ký gói **Basic** → lọc theo từ khóa/kỹ năng → mở khóa hồ sơ `sv2` → xem liên hệ và CV đầy đủ.
